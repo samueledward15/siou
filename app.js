@@ -33,6 +33,9 @@ function lev1(a, b) {
 function same(a, b) { return a === b || (Math.max(a.length, b.length) >= 5 && lev1(a, b)); }
 var STAR_D = 'M0 -1 L0.29 -0.4 L0.95 -0.31 L0.47 0.15 L0.59 0.81 L0 0.5 L-0.59 0.81 L-0.47 0.15 L-0.95 -0.31 L-0.29 -0.4 Z';
 function star(size, fill, stroke) { return '<svg width="' + size + '" height="' + size + '" viewBox="-1.2 -1.2 2.4 2.4" aria-hidden="true"><path d="' + STAR_D + '" fill="' + (fill || 'var(--gold)') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="0.08" stroke-linejoin="round"' : '') + '></path></svg>'; }
+// نجمة المزمور الكبير: شكلها مختلف عن نجمة الآية (٨ أطراف، قرمزي وحرف دهبي)
+var BSTAR_D = 'M0.00 -1.00 L0.19 -0.46 L0.71 -0.71 L0.46 -0.19 L1.00 0.00 L0.46 0.19 L0.71 0.71 L0.19 0.46 L0.00 1.00 L-0.19 0.46 L-0.71 0.71 L-0.46 0.19 L-1.00 0.00 L-0.46 -0.19 L-0.71 -0.71 L-0.19 -0.46 Z';
+function bstar(size) { return '<svg width="' + size + '" height="' + size + '" viewBox="-1.2 -1.2 2.4 2.4" aria-hidden="true"><path d="' + BSTAR_D + '" fill="var(--cinnabar)" stroke="var(--gold)" stroke-width="0.1" stroke-linejoin="round"></path><circle r="0.22" fill="var(--gold)"></circle></svg>'; }
 function lamp(size) { return '<svg viewBox="0 0 120 120" width="' + size + '" height="' + size + '" aria-hidden="true">' + PARTS.lamp + '</svg>'; }
 function icon(name, size) {
   return '<svg viewBox="0 0 48 48" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -353,14 +356,14 @@ function screenHome() {
   if (r.status === 'missing') {
     h += '<div class="card-soft" style="display:flex;flex-direction:column;gap:12px"><h2>قراءات ' + r.coptic.monthName + ' لسه بتتجهز</h2>' +
       '<p style="margin:0;font-size:15px;line-height:26px">القطمارس اللي اتراجع لحد دلوقتي هو شهر هاتور، وبيبدأ الاتنين ١٠ نوفمبر. لحد ما ييجي، جرّب يوم كامل من هاتور.</p>' +
-      '<button class="btn" data-act="demo">روح لأول يوم في هاتور</button></div>' + feelingCard() + bigPsalmCard();
+      '<button class="btn" data-act="demo">روح لأول يوم في هاتور</button></div>' + feelingCard();
   } else if (C) {
-    h += memorizeCard(r, C) + feelingCard() + bigPsalmCard();
+    h += memorizeCard(r, C) + feelingCard();
   } else {
     h += '<section style="display:flex;flex-direction:column;gap:12px"><h2>قراءات النهارده</h2><div class="card-soft" style="display:flex;flex-direction:column;gap:10px">' +
       '<p style="margin:0">إنجيل القداس: <b>' + r.display.LG.join('، ') + '</b></p>' +
       '<p class="muted" style="margin:0;font-size:14px;line-height:22px">آية اليوم والتأمل لسه بيتكتبوا للأيام دي. القراءات نفسها جاهزة.</p>' +
-      '<button class="btn" data-act="nav" data-to="readings">كل قراءات اليوم</button></div></section>' + feelingCard() + bigPsalmCard();
+      '<button class="btn" data-act="nav" data-to="readings">كل قراءات اليوم</button></div></section>' + feelingCard();
   }
   // النجمة والأسبوع
   var dots = '';
@@ -433,26 +436,26 @@ function screenAgpeya() {
     '<section style="background:var(--lapis);color:var(--on-lapis);border-radius:18px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">' +
     '<span style="width:64px;height:64px;border-radius:999px;background:var(--gold-soft);color:var(--ink);box-shadow:inset 0 0 0 3px var(--gold);display:flex;align-items:center;justify-content:center">' + icon('prayer-book', 34) + '</span>' +
     '<span style="font-size:13px;opacity:.85">الساعة دلوقتي</span><b style="font-family:var(--display);font-size:28px;line-height:40px">صلاة ' + H[0] + '</b><span style="font-size:14px">بنفتكر فيها ' + H[1] + '</span>' +
-    '<button class="btn" data-act="soon" style="margin-top:8px;background:var(--gold-soft);color:var(--ink);border-radius:999px">ابدأ الصلاة</button></section>' +
+    '<button class="btn" data-act="soon" style="margin-top:8px;background:var(--gold-soft);color:var(--ink);border-radius:999px">ابدأ الصلاة</button></section>' + bigPsalmCard() +
     '<section style="display:flex;flex-direction:column;gap:8px"><h2>السواعي</h2><div class="list">' + HOURS.map(function (x, i) {
       return '<div style="' + (i === cur ? 'background:var(--gold-soft)' : '') + '"><span style="display:flex;flex-direction:column"><b>' + x[0] + '</b><span class="muted" style="font-size:13px">' + x[1] + '</span></span><span class="muted" style="font-size:13px;white-space:nowrap">' + (i === cur ? '<b style="color:var(--lapis)">دلوقتي</b>' : x[2]) + '</span></div>';
     }).join('') + '</div></section>' +
-    '<button class="btn" data-act="bigOpen" data-n="' + (bigCurrent() || 1) + '" style="background:var(--gold-soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--gold)">' + icon('prayer-book', 20) + 'احفظ المزمور الكبير · ' + ar(bigDone()) + ' من ٢٢</button></main>' + nav('agpeya') + '</div>';
+    '</main>' + nav('agpeya') + '</div>';
   return h;
 }
 
 // ---------- المزمور الكبير ----------
 // مز ١١٨ في الأجبية: ٢٢ قطعة، قطعة كل أسبوع. الأسبوع بيتحسب من اليوم اللي المستخدم بدأ فيه (مش موحّد).
-// الحفظ بالتدريج: كل مستوى بيخبّي كلام أكتر، والدوسة على الجملة بتظهرها.
+// كل قطعة متقسمة على أيام الأسبوع: الأيام الأولى جزء جديد كل يوم بلعبة الحفظ، والباقي مراجعة القطعة كلها.
+// الجزء بيتحفظ لما يعدّي المرحلة ٢ في اللعبة، وساعتها بتنوّر «نجمة المزمور» (شكلها مختلف) في سما اليوم.
 var BIG = {"source": "نص الأجبية، صلاة نصف الليل، من موقع الأنبا تكلا (st-takla.org/Agpeya/Agbeya_Midnight_.html)، مطابق للأصل بالـhash", "psalm": "مز ١١٨ في الأجبية (١١٩ في فاندايك)", "stanzas": ["طوباهم الذين بلا عيب في الطريق، السالكون في ناموس الرب. طوباهم الذين يفحصون عن شهاداته، ومن قلوبهم يطلبونه، لأن صانعي الإثم لم يهووا أن يسلكوا في سبله. أنت أمرت أن تحفظ وصاياك جدا، فيا ليت طرقي تستقيم إلى حفظ حقوقك. حينئذ لا أخزى إذا ما اطلعت على جميع وصاياك. أشكرك يا رب باستقامة قلبي، إذ عرفت أحكام عدلك. حقوقك أحفظ، فلا ترفضني إلى الغاية.", "بماذا يقوم الشاب طريقه؟ بحفظه أقوالك. من كل قلبي طلبتك، فلا تبعدني عن وصاياك أخفيت أقوالك في قلبي لكي لا أخطئ إليك. مبارك أنت يا رب علمني حقوقك. بشفتي أظهرت كل أحكام فمك، وفرحت بطريق شهاداتك كما بكل غنى. بوصاياك أتكلم وأتفهم في طرقك، بفرائضك ألهج، ولا أنسى كلامك.", "كافئ عبدك فأحيا وأحفظ أقوالك. اكشف عن عيني فـأرى عجائب من ناموسك. غريب أنا في الأرض فلا تخفِ عنى وصاياك. اشتاقت نفسي إلى اشتهاء أحكامك في كل حين. إنك انتهرت المتكبرين الملاعين الذين حادوا عن وصاياك. انزع عنى العار والخزي فإني لشهاداتك ابتغيتُ. جلس الرؤساء وتقاولوا على، أما عبدك فكان يهتمُ بحقوقك، لأن شهاداتك هي درسي وحقوقك هي مشورتي.", "لصقت بالتراب نفسي فأحيني ككلمتك. أخبرت بطرقك فاستجب لي. علمني حقوقك، وطريق عدلك فهمني، فألهج في عجائبك. ذبلت نفسي من الحزن، فثبتني في أقوالك. طريق الظلم أبعد عنى وبناموسك ارحمني. إني اخترت طريق الحق وأحكامك لم أنس. لصقتُ بشهاداتك يا رب فلا تخزني. في طريق وصاياك سعيتُ عندما وسعتَ قلبي.", "ضع لي يا رب ناموسا في طريق حقوقك فأتبعَه كل حين. فهمني فأبحث عن ناموسك وأحفظه بكل قلبي. اهدني في سبيل وصاياك فإني إياها هويت. أمل قلبي إلى شهاداتك لا إلى الظلم. اردد عيني لئلا تعاينا الأباطيل، وفى سبلك أحيني. ثبت قولك لعبدك في خوفك، وانزع عنى العار الذي حَذِرْتُ منه، فإن أحكامك حلوة. هاأنذا قد اشتهيتُ وصاياك، فأحيني ببرك.", "لتأت عليّ رحمتك يا رب وخلاصك كقولك. فأجيب معيري بكلمة. لأني اتكلت على أقوالك، لا تنزع من فمي قول الحق، لأني توكلت على أحكامك، واحفظ شريعتك في كل حين، إلى الأبد والى مدى الدهر. كنتُ أسلك في السعة لأني لوصاياك ابتغيتُ. وتكلمت بشهاداتك قدام الملوك ولم أخزَ. ولهجتُ بوصاياك التي أحببتُها جدا، ورفعت يدي إلى وصاياك التي وددتُها جدا. وتأملتُ فرائضك.", "اذكر لعبدك كلامك الذي جعلتني عليه أتكل. هذا الذي عزاني في مذلتي. لأن قولك أحياني. إن المتكبرين تجاوزوا الناموس إلى الغاية، أما أنا فعن ناموسك لم أمِل. تذكرتُ أحكامك يا رب منذ الدهر فتعزيتُ. الكآبة ملكتني من أجل الخطاة الذين تركوا ناموسك. حقوقك كانت لي مزاميرَ في موضع غربتي. ذكرتُ في الليل اسمك يا رب، وحفظت شريعتك. هذا صار لي لأني طلبت حقوقك.", "نصيبي أنت يا رب فقلت أن أحفظ وصاياك. ترضيت وجهك بكل قلبي، فارحمني كقولك. لأني تفكرت في طرقك ورددت قدمي إلى شهاداتك. تهيأت ولم أتوانَ لحفظ وصاياك. رباطات الخطاة التفت على، أما شريعتك فلم أنسَها. في نصف الليل نهضت لأشكرك على أحكام عدلك. شريك أنا لكل الذين يخافونك، وللحافظين وصاياك. من رحمتك يا رب امتلأت الأرضُ فعلمني عدلك.", "خيرا صنعتَ مع عبدك يا رب حسب قولك، صلاحا وأدبا ومعرفة، علمني فإني قد صدقت وصاياك. قبل أن أتواضع أنا تكاسلتُ. فلهذا حفظتُ كلامك. صالح أنت يا رب فبصلاحك علمني حقوقك. كثر عليّ ظلم المتكبرين، وأنا بكل قلبي أبحث عن وصاياك. تجبن مثل اللبن قلبهم، وأنا لهجت بناموسك. خير لي أنك أذللتني حتى أتعلمَ حقوقك. ناموس فمك خير لي من ألوف ذهب وفضة.", "يداك صنعتاني وجبلتاني. فهمني فأتعلم وصاياك. الذين يخافونك يبصرونني ويفرحون، لأني بكلامك وثقت. قد علمتُ يا رب أن أحكامك عادلة وبحق أذللتني. فلتأتِ عليّ رحمتك لتعزيني، نظير قولك لعبدك. لتأتني رأفتك فأحيا فإن ناموسك هو درسي. وليخز المتكبرون لأنهم خالفوا الشرع عليّ ظلما، وأنا كنت مثابرا على وصاياك. وليرجع إليّ الذين يتقونك ويعرفون عجائبك، وليصر قلبي بلا عيب في عدلك لكي لا أخزي.", "تاقت نفسي إلى خلاصك وعلى كلامك توكلت. كلت عيناي من انتظار أقوالك قائلتين: متى تعزيني ؟ صرتُ مثل زق في جليد ولحقوقك لم أنس. كم هي أيام عبدك ؟ متى تجري لي حكما على الذين يضطهدونني؟ تكلم معي مخالفو الناموس بكلام هذيان، لكن ليس كناموسك يا رب، لأن كل وصاياك هي حق. وبظلم قد طردوني فأعني؟ كادوا يفنونني على الأرض، أما أنا فلم أترك وصاياك. حسب رحمتك أحيني فأحفظ شهادات فمك.", "يا رب كلمتك دائمة في السموات إلى الأبد، وإلى جيل فجيل حقك. أسست الأرض فهي ثابتة بأمرك، والنهار أيضا ثابت. لأن كل الأشياء متعبدة لك. لو لم تكن شريعتك تلاوتي لهلكتُ حينئذ في مذلتي. وإلى الدهر لا أنسى وصاياك لأنك بها أحييتني يا رب. لك أنا فخلصني يا رب، لأني لوصاياك طلبتُ. إياي انتظر الخطاة ليهلكوني، ولشهاداتك فهمت. لكل تمام رأيت منتهى أما وصاياك فواسعة جدا.", "محبوب هو اسمك يا رب، فهو طولَ النهار تلاوتي. علمتني وصاياك أفضل من أعدائي، لأنها ثابتة لي إلى الأبد. أكثر من جميع الذين يعلمونني فهمتُ، لأن شهادتك هي درسي. أكثر من الشيوخ فهمتُ، لأني طلبتُ وصاياك. من كل طريق خبيث منعتُ رجليّ لكي أحفظ كلامك. عن كلامك لم أحد، لأنك وضعتَ لي ناموسا. إن كلماتك حلوة في حلقي، أفضل من العسل والشهد في فمي. من وصاياك تفطنتُ، فلهذا أبغضت كل طرق الظلم. (لأنك وضعتَ لي ناموسًا).", "مصباح لرجلي كلامك ونور لسبلي. حلفت فأقمت على حفظ أحكام عدلك. تذللت جدا إلى الغاية يا رب، أحيني كقولك. تعهدات فمي باركها يا رب، وأحكامك علمني. نفسي في يديك كل حين، وناموسك لم أنسَ، أخفى الخطاة لي فخا، ولم أضل عن وصاياك. ورثت شهاداتك إلى الأبد، لأنها بهجة قلبي. عطفت قلبي لأصنع برك إلى الأبد (من أجل المكافأة).", "لمتجاوزي الناموس أبغضتُ ولناموسك أحببت. لأنك أنت معيني وناصري. وعلى كلامك توكلت. ابعدوا عني أيها الأشرار فأفحص عن وصايا إلهي. عضدني حسب قولك فأحيا ولا تخيب رجائي. أعني فأخلص، وأدرس في وصاياك كل حين. رذلتَ سائر الذين حادوا عن وصاياك لأن فكرهم ظلم. عصاة حسبتَ سائر خطاة الأرض، فلهذا أحببتُ شهاداتك في كل حين. سمر خوفك في لحمي لأني من أحكامك جزعتُ.", "قد أجريتُ حكما وعدلا فلا تسلمني إلى الذين يظلمونني. كن لعبدك كفيلا في الخير، لئلا يجوزَ عليّ المتكبرون. عيناي قد ذبلتا من انتظار خلاصك وقول عدلك. اصنع مع عبدك حسب رحمتك، وحقوقك علمني. عبدك أنا، فهمني فأعرف شهاداتك. إنه وقتٌ يعمل فيه للرب، لأنهم قد نقضوا ناموسك. لأجل هذا أحببتُ وصاياك أفضل من الذهب والجوهر، ولأجل هذا بازاء كل وصاياك تقومتُ، وكل طريق ظلم أبغضتُ.", "عجيبة هي شهاداتك لذلك حفظتها نفسي. إعلان أقوالك ينير لي، ويفهم الأطفال والصغار. فتحت فهمي واجتذبتُ لي روحا، لأني لوصاياك اشتقتُ. انظر إليّ وارحمني كرحمتك للذين يحبون اسمك. قوم خطواتي كقولك فلا يتسلط على أيُّ إثم. أنقذني من ظلم الناس فأحفظ وصاياك. أضئ بوجهك على عبدك وعلمني حقوقك. غاصت عيناي في مجاري المياه، لأنهم لم يحفظوا ناموسك.", "عادل أنت يا رب وقضاؤك مستقيم. أوصيتَ كثيرا بالعدل والحق اللذين هما شهاداتك. غيرة بيتك أكلتني، لأن أعدائي نسوا وصاياك. ممحص قولك جدا، وعبدك أحبه. صغيرٌ أنا ومرذول وحقوقك لم أنسَ. عدلك حق هو إلى الأبد، وكلامك حق هو. ضيق وشدة أدركاني، ووصاياك هي درسي. عادلة هي شهاداتك إلى الأبد. فهمني فأحيا.", "صرخت من كل قلبي، فاستجب لي يا رب. إني أبتغي حقوقك. صرختُ إليك فخلصني، لأحفظ شهاداتك. سبقتُ وقمتُ قبل الوقتِ وصرخت، وعلى كلامك توكلتُ. سبقتْ عيناي وقت السحَر، لأتلو في جميع أقوالك، فاسمع صوتي يا رب كرحمتك، وبحسب أحكامك أحيني. اقترب بالإثم الذين يطردونني، وعن ناموسك ابتعدوا. قريب أنت يا رب، وكل وصاياك حق هي. منذ البدء عرفتُ من شهاداتك أنك إلى الدهر أسستها.", "انظر إلى مذلتي وأنقذني، فإني لم أنس ناموسك. احكم لي في دعواي ونجني. من أجل كلامك أحيني. بعيد هو الخلاص عن الخطاة، لأنهم لم يطلبوا حقوقك. رأفتك كثيرة جدا يا رب. حسب أحكامك أحيني. كثيرون هُمُ الذين يضطهدونني ويحزنونني، وعن شهاداتك لم أجنح. رأيت الذين لا يفهمون فاكتأبت، لأنهم لأقوالك لم يحفظوا. انظر يا رب، فإني أحببت وصاياك. برحمتك يا رب أحيني. بدء كلامك حقٌ، وإلي الأبد كل أحكام عدلك.", "الرؤساء اضطهدوني بلا سبب. من أقوالك جزع قلبي. أبتهج أنا بكلامك كمن وجد غنائمَ كثيرة. أبغضتُ الظلم ورذلته، أما ناموسك فأحببته. سبع مرات في النهار سبحتك على أحكام عدلك. فليكن سلام عظيم للذين يحبون اسمك، وليس لهم شك. توقعتُ خلاصك يا رب ووصاياك أحببتها. حفظتْ نفسي شهاداتك وأحببتها جدا. حفظتُ وصاياك وشهاداتك، وكل طرقي أمامك يا رب.", "فلتدن وسيلتي قدامك يا رب، كقولك فهمني. فلتدخل طلبتي إلى حضرتك يا رب، ككلمتك أحيني. تفيض شفتاي السبح إذا ما علمتني حقوقك. لساني ينطق بأقوالك لأن جميع وصاياك عادلة. لتكن يدك لخلاصي لأنني اشتهيت وصاياك. اشتقتُ إلى خلاصك يا رب، وناموسك هو تلاوتي. تحيا نفسي وتسبحك، وأحكامك تعينيني. ضللت مثل الخروف الضال، فاطلب عبدك، فإني لوصاياك لم أنسَ."]};
 var BIG_LEVELS = ['اقرا القطعة كلها', 'نص الكلام مستخبي', 'أول كلمة بس من كل جملة', 'من الذاكرة'];
 var big = { n: null, level: 0, shown: {} };
-function bigState() { if (!store.big) store.big = { start: null, done: {} }; return store.big; }
-function bigWeek() {
-  var B = bigState(); if (!B.start) return 0;
-  var p = B.start.split('-').map(Number);
-  return Math.min(22, Math.floor((dayNum(todayDate()) - dayNum(p)) / 7) + 1);
-}
+var GSRC = null;   // لما لعبة الحفظ شغالة على جزء من المزمور الكبير بدل آية اليوم
+function bigState() { var B = store.big || (store.big = {}); B.done = B.done || {}; B.parts = B.parts || {}; B.stars = B.stars || {}; return B; }
+function bigDays() { var B = bigState(); if (!B.start) return -1; return dayNum(todayDate()) - dayNum(B.start.split('-').map(Number)); }
+function bigWeek() { var d = bigDays(); return d < 0 ? 0 : Math.min(22, Math.floor(d / 7) + 1); }
+function bigDayIdx() { var d = bigDays(); return d < 0 ? 0 : d % 7; }
 function bigDone() { var B = bigState(), n = 0; for (var k in B.done) if (B.done[k]) n++; return n; }
 function bigCurrent() {
   // قطعة الأسبوع، ولو فيه قطعة قبلها لسه ما اتحفظتش بنرجّعه لها الأول
@@ -461,6 +464,24 @@ function bigCurrent() {
   return w;
 }
 function bigSentences(t) { return t.match(/[^.؟!]+[.؟!]+\)?\.?/g).map(function (x) { return x.trim(); }).filter(Boolean); }
+function bigParts(n) {
+  // الجمل بتتقسم على ٥ أجزاء بالتساوي تقريبًا (أو أقل لو الجمل أقل)
+  var s = bigSentences(BIG.stanzas[n - 1]), P = Math.min(5, s.length), out = [], at = 0;
+  for (var i = 0; i < P; i++) { var take = Math.round((s.length - at) / (P - i)); out.push(s.slice(at, at + take).join(' ')); at += take; }
+  return out;
+}
+function bigTodayPart(n) { var P = bigParts(n).length, d = bigDayIdx(); return d < P ? d + 1 : 0; }   // ٠ = يوم مراجعة
+function partDone(n, p) { return !!bigState().parts[n + ':' + p]; }
+function todayCKey() { var t = todayDate(), r = E.readingsFor(t[0], t[1], t[2]); return r.coptic.year + '-' + r.coptic.month + '-' + r.coptic.day; }
+function bigRef(n, p) { return 'مز ١١٨ · القطعة ' + ar(n) + ' · الجزء ' + ar(p); }
+function bigGame(n, p) {
+  var words = bigParts(n)[p - 1].split(' '), gaps = [];
+  words.forEach(function (w, i) { if (i % 3 === 1 && norm(w).length > 2) gaps.push(i); });
+  if (gaps.length < 3) gaps = words.map(function (_, i) { return i; }).filter(function (i) { return i % 2; });
+  GSRC = { n: n, p: p, key: 'big:' + n + ':' + p, V: { words: words, gaps: gaps, ref: bigRef(n, p) } };
+  G = gFresh(); go('game');
+}
+var BIG_PRAY = 'صلّي بالجزء ده النهارده. ردّده طول اليوم كصلاة قصيرة: وانت نازل، وفي الشغل أو المذاكرة، وقبل ما تنام.';
 function bigDots(onDark) {
   var B = bigState(), w = bigWeek(), h = '';
   for (var i = 1; i <= 22; i++) {
@@ -471,44 +492,73 @@ function bigDots(onDark) {
 }
 function bigPsalmCard() {
   var B = bigState(), n = bigCurrent(), all = bigDone() === 22;
-  var head = '<div class="row"><h2 id="big-t" style="color:var(--gold-soft)">احفظ المزمور الكبير</h2><span style="font-size:13px;opacity:.85">' + ar(bigDone()) + ' من ٢٢</span></div>';
+  var head = '<div class="row"><h2 id="big-t" style="color:var(--gold-soft);display:flex;align-items:center;gap:8px">' + bstar(22) + 'احفظ المزمور الكبير</h2><span style="font-size:13px;opacity:.85">' + ar(bigDone()) + ' من ٢٢</span></div>';
   var body;
-  if (!B.start) body = '<p style="margin:0;font-size:15px;line-height:26px">مزمور ١١٨ من صلاة نصف الليل في الأجبية: ٢٢ قطعة، قطعة كل أسبوع. في ٥ شهور هتبقى حافظه كله.</p>' +
+  if (!B.start) body = '<p style="margin:0;font-size:15px;line-height:26px">مزمور ١١٨ من صلاة نصف الليل: ٢٢ قطعة، قطعة كل أسبوع، وكل يوم جزء صغير بلعبة. في ٥ شهور هتبقى حافظه كله.</p>' +
     '<button class="btn" data-act="bigStart" style="background:var(--gold);color:var(--ink)">ابدأ من النهارده</button>';
   else if (all) body = '<p style="margin:0;font-size:15px;line-height:26px">حفظت المزمور الكبير كله. تقدر تراجع أي قطعة في أي وقت.</p>' +
     '<button class="btn" data-act="bigOpen" data-n="1" style="background:var(--gold);color:var(--ink)">راجع القطع</button>';
-  else body = '<p style="margin:0;font-family:var(--scripture);font-size:18px;line-height:32px">' + bigSentences(BIG.stanzas[n - 1])[0] + ' …</p>' +
-    '<button class="btn" data-act="bigOpen" data-n="' + n + '" style="background:var(--gold);color:var(--ink)">' + (n < bigWeek() ? 'كمّل القطعة ' : 'قطعة الأسبوع: ') + ar(n) + '</button>';
-  return '<section aria-labelledby="big-t" style="background:var(--lapis);color:var(--on-lapis);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 0 0 2px var(--ink)">' +
+  else {
+    var tp = n === bigWeek() ? bigTodayPart(n) : 0;
+    body = '<p style="margin:0;font-size:14px;opacity:.9">' + (n < bigWeek() ? 'لسه فاضل في القطعة ' + ar(n) : tp ? 'النهارده: الجزء ' + ar(tp) + ' من القطعة ' + ar(n) : 'النهارده: راجع القطعة ' + ar(n) + ' كلها') + '</p>' +
+      '<p style="margin:0;font-family:var(--scripture);font-size:18px;line-height:32px">' + (tp ? bigParts(n)[tp - 1] : bigSentences(BIG.stanzas[n - 1])[0] + ' …') + '</p>' +
+      '<button class="btn" data-act="bigOpen" data-n="' + n + '" style="background:var(--gold);color:var(--ink)">' + (tp && !partDone(n, tp) ? 'العب واحفظ الجزء' : 'افتح القطعة') + '</button>';
+  }
+  return '<section aria-labelledby="big-t" style="background:var(--lapis);color:var(--on-lapis);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--cinnabar)">' +
     head + (B.start ? bigDots(true) : '') + body + '</section>';
 }
 function screenBig() {
-  var n = big.n || bigCurrent() || 1, B = bigState(), w = Math.max(1, bigWeek()), sents = bigSentences(BIG.stanzas[n - 1]);
+  var n = big.n || bigCurrent() || 1, B = bigState(), w = Math.max(1, bigWeek()), parts = bigParts(n), tp = n === bigWeek() ? bigTodayPart(n) : 0;
+  var chips = '';
+  for (var k = 1; k <= w; k++) chips += '<button class="pill' + (k === n ? ' on' : '') + '" data-act="bigOpen" data-n="' + k + '" style="min-width:44px;justify-content:center">' + (B.done[k] ? bstar(14) : '') + ar(k) + '</button>';
+  // الأجزاء: كل جزء ليه لعبته، وجزء النهارده متعلّم
+  var list = parts.map(function (t, i) {
+    var p = i + 1, done = partDone(n, p), today = p === tp;
+    return '<div style="border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;' + (today ? 'background:var(--lapis);color:var(--on-lapis);box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--cinnabar)' : 'background:var(--page-raised);box-shadow:inset 0 0 0 1.5px var(--rule)') + '">' +
+      '<div class="row"><b style="font-family:var(--display);font-size:16px">الجزء ' + ar(p) + (today ? ' · النهارده' : '') + '</b>' + (done ? '<span style="display:inline-flex;align-items:center;gap:4px;font-size:13px">' + bstar(16) + 'اتحفظ</span>' : '') + '</div>' +
+      '<p style="margin:0;font-family:var(--scripture);font-size:18px;line-height:32px">' + t + '</p>' +
+      '<button data-act="bigPlay" data-n="' + n + '" data-p="' + p + '" style="min-height:44px;border:none;border-radius:999px;cursor:pointer;font-family:var(--display);font-size:16px;font-weight:700;' + (today ? 'background:var(--gold);color:var(--ink)' : 'background:transparent;color:var(--lapis);box-shadow:inset 0 0 0 1.5px var(--rule)') + '">' + (done ? 'العب تاني' : 'العب واحفظ') + '</button></div>';
+  }).join('');
+  // مراجعة القطعة كلها بالتدريج
+  var sents = bigSentences(BIG.stanzas[n - 1]);
   var lines = sents.map(function (s, i) {
     var words = s.split(' '), shown = big.level === 0 || big.shown[i], txt;
     if (shown) txt = s;
     else if (big.level === 1) txt = words.map(function (x, j) { return j % 2 ? '<span style="color:transparent;border-bottom:2px dotted var(--rule)">' + x + '</span>' : x; }).join(' ');
     else if (big.level === 2) txt = words[0] + ' <span style="color:transparent;border-bottom:2px dotted var(--rule)">' + words.slice(1).join(' ') + '</span>';
     else txt = '<span style="color:transparent;border-bottom:2px dotted var(--rule)">' + s + '</span>';
-    return '<li><button data-act="bigReveal" data-i="' + i + '" aria-label="' + (shown ? '' : 'ورّيني الجملة ' + ar(i + 1)) + '" style="all:unset;display:block;cursor:' + (big.level ? 'pointer' : 'default') + ';font-family:var(--scripture);font-size:20px;line-height:38px">' + txt + '</button></li>';
+    return '<li><button data-act="bigReveal" data-i="' + i + '" aria-label="' + (shown ? '' : 'ورّيني الجملة ' + ar(i + 1)) + '" style="all:unset;display:block;cursor:' + (big.level ? 'pointer' : 'default') + ';font-family:var(--scripture);font-size:19px;line-height:36px">' + txt + '</button></li>';
   }).join('');
   var tabs = BIG_LEVELS.map(function (l, i) {
     return '<button class="pill' + (big.level === i ? ' on' : '') + '" data-act="bigLevel" data-l="' + i + '" aria-pressed="' + (big.level === i) + '">' + ar(i + 1) + '</button>';
   }).join('');
-  var chips = '';
-  for (var k = 1; k <= w; k++) chips += '<button class="pill' + (k === n ? ' on' : '') + '" data-act="bigOpen" data-n="' + k + '" style="min-width:44px;justify-content:center">' + (B.done[k] ? star(14) : '') + ar(k) + '</button>';
   var h = '<div class="screen">' + header('المزمور الكبير', 'القطعة ' + ar(n) + ' من ٢٢ · صلاة نصف الليل') + '<main style="gap:16px">' +
     '<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px" aria-label="القطع">' + chips + '</div>' +
-    '<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:8px;align-items:center" role="group" aria-label="مستوى الحفظ">' + tabs + '</div>' +
-    '<span class="muted" style="font-size:14px">' + BIG_LEVELS[big.level] + (big.level ? '. دوس على أي جملة عشان تظهر.' : '') + '</span></div>' +
-    '<section class="card"><ol style="margin:0;padding-inline-start:28px;list-style-type:arabic-indic;display:flex;flex-direction:column;gap:6px">' + lines + '</ol></section>' +
-    (big.level < 3 ? '<button class="btn" data-act="bigLevel" data-l="' + (big.level + 1) + '">المستوى اللي بعده</button>'
-      : B.done[n] ? '<p class="note" style="margin:0;text-align:center">' + star(14) + ' القطعة دي محفوظة.</p>'
-      : '<button class="btn" data-act="bigDone" style="background:var(--gold);color:var(--ink)">' + star(20, 'var(--on-lapis)', 'var(--ink)') + 'حفظت القطعة دي</button>') +
+    '<p class="note" style="margin:0;display:flex;gap:10px;align-items:flex-start"><span style="flex-shrink:0;color:var(--lapis)">' + icon('candle', 22) + '</span><span><b style="font-family:var(--display)">إرشاد: </b>' + BIG_PRAY + '</span></p>' +
+    (tp === 0 && n === bigWeek() ? '<p class="muted" style="margin:0;font-size:14px">النهارده يوم مراجعة: العب أي جزء لسه ما اتحفظش، أو راجع القطعة كلها تحت.</p>' : '') +
+    '<section style="display:flex;flex-direction:column;gap:12px"><h2>أجزاء القطعة</h2>' + list + '</section>' +
+    '<section style="display:flex;flex-direction:column;gap:10px"><h2>راجع القطعة كلها</h2>' +
+    '<div style="display:flex;gap:8px;align-items:center" role="group" aria-label="مستوى المراجعة">' + tabs + '</div>' +
+    '<span class="muted" style="font-size:14px">' + BIG_LEVELS[big.level] + (big.level ? '. دوس على أي جملة عشان تظهر.' : '') + '</span>' +
+    '<div class="card"><ol style="margin:0;padding-inline-start:28px;list-style-type:arabic-indic;display:flex;flex-direction:column;gap:6px">' + lines + '</ol></div>' +
+    (big.level < 3 ? '<button class="btn" data-act="bigLevel" data-l="' + (big.level + 1) + '" style="background:none;color:var(--lapis);box-shadow:inset 0 0 0 2px var(--lapis)">المستوى اللي بعده</button>' : '') + '</section>' +
     (n === w && w < 22 ? '<p class="muted" style="margin:0;font-size:13px;text-align:center">القطعة اللي بعدها بتفتح أول الأسبوع الجاي.</p>' : '') +
-    '</main>' + nav('home') + '</div>';
+    '<button class="btn" data-act="nav" data-to="agpeya" style="background:none;color:var(--lapis)">ارجع للأجبية</button>' +
+    '</main>' + nav('') + '</div>';
   return h;
 }
+function bigFinal() {
+  var n = GSRC.n, p = GSRC.p, sd = bigState().done[n];
+  return '<div class="screen"><main style="align-items:center;text-align:center;gap:14px;padding-top:40px">' +
+    '<div class="rise" style="width:76px;height:76px;border-radius:999px;background:var(--lapis);box-shadow:0 0 0 3px var(--cinnabar),0 0 0 5px var(--gold);display:flex;align-items:center;justify-content:center">' + bstar(50) + '</div>' +
+    '<h1 style="margin:0;font-family:var(--display);font-size:24px;line-height:34px">' + (sd ? 'حفظت القطعة ' + ar(n) + ' كلها' : 'نجمة المزمور نوّرت') + '</h1>' +
+    '<p class="muted" style="margin:0;font-size:14px">' + (sd ? 'دي ' + ar(bigDone()) + ' من ٢٢ قطعة.' : 'حفظت الجزء ' + ar(p) + ' من القطعة ' + ar(n) + '. النجمة دي هتلاقيها في سماك.') + '</p>' +
+    '<p class="verse" style="font-size:19px;line-height:34px;background:var(--page-raised);border-radius:14px;padding:14px 16px;box-shadow:inset 0 0 0 1.5px var(--rule)">' + GSRC.V.words.join(' ') + '</p>' +
+    '<p class="note" style="margin:0;text-align:start"><b style="font-family:var(--display)">إرشاد: </b>' + BIG_PRAY + '</p>' +
+    '<div style="display:flex;gap:10px;width:100%"><button class="btn" data-act="bigOpen" data-n="' + n + '" style="flex:1;border-radius:999px">ارجع للمزمور</button>' +
+    '<button class="btn" data-act="nav" data-to="sky" style="flex:1;background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);border-radius:999px">شوف سماك</button></div></main>' + nav('') + '</div>';
+}
+
 // ---------- السما ----------
 function skyPositions() {
   // ٣٠ نجمة في ٥ صفوف بشكل متعرّج، بتبدأ من فوق يمين
@@ -535,6 +585,7 @@ function screenSky() {
     else if (today) svg += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><circle r="19" fill="#3b2f16" stroke="var(--gold)" stroke-width="2" stroke-dasharray="4 4"></circle><path d="' + STAR_D + '" transform="scale(11)" fill="none" stroke="var(--gold)" stroke-width="0.12"></path></g>';
     else if (past) svg += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><path d="' + STAR_D + '" transform="scale(8)" fill="none" stroke="var(--vigil-muted)" stroke-width="0.12" stroke-dasharray="0.25 0.2"></path></g>';
     else svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.4" fill="var(--vigil-muted)" opacity="0.4"></circle>';
+    if (store.big && store.big.stars && store.big.stars[k]) svg += '<g transform="translate(' + (p[0] + 15) + ' ' + (p[1] - 15) + ')"><path d="' + BSTAR_D + '" transform="scale(7)" fill="var(--cinnabar)" stroke="var(--gold)" stroke-width="0.12" stroke-linejoin="round"></path></g>';
     if (c.month === 3 && dd === 12) svg += '<path d="M' + p[0] + ' ' + (p[1] - 16) + ' V' + (p[1] - 8) + ' M' + (p[0] - 4) + ' ' + (p[1] - 12) + ' H' + (p[0] + 4) + '" stroke="var(--gold)" stroke-width="1.5" stroke-linecap="round"></path>';
     svg += '<text x="' + p[0] + '" y="' + (p[1] + (today ? 34 : lit ? 28 : past ? 22 : 16)) + '" text-anchor="middle" font-size="11" fill="' + (today ? 'var(--gold)' : 'var(--vigil-muted)') + '"' + (today ? ' font-weight="700"' : '') + '>' + (today ? 'النهارده' : ar(dd)) + '</text>';
   }
@@ -549,6 +600,8 @@ function screenSky() {
     '<div style="background:var(--vigil-raised);border-radius:18px;box-shadow:inset 0 0 0 1px var(--vigil-rule);display:grid;grid-template-columns:1fr 1fr">' +
     '<div style="padding:16px"><b style="font-family:var(--display);font-size:24px">' + ar(litPast) + ' من ' + ar(pastDays) + '</b><br><span style="font-size:13px;color:var(--vigil-muted)">أيام فاتت نوّرت فيها نجمتك</span></div>' +
     '<div style="padding:16px;box-shadow:inset 1px 0 0 var(--vigil-rule)"><b style="font-family:var(--display);font-size:24px">٧ نجوم</b><br><span style="font-size:13px;color:var(--vigil-muted)">ورا بعض تعمل كوكبة</span></div></div>' +
+    (function () { var nb = 0, S = (store.big && store.big.stars) || {}; for (var q = 1; q <= 30; q++) if (S[c.year + '-' + c.month + '-' + q]) nb++;
+      return nb ? '<div style="background:var(--vigil-raised);border-radius:14px;box-shadow:inset 0 0 0 1px var(--vigil-rule);padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:14px">' + bstar(24) + '<span>' + ar(nb) + ' ' + (nb > 2 && nb < 11 ? 'نجوم' : 'نجمة') + ' للمزمور الكبير الشهر ده</span><button class="pill" data-act="bigOpen" data-n="' + (bigCurrent() || 1) + '" style="margin-inline-start:auto">كمّل</button></div>' : ''; })() +
     (c.month === 3 && c.day < 16 ? '<div style="background:#3b2f16;border-radius:10px;padding:12px 16px;font-size:14px">صوم الميلاد بيبدأ ١٦ هاتور، الأربع ٢٥ نوفمبر</div>' : '') +
     '</main>' + nav('sky').replace('class="nav"', 'class="nav nav-dark"') + '</div>';
   return h;
@@ -605,12 +658,13 @@ var LV = [
   { n: 3, label: 'المرحلة ٣', title: 'أول حرف', sub: 'تحدي إضافي · اكتب كلمة كلمة', desc: 'كل كلمة باينة بأول حرف بس. اكتب الكلمة الجاية.', color: '#6c8a35', soft: '#e3ecd0', practice: true, challenge: true },
   { n: 4, label: 'المرحلة ٤', title: 'اكتبها كلها', sub: 'تحدي إضافي · من ذاكرتك، بإيدك أو بصوتك', desc: 'اكتب الآية كلها أو قولها بصوتك. لو جبت ٩٠٪ من الكلمات صح، عدّيت.', color: '#a5321c', soft: '#f6d6cb', practice: true, challenge: true }];
 var G = null;
+function lvT(t) { return GSRC ? t.replace(/الآية/g, 'الجزء') : t; }
 function gFresh() { return { screen: 'levels', level: 1, showPractice: true, right: 0, wrong: 0, pos: 0, flash: -1, helped: -1, tip: '', bad: false, typed: '', hint4: false, peek: false, result4: null, micMsg: '', listening: false }; }
-function verseNow() { var C = CONTENT[day().key]; return C && C.verse; }
-function scoreKey(n) { return day().key + ':' + n; }
+function verseNow() { if (GSRC) return GSRC.V; var C = CONTENT[day().key]; return C && C.verse; }
+function scoreKey(n) { return GSRC ? GSRC.key + ':' + n : day().key + ':' + n; }
 function gScores() { var o = {}; for (var i = 1; i <= 4; i++) { var v = store.scores[scoreKey(i)]; if (v !== undefined) o[i] = v; } return o; }
 function unlocked() { var s = gScores(), u = 1; while (s[u] !== undefined && u < 4) u++; return u; }
-function startGame() { G = gFresh(); go('game'); }
+function startGame() { GSRC = null; G = gFresh(); go('game'); }
 function tokens(s) {
   var a = norm(s).split(' ').filter(Boolean), out = [];
   for (var i = 0; i < a.length; i++) { if (a[i] === 'و' && i + 1 < a.length) { out.push('و' + a[i + 1]); i++; } else out.push(a[i]); }
@@ -630,18 +684,18 @@ function screenGame() {
   var L = LV[G.level - 1], W = V.words, T = W.map(norm), S = gScores();
   if (G.screen === 'levels') {
     var u = unlocked();
-    return '<div class="screen">' + header('احفظ الآية', V.ref) + '<main style="gap:14px"><p class="verse" style="font-size:19px;line-height:34px">' + W.join(' ') + '</p>' + LV.map(function (lv) {
+    return '<div class="screen">' + header(GSRC ? 'احفظ الجزء' : 'احفظ الآية', V.ref) + '<main style="gap:14px"><p class="verse" style="font-size:19px;line-height:34px">' + W.join(' ') + '</p>' + LV.map(function (lv) {
       var done = S[lv.n] !== undefined, open = lv.n <= u, cur = open && !done && lv.n === u;
       return '<div style="border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;' + (cur ? 'background:' + lv.color + ';color:#fffaf0' : 'background:var(--page-raised);box-shadow:inset 0 0 0 1.5px var(--rule);' + (open ? '' : 'opacity:.6')) + '">' +
         '<div style="display:flex;align-items:center;gap:12px"><span style="width:40px;height:40px;flex-shrink:0;border-radius:999px;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:18px;font-weight:700;color:var(--ink);background:var(--gold-soft);box-shadow:inset 0 0 0 2.5px var(--gold),0 0 0 1px var(--ink)">' + ar(lv.n) + '</span>' +
-        '<div style="flex:1"><b style="font-family:var(--display);font-size:17px">' + lv.title + '</b><br><span style="font-size:13px;opacity:.8">' + lv.sub + '</span></div><b style="font-size:13px">' + (done ? 'خلصت · ' + ar(S[lv.n]) + '٪' : open ? (lv.challenge ? 'تحدي' : '') : 'مقفولة') + '</b></div>' +
+        '<div style="flex:1"><b style="font-family:var(--display);font-size:17px">' + lvT(lv.title) + '</b><br><span style="font-size:13px;opacity:.8">' + lvT(lv.sub) + '</span></div><b style="font-size:13px">' + (done ? 'خلصت · ' + ar(S[lv.n]) + '٪' : open ? (lv.challenge ? 'تحدي' : '') : 'مقفولة') + '</b></div>' +
         (open ? '<button data-act="gOpen" data-n="' + lv.n + '" style="min-height:44px;border:none;border-radius:999px;cursor:pointer;font-family:var(--display);font-size:16px;font-weight:700;' + (cur ? 'background:' + lv.soft + ';color:var(--ink)' : 'background:transparent;color:var(--lapis);box-shadow:inset 0 0 0 1.5px var(--rule)') + '">' + (done ? 'العب تاني' : 'العب') + '</button>' : '') + '</div>';
-    }).join('') + '</main>' + nav('') + '</div>';
+    }).join('') + (GSRC ? '<button class="btn" data-act="bigOpen" data-n="' + GSRC.n + '" style="background:none;color:var(--lapis)">ارجع للمزمور الكبير</button>' : '') + '</main>' + nav('') + '</div>';
   }
   if (G.screen === 'intro') {
     return '<div class="screen" style="background:' + L.color + ';color:#fffaf0;align-items:center;justify-content:center;text-align:center;gap:10px;padding:88px 24px 32px;position:relative">' +
       '<button data-act="gLevels" aria-label="رجوع للمراحل" style="position:absolute;top:24px;right:20px;width:40px;height:40px;border-radius:999px;border:none;background:rgba(255,250,240,.25);color:inherit;font-size:20px;cursor:pointer">×</button>' +
-      '<p style="margin:0;font-family:var(--display);font-size:18px;opacity:.8">' + L.label + '</p><h1 style="margin:0;font-family:var(--display);font-size:40px;line-height:54px">' + L.title + '</h1><p style="margin:0;font-size:15px;max-width:320px">' + L.desc + '</p>' +
+      '<p style="margin:0;font-family:var(--display);font-size:18px;opacity:.8">' + L.label + '</p><h1 style="margin:0;font-family:var(--display);font-size:40px;line-height:54px">' + lvT(L.title) + '</h1><p style="margin:0;font-size:15px;max-width:320px">' + lvT(L.desc) + '</p>' +
       (L.practice ? '<div style="width:100%;max-width:420px;text-align:start;background:var(--page-raised);color:var(--ink);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px"><p class="muted" style="margin:0;font-size:14px">تمرين: اقرا الآية بصوت عالي، وبعدين اخفيها وقولها من ذاكرتك.</p>' +
         (G.showPractice ? '<p class="verse" style="font-size:19px;line-height:34px">' + W.join(' ') + ' <span class="muted" style="font-family:var(--body);font-size:13px">(' + V.ref + ')</span></p>' : '') +
         '<button class="pill on" data-act="gPractice" style="align-self:flex-start">' + (G.showPractice ? 'اخفي الآية' : 'وريني الآية') + '</button></div>' : '') +
@@ -649,14 +703,15 @@ function screenGame() {
   }
   if (G.screen === 'complete') {
     var sc = S[G.level] || 0;
-    var note = G.level === 1 ? 'فتحت المرحلة ٢: ابني الآية. خلّصها وتنوّر نجمة النهارده.' : G.level === 2 ? 'كده نجمة النهارده نوّرت.' : G.level === 3 ? 'فاضل آخر تحدي: اكتبها كلها.' : 'عدّيت المراحل الأربعة.';
+    var note = GSRC ? (G.level === 1 ? 'فتحت المرحلة ٢: ابني الجزء كله. خلّصها وتنوّر نجمة المزمور.' : G.level === 2 ? 'كده نجمة المزمور نوّرت.' : G.level === 3 ? 'فاضل آخر تحدي: اكتبه كله.' : 'عدّيت المراحل الأربعة.') : G.level === 1 ? 'فتحت المرحلة ٢: ابني الآية. خلّصها وتنوّر نجمة النهارده.' : G.level === 2 ? 'كده نجمة النهارده نوّرت.' : G.level === 3 ? 'فاضل آخر تحدي: اكتبها كلها.' : 'عدّيت المراحل الأربعة.';
     return '<div class="screen" style="background:' + L.soft + ';align-items:center;justify-content:center;gap:14px;text-align:center;padding:40px 24px">' +
-      '<span style="width:64px;height:64px;border-radius:999px;background:' + L.color + ';box-shadow:0 0 0 3px var(--gold);display:flex;align-items:center;justify-content:center">' + star(34, 'var(--gold)', 'var(--ink)') + '</span>' +
+      '<span style="width:64px;height:64px;border-radius:999px;background:' + L.color + ';box-shadow:0 0 0 3px var(--gold);display:flex;align-items:center;justify-content:center">' + (GSRC ? bstar(36) : star(34, 'var(--gold)', 'var(--ink)')) + '</span>' +
       '<h1 style="margin:0;font-family:var(--display);font-size:30px;line-height:42px">خلصت ' + L.label + '</h1>' +
       '<div role="img" aria-label="النتيجة ' + ar(sc) + '٪" style="position:relative;width:220px;height:130px"><svg viewBox="0 0 220 130" width="220" height="130" aria-hidden="true"><path d="M30 115 A80 80 0 0 1 190 115" fill="none" stroke="var(--rule)" stroke-width="14" stroke-linecap="round"></path><path d="M30 115 A80 80 0 0 1 190 115" fill="none" stroke="' + L.color + '" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="' + sc + ' 100"></path></svg>' +
       '<div style="position:absolute;inset:auto 0 6px 0;display:flex;flex-direction:column;align-items:center;line-height:1.2"><span class="muted" style="font-size:14px">النتيجة</span><b dir="rtl" style="font-family:var(--display);font-size:32px;line-height:40px;unicode-bidi:isolate">' + ar(sc) + '٪</b></div></div>' +
       '<p style="margin:0">' + note + '</p><button class="btn" data-act="gContinue" style="border-radius:999px;padding:0 40px">كمّل</button></div>';
   }
+  if (G.screen === 'final' && GSRC) return bigFinal();
   if (G.screen === 'final') {
     var all = S[4] !== undefined;
     return '<div class="screen"><main style="align-items:center;text-align:center;gap:14px;padding-top:40px">' +
@@ -678,7 +733,7 @@ function screenGame() {
   var h = '<div class="screen" style="background:' + L.soft + ';min-height:var(--vvh,100vh)">' +
     '<div class="row" style="padding:24px 20px 0"><button data-act="gLevels" aria-label="رجوع للمراحل" style="width:40px;height:40px;border-radius:999px;border:none;background:rgba(43,29,20,.08);font-size:20px;cursor:pointer">×</button>' +
     '<div style="display:flex;flex-direction:column;align-items:flex-end"><span class="muted" style="font-size:12px">النتيجة</span><b style="font-family:var(--display);font-size:22px;color:' + L.color + '">' + ar(score) + '٪</b></div></div>' +
-    '<div class="row" style="padding:8px 20px 0;align-items:baseline"><h1 style="margin:0;font-family:var(--display);font-size:24px">' + V.ref + '</h1><b class="muted" style="font-size:13px">' + L.label + ' · ' + L.title + '</b></div>';
+    '<div class="row" style="padding:8px 20px 0;align-items:baseline"><h1 style="margin:0;font-family:var(--display);font-size:24px">' + V.ref + '</h1><b class="muted" style="font-size:13px">' + L.label + ' · ' + lvT(L.title) + '</b></div>';
   if (G.level < 4) {
     h += '<p style="margin:12px 20px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 6px;font-family:var(--scripture);font-size:20px;line-height:34px">' + W.map(function (w, i) {
       var filled = 'background:var(--page-raised);box-shadow:inset 0 0 0 1.5px ' + L.color;
@@ -734,6 +789,14 @@ function lettersHtml(W, hits) {
   return W.map(function (w, i) { var ok = hits.indexOf(i) !== -1; return '<span style="min-width:30px;text-align:center;padding:0 6px;border-radius:6px;' + (ok ? 'background:var(--olive-soft);color:var(--olive)' : 'background:var(--gold-soft)') + '">' + norm(w).charAt(0) + 'ـ</span>'; }).join('');
 }
 function finishLevel(sc) {
+  if (GSRC) {
+    store.scores[scoreKey(G.level)] = sc;
+    if (G.level >= 2) {
+      var B = bigState(); B.parts[GSRC.n + ':' + GSRC.p] = true; B.stars[todayCKey()] = true;
+      if (bigParts(GSRC.n).every(function (_, i) { return B.parts[GSRC.n + ':' + (i + 1)]; })) B.done[GSRC.n] = true;
+    }
+    save(); G.screen = 'complete'; G.tip = ''; render(); return;
+  }
   if (!isFuture()) store.scores[scoreKey(G.level)] = sc;   // تمرين على يوم لسه ماجاش مش بيتسجل
   if (G.level >= 2 && !isFuture()) store.stars[day().key] = true;   // النجمة بتنوّر بعد المرحلة ٢، ومش بتنوّر في يوم لسه ماجاش
   save(); G.screen = 'complete'; G.tip = ''; render();
@@ -815,11 +878,11 @@ document.addEventListener('click', function (e) {
     case 'pickOpen': ui.picker = true; render(); var pd = document.getElementById('pick-date'); if (pd) pd.focus(); break;
     case 'pickClose': ui.picker = false; render(); break;
     case 'pickGo': { var pv = (document.getElementById('pick-date') || {}).value; var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(pv || ''); if (!m) { toast('اختار تاريخ الأول.'); break; } setPicked([+m[1], +m[2], +m[3]]); render(); window.scrollTo(0, 0); break; }
-    case 'bigStart': var t0 = todayDate(); bigState().start = t0[0] + '-' + pad(t0[1]) + '-' + pad(t0[2]); save(); big.n = 1; big.level = 0; big.shown = {}; go('big'); break;
+    case 'bigStart': var t0 = todayDate(); GSRC = null; bigState().start = t0[0] + '-' + pad(t0[1]) + '-' + pad(t0[2]); save(); big.n = 1; big.level = 0; big.shown = {}; go('big'); break;
     case 'bigOpen': big.n = +el.getAttribute('data-n'); big.level = 0; big.shown = {}; if (route === 'big') { render(); window.scrollTo(0, 0); } else go('big'); break;
     case 'bigLevel': big.level = +el.getAttribute('data-l'); big.shown = {}; render(); break;
     case 'bigReveal': if (big.level) { var bi = el.getAttribute('data-i'); big.shown[bi] = !big.shown[bi]; render(); } break;
-    case 'bigDone': bigState().done[big.n] = true; save(); toast(bigDone() === 22 ? 'حفظت المزمور الكبير كله.' : 'القطعة ' + ar(big.n) + ' اتحفظت.'); render(); break;
+    case 'bigPlay': bigGame(+el.getAttribute('data-n'), +el.getAttribute('data-p')); break;
     case 'install': doInstall(); break;
     case 'closeInstall': ui.install = false; render(); break;
     case 'copyLink': (navigator.clipboard ? navigator.clipboard.writeText(location.origin + location.pathname) : Promise.reject()).then(function () { toast('اللينك اتنسخ. افتح المتصفح والزقه.'); }, function () { toast(location.origin + location.pathname); }); break;
