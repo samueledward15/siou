@@ -3,13 +3,10 @@ import json, shutil
 src = open('app-src/app.src.js', encoding='utf8').read()
 parts = open('app-src/parts.json', encoding='utf8').read().strip()
 v = json.load(open('engine/data/verses-03-hator.json', encoding='utf8')); v['year'] = 1743
-syn = json.load(open('engine/data/synaxarium-03-hator.json', encoding='utf8')); ps = json.load(open('engine/data/psalms-feelings.json', encoding='utf8'))
-out = src.replace('/*PARTS*/null', parts).replace('/*VERSES*/null', json.dumps(v, ensure_ascii=False)).replace('/*SYNAX*/null', json.dumps(syn, ensure_ascii=False)).replace('/*PSALMS*/null', json.dumps(ps, ensure_ascii=False))
+syn = json.load(open('engine/data/synaxarium-03-hator.json', encoding='utf8')); ps = json.load(open('engine/data/psalms-feelings.json', encoding='utf8')); big = json.load(open('engine/data/psalm118-agpeya.json', encoding='utf8'))
+out = src.replace('/*PARTS*/null', parts).replace('/*VERSES*/null', json.dumps(v, ensure_ascii=False)).replace('/*SYNAX*/null', json.dumps(syn, ensure_ascii=False)).replace('/*PSALMS*/null', json.dumps(ps, ensure_ascii=False)).replace('/*BIGPSALM*/null', json.dumps(big, ensure_ascii=False))
 open('app/app.js', 'w', encoding='utf8').write(out)
 W = [
- ("""  if (!store.installHidden) h += '<div class="note" style="display:flex;flex-direction:column;gap:8px"><b style="font-family:var(--display)">ثبّت سيو على موبايلك</b><span>من قايمة المتصفح اختار «إضافة إلى الشاشة الرئيسية»، وهيبقى ليه أيقونة زي أي تطبيق.</span>""",
-  """  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
-  if (!store.installHidden && !standalone) h += '<div class="note" style="display:flex;flex-direction:column;gap:8px"><b style="font-family:var(--display)">ثبّت سيو على موبايلك</b><span>آيفون: من سفاري دوس زرار المشاركة واختار «إضافة إلى الشاشة الرئيسية». أندرويد: من قايمة كروم اختار «تثبيت التطبيق».</span>"""),
  ("واختار إنستجرام أو احفظها في الصور.", "واختار إنستجرام أو «حفظ الصورة»."),
 ]
 web = out

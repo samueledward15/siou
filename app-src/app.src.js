@@ -128,8 +128,8 @@ function occasion(r) {
 
 // ---------- الراوتر ----------
 var route = (location.hash || '#home').slice(1);
-var ui = { info: false, story: null, storyBlob: null, picker: false };
-window.addEventListener('hashchange', function () { if (rec) stopMic(); route = (location.hash || '#home').slice(1); ui.info = false; render(); window.scrollTo(0, 0); });
+var ui = { info: false, story: null, storyBlob: null, picker: false, install: false };
+window.addEventListener('hashchange', function () { if (rec) stopMic(); route = (location.hash || '#home').slice(1); ui.info = false; ui.install = false; render(); window.scrollTo(0, 0); });
 function go(r) { if (('#' + r) === location.hash) render(); else location.hash = r; }
 var app = document.getElementById('app');
 function toast(msg) {
@@ -169,6 +169,59 @@ var IN_APP = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Snap
 function inAppNote() {
   if (!IN_APP) return '';
   return '<div class="note" role="status" style="display:flex;flex-direction:column;gap:6px;background:var(--cinnabar-soft)"><b style="font-family:var(--display)">افتح سيو في Safari أو Chrome</b><span>انت فاتحه من جوه تطبيق تاني، ونجومك وآياتك المحفوظة ممكن ماتتحفظش هنا. دوس على «…» فوق واختار «افتح في المتصفح»، وبعدين ثبّته على الشاشة الرئيسية.</span></div>';
+}
+// ---------- تثبيت سيو ----------
+// أندرويد/كروم: بنمسك نافذة التثبيت الرسمية ونفتحها من الزرار. آيفون: مفيش تثبيت برمجي، فبنوري الخطوات.
+// جوه إنستجرام/تيك توك: التثبيت مستحيل، فبنطلب يفتحه في المتصفح الأول.
+var installEvt = null, installed = false;
+var IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+var ANDROID = /Android/i.test(navigator.userAgent || '');
+function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true || installed; }
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; });
+window.addEventListener('appinstalled', function () { installed = true; installEvt = null; ui.install = false; render(); toast('سيو اتثبّت. هتلاقيه على الشاشة الرئيسية.'); });
+var DL_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>';
+function installBtn() {
+  if (standalone()) return '';
+  return '<button data-act="install" aria-haspopup="dialog" style="min-height:44px;padding:0 14px;border:none;border-radius:999px;background:var(--gold);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);display:inline-flex;align-items:center;gap:6px;font-family:var(--display);font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0">' + DL_ICON + 'ثبّت سيو</button>';
+}
+function doInstall() {
+  if (!IN_APP && installEvt) {
+    var ev = installEvt; installEvt = null; ev.prompt();
+    ev.userChoice.then(function (c) { if (c && c.outcome === 'accepted') { installed = true; render(); } }).catch(function () {});
+    return;
+  }
+  ui.install = true; render();
+}
+function stepRow(n, txt, ico) {
+  return '<li style="display:flex;align-items:center;gap:12px"><span style="width:36px;height:36px;border-radius:999px;background:var(--lapis);color:var(--on-lapis);display:inline-flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;flex-shrink:0">' + ar(n) + '</span><span style="flex:1;font-size:16px;line-height:26px">' + txt + '</span>' + (ico ? '<span style="color:var(--lapis);flex-shrink:0">' + ico + '</span>' : '') + '</li>';
+}
+var SHARE_ICON = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg>';
+var ADD_ICON = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
+var DOTS_ICON = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+function installSheet() {
+  if (!ui.install) return '';
+  var body;
+  if (IN_APP) {
+    body = '<h2 id="inst-t">افتح سيو في المتصفح الأول</h2>' +
+      '<p class="muted" style="margin:0;font-size:15px;line-height:24px">انت فاتح سيو من جوه تطبيق تاني، ومن هنا مينفعش يتثبّت. افتحه في ' + (IOS ? 'Safari' : 'Chrome') + ' وبعدين دوس «ثبّت سيو» تاني.</p>' +
+      '<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px">' +
+      stepRow(1, 'دوس على «…» اللي فوق في الشاشة', DOTS_ICON) + stepRow(2, 'اختار «افتح في المتصفح»', '') + '</ol>' +
+      (ANDROID ? '<a class="btn" href="intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end" style="text-decoration:none">افتح في Chrome</a>' : '') +
+      '<button class="btn" data-act="copyLink" style="' + (ANDROID ? 'background:none;color:var(--lapis);box-shadow:inset 0 0 0 2px var(--lapis)' : '') + '">انسخ لينك سيو</button>';
+  } else if (IOS) {
+    body = '<h2 id="inst-t">ثبّت سيو على الآيفون</h2>' +
+      '<p class="muted" style="margin:0;font-size:15px;line-height:24px">٣ خطوات، وهيبقى ليه أيقونة على الشاشة الرئيسية ويفتح من غير نت.</p>' +
+      '<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px">' +
+      stepRow(1, 'دوس زرار المشاركة تحت في Safari', SHARE_ICON) + stepRow(2, 'انزل واختار «إضافة إلى الشاشة الرئيسية»', ADD_ICON) + stepRow(3, 'دوس «إضافة» فوق', '') + '</ol>';
+  } else {
+    body = '<h2 id="inst-t">ثبّت سيو على موبايلك</h2>' +
+      '<p class="muted" style="margin:0;font-size:15px;line-height:24px">هيبقى ليه أيقونة على الشاشة الرئيسية ويفتح من غير نت.</p>' +
+      '<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px">' +
+      stepRow(1, 'افتح قايمة Chrome من فوق', DOTS_ICON) + stepRow(2, 'اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»', ADD_ICON) + '</ol>';
+  }
+  return '<div class="sheet-wrap" data-act="closeInstall"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="inst-t" data-stop="1">' +
+    '<span class="grab" aria-hidden="true"></span>' + body +
+    '<button class="btn" data-act="closeInstall" style="background:none;color:var(--lapis);box-shadow:none">بعدين</button></section></div>';
 }
 function demoBar(r, always) {
   if (!picked && !always) return '';
@@ -278,7 +331,7 @@ function screenVerses() {
 }
 // قراية المزمور كامل
 function screenPsalm() {
-  var id = feel.ps || MOODS[feel.mood].p, P = PSALMS.psalms[id];
+  var id = feel.ps || feel.pick || MOODS[feel.mood].ps[0], P = PSALMS.psalms[id];
   var h = '<div class="screen">' + header('مز ' + ar(id), P.title + (P.agpeya !== ar(id) ? ' · رقمه ' + P.agpeya + ' في الأجبية' : '')) + '<main style="gap:16px">' +
     '<p class="muted" style="margin:0;font-size:14px;line-height:22px">' + MOODS[feel.mood].label + '؟ اقرا المزمور ده على مهلك، وخلّيه صلاتك.</p>' +
     '<article class="card" style="display:flex;flex-direction:column;gap:6px">' + P.verses.map(function (v, i) {
@@ -294,19 +347,20 @@ function screenHome() {
     '<button class="ring" data-act="nav" data-to="home" aria-label="ⲤⲒⲞⲨ · الرئيسية" style="box-shadow:none;gap:12px;color:var(--on-lapis)"><span class="ring" style="width:46px;height:46px">' + lamp(46) + '</span>' +
     '<span dir="ltr" style="display:flex;flex-direction:column;align-items:flex-start;gap:6px">' + wordmark(104, 30) +
     '<span style="font-family:Marcellus,Georgia,serif;font-size:11.5px;line-height:14px;letter-spacing:.18em;opacity:.85">SIOU · <span style="font-family:var(--body);letter-spacing:0">نجمة</span></span></span></button>' +
-    '<button data-act="nav" data-to="sky" aria-label="' + ar(monthStars(r)) + ' نجوم في ' + r.coptic.monthName + '" style="position:relative;background:none;border:none;color:var(--on-lapis);min-height:44px;display:inline-flex;align-items:center;gap:6px;font-family:var(--display);font-size:18px;font-weight:700;cursor:pointer">' + star(18) + ar(monthStars(r)) + '</button></header>';
+    '<span style="display:inline-flex;align-items:center;gap:10px">' + installBtn() +
+    '<button data-act="nav" data-to="sky" aria-label="' + ar(monthStars(r)) + ' نجوم في ' + r.coptic.monthName + '" style="position:relative;background:none;border:none;color:var(--on-lapis);min-height:44px;display:inline-flex;align-items:center;gap:6px;font-family:var(--display);font-size:18px;font-weight:700;cursor:pointer">' + star(18) + ar(monthStars(r)) + '</button></span></header>';
   var h = '<div class="screen">' + hdr + '<main>' + inAppNote() + seasonCard(r) + demoBar(r, true);
   if (r.status === 'missing') {
     h += '<div class="card-soft" style="display:flex;flex-direction:column;gap:12px"><h2>قراءات ' + r.coptic.monthName + ' لسه بتتجهز</h2>' +
       '<p style="margin:0;font-size:15px;line-height:26px">القطمارس اللي اتراجع لحد دلوقتي هو شهر هاتور، وبيبدأ الاتنين ١٠ نوفمبر. لحد ما ييجي، جرّب يوم كامل من هاتور.</p>' +
-      '<button class="btn" data-act="demo">روح لأول يوم في هاتور</button></div>' + feelingCard();
+      '<button class="btn" data-act="demo">روح لأول يوم في هاتور</button></div>' + feelingCard() + bigPsalmCard();
   } else if (C) {
-    h += memorizeCard(r, C) + feelingCard();
+    h += memorizeCard(r, C) + feelingCard() + bigPsalmCard();
   } else {
     h += '<section style="display:flex;flex-direction:column;gap:12px"><h2>قراءات النهارده</h2><div class="card-soft" style="display:flex;flex-direction:column;gap:10px">' +
       '<p style="margin:0">إنجيل القداس: <b>' + r.display.LG.join('، ') + '</b></p>' +
       '<p class="muted" style="margin:0;font-size:14px;line-height:22px">آية اليوم والتأمل لسه بيتكتبوا للأيام دي. القراءات نفسها جاهزة.</p>' +
-      '<button class="btn" data-act="nav" data-to="readings">كل قراءات اليوم</button></div></section>' + feelingCard();
+      '<button class="btn" data-act="nav" data-to="readings">كل قراءات اليوم</button></div></section>' + feelingCard() + bigPsalmCard();
   }
   // النجمة والأسبوع
   var dots = '';
@@ -325,8 +379,8 @@ function screenHome() {
   h += '<section style="display:flex;flex-direction:column;gap:12px"><h2>المكتبة</h2><div class="tiles">' + tiles.map(function (t) {
     return '<button class="tile" data-act="' + (t[0] === 'bible' ? 'soon' : 'nav') + '" data-to="' + t[0] + '"><span class="arch"' + (t[0] === 'sky' ? ' style="background:var(--lapis);box-shadow:inset 0 0 0 1.5px var(--ink)"' : '') + '><span class="halo">' + t[2] + '</span></span>' + t[1] + '</button>';
   }).join('') + '</div></section>';
-  if (!store.installHidden) h += '<div class="note" style="display:flex;flex-direction:column;gap:8px"><b style="font-family:var(--display)">ثبّت سيو على موبايلك</b><span>من قايمة المتصفح اختار «إضافة إلى الشاشة الرئيسية»، وهيبقى ليه أيقونة زي أي تطبيق.</span><button class="pill" data-act="hideInstall" style="align-self:flex-start">تمام</button></div>';
-  h += '</main>' + nav('home') + infoSheet(r) + pickerSheet() + '</div>';
+  if (!store.installHidden && !standalone()) h += '<div class="note" style="display:flex;flex-direction:column;gap:8px"><b style="font-family:var(--display)">ثبّت سيو على موبايلك</b><span>هيبقى ليه أيقونة زي أي تطبيق، ويفتح حتى من غير نت.</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill" data-act="install" style="background:var(--gold);box-shadow:inset 0 0 0 1.5px var(--ink)">' + DL_ICON + 'ثبّت سيو</button><button class="pill" data-act="hideInstall">بعدين</button></div></div>';
+  h += '</main>' + nav('home') + infoSheet(r) + pickerSheet() + installSheet() + '</div>';
   return h;
 }
 
@@ -382,10 +436,79 @@ function screenAgpeya() {
     '<button class="btn" data-act="soon" style="margin-top:8px;background:var(--gold-soft);color:var(--ink);border-radius:999px">ابدأ الصلاة</button></section>' +
     '<section style="display:flex;flex-direction:column;gap:8px"><h2>السواعي</h2><div class="list">' + HOURS.map(function (x, i) {
       return '<div style="' + (i === cur ? 'background:var(--gold-soft)' : '') + '"><span style="display:flex;flex-direction:column"><b>' + x[0] + '</b><span class="muted" style="font-size:13px">' + x[1] + '</span></span><span class="muted" style="font-size:13px;white-space:nowrap">' + (i === cur ? '<b style="color:var(--lapis)">دلوقتي</b>' : x[2]) + '</span></div>';
-    }).join('') + '</div></section></main>' + nav('agpeya') + '</div>';
+    }).join('') + '</div></section>' +
+    '<button class="btn" data-act="bigOpen" data-n="' + (bigCurrent() || 1) + '" style="background:var(--gold-soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--gold)">' + icon('prayer-book', 20) + 'احفظ المزمور الكبير · ' + ar(bigDone()) + ' من ٢٢</button></main>' + nav('agpeya') + '</div>';
   return h;
 }
 
+// ---------- المزمور الكبير ----------
+// مز ١١٨ في الأجبية: ٢٢ قطعة، قطعة كل أسبوع. الأسبوع بيتحسب من اليوم اللي المستخدم بدأ فيه (مش موحّد).
+// الحفظ بالتدريج: كل مستوى بيخبّي كلام أكتر، والدوسة على الجملة بتظهرها.
+var BIG = /*BIGPSALM*/null;
+var BIG_LEVELS = ['اقرا القطعة كلها', 'نص الكلام مستخبي', 'أول كلمة بس من كل جملة', 'من الذاكرة'];
+var big = { n: null, level: 0, shown: {} };
+function bigState() { if (!store.big) store.big = { start: null, done: {} }; return store.big; }
+function bigWeek() {
+  var B = bigState(); if (!B.start) return 0;
+  var p = B.start.split('-').map(Number);
+  return Math.min(22, Math.floor((dayNum(todayDate()) - dayNum(p)) / 7) + 1);
+}
+function bigDone() { var B = bigState(), n = 0; for (var k in B.done) if (B.done[k]) n++; return n; }
+function bigCurrent() {
+  // قطعة الأسبوع، ولو فيه قطعة قبلها لسه ما اتحفظتش بنرجّعه لها الأول
+  var w = bigWeek(), B = bigState();
+  for (var i = 1; i <= w; i++) if (!B.done[i]) return i;
+  return w;
+}
+function bigSentences(t) { return t.match(/[^.؟!]+[.؟!]+\)?\.?/g).map(function (x) { return x.trim(); }).filter(Boolean); }
+function bigDots(onDark) {
+  var B = bigState(), w = bigWeek(), h = '';
+  for (var i = 1; i <= 22; i++) {
+    var c = B.done[i] ? 'var(--gold)' : i <= w ? 'transparent' : (onDark ? 'rgba(255,250,240,.18)' : 'var(--rule)');
+    h += '<span style="width:10px;height:10px;border-radius:999px;background:' + c + ';box-shadow:inset 0 0 0 1.5px ' + (i <= w || B.done[i] ? 'var(--gold)' : 'transparent') + '"></span>';
+  }
+  return '<div aria-hidden="true" style="display:flex;flex-wrap:wrap;gap:6px">' + h + '</div>';
+}
+function bigPsalmCard() {
+  var B = bigState(), n = bigCurrent(), all = bigDone() === 22;
+  var head = '<div class="row"><h2 id="big-t" style="color:var(--gold-soft)">احفظ المزمور الكبير</h2><span style="font-size:13px;opacity:.85">' + ar(bigDone()) + ' من ٢٢</span></div>';
+  var body;
+  if (!B.start) body = '<p style="margin:0;font-size:15px;line-height:26px">مزمور ١١٨ من صلاة نصف الليل في الأجبية: ٢٢ قطعة، قطعة كل أسبوع. في ٥ شهور هتبقى حافظه كله.</p>' +
+    '<button class="btn" data-act="bigStart" style="background:var(--gold);color:var(--ink)">ابدأ من النهارده</button>';
+  else if (all) body = '<p style="margin:0;font-size:15px;line-height:26px">حفظت المزمور الكبير كله. تقدر تراجع أي قطعة في أي وقت.</p>' +
+    '<button class="btn" data-act="bigOpen" data-n="1" style="background:var(--gold);color:var(--ink)">راجع القطع</button>';
+  else body = '<p style="margin:0;font-family:var(--scripture);font-size:18px;line-height:32px">' + bigSentences(BIG.stanzas[n - 1])[0] + ' …</p>' +
+    '<button class="btn" data-act="bigOpen" data-n="' + n + '" style="background:var(--gold);color:var(--ink)">' + (n < bigWeek() ? 'كمّل القطعة ' : 'قطعة الأسبوع: ') + ar(n) + '</button>';
+  return '<section aria-labelledby="big-t" style="background:var(--lapis);color:var(--on-lapis);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 0 0 2px var(--ink)">' +
+    head + (B.start ? bigDots(true) : '') + body + '</section>';
+}
+function screenBig() {
+  var n = big.n || bigCurrent() || 1, B = bigState(), w = Math.max(1, bigWeek()), sents = bigSentences(BIG.stanzas[n - 1]);
+  var lines = sents.map(function (s, i) {
+    var words = s.split(' '), shown = big.level === 0 || big.shown[i], txt;
+    if (shown) txt = s;
+    else if (big.level === 1) txt = words.map(function (x, j) { return j % 2 ? '<span style="color:transparent;border-bottom:2px dotted var(--rule)">' + x + '</span>' : x; }).join(' ');
+    else if (big.level === 2) txt = words[0] + ' <span style="color:transparent;border-bottom:2px dotted var(--rule)">' + words.slice(1).join(' ') + '</span>';
+    else txt = '<span style="color:transparent;border-bottom:2px dotted var(--rule)">' + s + '</span>';
+    return '<li><button data-act="bigReveal" data-i="' + i + '" aria-label="' + (shown ? '' : 'ورّيني الجملة ' + ar(i + 1)) + '" style="all:unset;display:block;cursor:' + (big.level ? 'pointer' : 'default') + ';font-family:var(--scripture);font-size:20px;line-height:38px">' + txt + '</button></li>';
+  }).join('');
+  var tabs = BIG_LEVELS.map(function (l, i) {
+    return '<button class="pill' + (big.level === i ? ' on' : '') + '" data-act="bigLevel" data-l="' + i + '" aria-pressed="' + (big.level === i) + '">' + ar(i + 1) + '</button>';
+  }).join('');
+  var chips = '';
+  for (var k = 1; k <= w; k++) chips += '<button class="pill' + (k === n ? ' on' : '') + '" data-act="bigOpen" data-n="' + k + '" style="min-width:44px;justify-content:center">' + (B.done[k] ? star(14) : '') + ar(k) + '</button>';
+  var h = '<div class="screen">' + header('المزمور الكبير', 'القطعة ' + ar(n) + ' من ٢٢ · صلاة نصف الليل') + '<main style="gap:16px">' +
+    '<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px" aria-label="القطع">' + chips + '</div>' +
+    '<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:8px;align-items:center" role="group" aria-label="مستوى الحفظ">' + tabs + '</div>' +
+    '<span class="muted" style="font-size:14px">' + BIG_LEVELS[big.level] + (big.level ? '. دوس على أي جملة عشان تظهر.' : '') + '</span></div>' +
+    '<section class="card"><ol style="margin:0;padding-inline-start:28px;list-style-type:arabic-indic;display:flex;flex-direction:column;gap:6px">' + lines + '</ol></section>' +
+    (big.level < 3 ? '<button class="btn" data-act="bigLevel" data-l="' + (big.level + 1) + '">المستوى اللي بعده</button>'
+      : B.done[n] ? '<p class="note" style="margin:0;text-align:center">' + star(14) + ' القطعة دي محفوظة.</p>'
+      : '<button class="btn" data-act="bigDone" style="background:var(--gold);color:var(--ink)">' + star(20, 'var(--on-lapis)', 'var(--ink)') + 'حفظت القطعة دي</button>') +
+    (n === w && w < 22 ? '<p class="muted" style="margin:0;font-size:13px;text-align:center">القطعة اللي بعدها بتفتح أول الأسبوع الجاي.</p>' : '') +
+    '</main>' + nav('home') + '</div>';
+  return h;
+}
 // ---------- السما ----------
 function skyPositions() {
   // ٣٠ نجمة في ٥ صفوف بشكل متعرّج، بتبدأ من فوق يمين
@@ -433,11 +556,16 @@ function screenSky() {
 
 // ---------- حاسس بإيه ----------
 var MOODS = [
-  { label: 'متضايق', ref: 'مز ٣٧', p: '37', bg: '#a5321c', fg: '#fffaf0' }, { label: 'قلقان', ref: 'مز ٢٣', p: '23', bg: '#e3dcf1', fg: '#2b1d14' },
-  { label: 'زعلان', ref: 'مز ٤٢', p: '42', bg: '#2f56a6', fg: '#fffaf0' }, { label: 'تعبان', ref: 'مز ٦٢', p: '62', bg: '#121726', fg: '#f4ead8' },
-  { label: 'عادي', ref: 'مز ١', p: '1', bg: '#ead9b9', fg: '#2b1d14' }, { label: 'في سلام', ref: 'مز ٤', p: '4', bg: '#6c8a35', fg: '#fffaf0' },
-  { label: 'فرحان', ref: 'مز ١٠٠', p: '100', bg: '#d4952a', fg: '#2b1d14' }];
-var feel = { mood: 5, chosen: false, ps: null };
+  { label: 'متضايق', ps: ['37', '13', '27', '46', '142'], bg: '#a5321c', fg: '#fffaf0' }, { label: 'قلقان', ps: ['23', '91', '121', '56', '131'], bg: '#e3dcf1', fg: '#2b1d14' },
+  { label: 'زعلان', ps: ['42', '6', '31', '34', '86'], bg: '#2f56a6', fg: '#fffaf0' }, { label: 'تعبان', ps: ['62', '61', '40', '55'], bg: '#121726', fg: '#f4ead8' },
+  { label: 'عادي', ps: ['1', '15', '112', '139'], bg: '#ead9b9', fg: '#2b1d14' }, { label: 'في سلام', ps: ['4', '16', '63', '133'], bg: '#6c8a35', fg: '#fffaf0' },
+  { label: 'فرحان', ps: ['100', '103', '145', '150'], bg: '#d4952a', fg: '#2b1d14' }];
+// كل مرة مزمور عشوائي من مزامير الإحساس، من غير ما يتكرر اللي طلع آخر مرة (في الجلسة دي بس، مش بيتحفظ)
+var feel = { mood: 5, chosen: false, ps: null, pick: null, last: {} };
+function pickPsalm(i) {
+  var list = MOODS[i].ps, opts = list.filter(function (x) { return x !== feel.last[i]; });
+  var id = opts[Math.floor(Math.random() * opts.length)]; feel.last[i] = id; return id;
+}
 function screenFeeling() {
   var m = MOODS[feel.mood];
   return '<div class="screen"><section id="mood-hero" style="position:relative;height:min(440px,52vh);overflow:hidden;border-radius:0 0 28px 28px;background:' + m.bg + ';transition:background 200ms">' +
@@ -453,11 +581,12 @@ function screenFeeling() {
 }
 function moodResult() {
   if (!feel.chosen) return '';
-  var m = MOODS[feel.mood];
+  var m = MOODS[feel.mood], id = feel.pick;
   return '<section role="status" class="card" style="text-align:start;display:flex;flex-direction:column;gap:8px"><span class="muted" style="font-size:13px">' + m.label + '؟ اقرا معانا</span>' +
-    '<b style="font-family:var(--display);font-size:24px;color:var(--lapis)">' + m.ref + '</b>' +
-    '<p style="margin:0;font-family:var(--scripture);font-size:19px;line-height:34px">' + PSALMS.psalms[m.p].verses[0] + ' …</p>' +
-    '<button class="btn" data-act="openPsalm" data-p="' + m.p + '">اقرا المزمور كامل</button></section>';
+    '<b style="font-family:var(--display);font-size:24px;color:var(--lapis)">مز ' + ar(id) + '</b>' +
+    '<p style="margin:0;font-family:var(--scripture);font-size:19px;line-height:34px">' + PSALMS.psalms[id].verses[0] + ' …</p>' +
+    '<button class="btn" data-act="openPsalm" data-p="' + id + '">اقرا المزمور كامل</button>' +
+    '<button class="pill" data-act="chooseMood" style="align-self:center">مزمور تاني</button></section>';
 }
 function updateMood(v) {
   feel.mood = v; feel.chosen = false; var m = MOODS[v];
@@ -666,7 +795,7 @@ function healStars() {
 }
 function render() {
   healStars();
-  var map = { home: screenHome, readings: screenReadings, saint: screenSaint, agpeya: screenAgpeya, sky: screenSky, feeling: screenFeeling, game: screenGame, verses: screenVerses, psalm: screenPsalm };
+  var map = { home: screenHome, readings: screenReadings, saint: screenSaint, agpeya: screenAgpeya, sky: screenSky, feeling: screenFeeling, game: screenGame, verses: screenVerses, psalm: screenPsalm, big: screenBig };
   var fn = map[route] || screenHome;
   if (route === 'game' && !verseNow()) fn = screenHome;
   app.innerHTML = fn();
@@ -686,13 +815,21 @@ document.addEventListener('click', function (e) {
     case 'pickOpen': ui.picker = true; render(); var pd = document.getElementById('pick-date'); if (pd) pd.focus(); break;
     case 'pickClose': ui.picker = false; render(); break;
     case 'pickGo': { var pv = (document.getElementById('pick-date') || {}).value; var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(pv || ''); if (!m) { toast('اختار تاريخ الأول.'); break; } setPicked([+m[1], +m[2], +m[3]]); render(); window.scrollTo(0, 0); break; }
+    case 'bigStart': var t0 = todayDate(); bigState().start = t0[0] + '-' + pad(t0[1]) + '-' + pad(t0[2]); save(); big.n = 1; big.level = 0; big.shown = {}; go('big'); break;
+    case 'bigOpen': big.n = +el.getAttribute('data-n'); big.level = 0; big.shown = {}; if (route === 'big') { render(); window.scrollTo(0, 0); } else go('big'); break;
+    case 'bigLevel': big.level = +el.getAttribute('data-l'); big.shown = {}; render(); break;
+    case 'bigReveal': if (big.level) { var bi = el.getAttribute('data-i'); big.shown[bi] = !big.shown[bi]; render(); } break;
+    case 'bigDone': bigState().done[big.n] = true; save(); toast(bigDone() === 22 ? 'حفظت المزمور الكبير كله.' : 'القطعة ' + ar(big.n) + ' اتحفظت.'); render(); break;
+    case 'install': doInstall(); break;
+    case 'closeInstall': ui.install = false; render(); break;
+    case 'copyLink': (navigator.clipboard ? navigator.clipboard.writeText(location.origin + location.pathname) : Promise.reject()).then(function () { toast('اللينك اتنسخ. افتح المتصفح والزقه.'); }, function () { toast(location.origin + location.pathname); }); break;
     case 'hideInstall': store.installHidden = true; save(); render(); break;
     case 'info': ui.info = true; render(); break;
     case 'closeInfo': ui.info = false; render(); break;
     case 'game': startGame(); break;
     case 'openPsalm': feel.ps = el.getAttribute('data-p'); go('psalm'); break;
     case 'review': { var kp = el.getAttribute('data-k').split('-').map(Number), gd = E.jdnToGregorian(E.copticToJdn(kp[0], kp[1], kp[2])); setPicked([gd.year, gd.month, gd.day]); startGame(); break; }
-    case 'chooseMood': feel.chosen = true; document.getElementById('mood-result').innerHTML = moodResult(); break;
+    case 'chooseMood': feel.chosen = true; feel.pick = pickPsalm(feel.mood); document.getElementById('mood-result').innerHTML = moodResult(); break;
     case 'gOpen': G.level = +el.getAttribute('data-n'); G.screen = 'intro'; G.showPractice = true; render(); break;
     case 'gLevels': stopMic(); G.screen = 'levels'; render(); break;
     case 'gPractice': G.showPractice = !G.showPractice; render(); break;
@@ -795,7 +932,7 @@ document.addEventListener('input', function (e) {
 });
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Enter' && e.target.getAttribute && e.target.getAttribute('data-in') === 'word3') { e.preventDefault(); var b = document.querySelector('[data-act="gSubmit3"]'); if (b) b.click(); }
-  if (e.key === 'Escape' && (ui.info || ui.picker)) { ui.info = false; ui.picker = false; render(); }
+  if (e.key === 'Escape' && (ui.info || ui.picker || ui.install)) { ui.info = false; ui.picker = false; ui.install = false; render(); }
 });
 // لما الكيبورد يفتح، الجزء الظاهر من الشاشة بيصغر. بنخلي شاشة اللعبة بطوله ونرجع لفوق.
 function fitViewport() {
