@@ -601,7 +601,7 @@ function screenSky() {
     '<div style="padding:16px"><b style="font-family:var(--display);font-size:24px">' + ar(litPast) + ' من ' + ar(pastDays) + '</b><br><span style="font-size:13px;color:var(--vigil-muted)">أيام فاتت نوّرت فيها نجمتك</span></div>' +
     '<div style="padding:16px;box-shadow:inset 1px 0 0 var(--vigil-rule)"><b style="font-family:var(--display);font-size:24px">٧ نجوم</b><br><span style="font-size:13px;color:var(--vigil-muted)">ورا بعض تعمل كوكبة</span></div></div>' +
     (function () { var nb = 0, S = (store.big && store.big.stars) || {}; for (var q = 1; q <= 30; q++) if (S[c.year + '-' + c.month + '-' + q]) nb++;
-      return nb ? '<div style="background:var(--vigil-raised);border-radius:14px;box-shadow:inset 0 0 0 1px var(--vigil-rule);padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:14px">' + bstar(24) + '<span>' + ar(nb) + ' ' + (nb > 2 && nb < 11 ? 'نجوم' : 'نجمة') + ' للمزمور الكبير الشهر ده</span><button class="pill" data-act="bigOpen" data-n="' + (bigCurrent() || 1) + '" style="margin-inline-start:auto">كمّل</button></div>' : ''; })() +
+      return nb ? '<div style="background:var(--vigil-raised);border-radius:14px;box-shadow:inset 0 0 0 1px var(--vigil-rule);padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:14px">' + bstar(24) + '<span>' + ar(nb) + ' ' + (nb > 2 && nb < 11 ? 'نجوم' : 'نجمة') + ' للمزمور الكبير الشهر ده</span><button class="pill" data-act="bigOpen" data-n="' + (bigCurrent() || 1) + '" style="margin-inline-start:auto;color:var(--ink)">كمّل</button></div>' : ''; })() +
     (c.month === 3 && c.day < 16 ? '<div style="background:#3b2f16;border-radius:10px;padding:12px 16px;font-size:14px">صوم الميلاد بيبدأ ١٦ هاتور، الأربع ٢٥ نوفمبر</div>' : '') +
     '</main>' + nav('sky').replace('class="nav"', 'class="nav nav-dark"') + '</div>';
   return h;
@@ -693,7 +693,7 @@ function screenGame() {
     }).join('') + (GSRC ? '<button class="btn" data-act="bigOpen" data-n="' + GSRC.n + '" style="background:none;color:var(--lapis)">ارجع للمزمور الكبير</button>' : '') + '</main>' + nav('') + '</div>';
   }
   if (G.screen === 'intro') {
-    return '<div class="screen" style="background:' + L.color + ';color:#fffaf0;align-items:center;justify-content:center;text-align:center;gap:10px;padding:88px 24px 32px;position:relative">' +
+    return '<div class="screen" style="min-height:var(--vvh,100vh);background:' + L.color + ';color:#fffaf0;align-items:center;justify-content:center;text-align:center;gap:10px;padding:88px 24px 32px;position:relative">' +
       '<button data-act="gLevels" aria-label="رجوع للمراحل" style="position:absolute;top:24px;right:20px;width:40px;height:40px;border-radius:999px;border:none;background:rgba(255,250,240,.25);color:inherit;font-size:20px;cursor:pointer">×</button>' +
       '<p style="margin:0;font-family:var(--display);font-size:18px;opacity:.8">' + L.label + '</p><h1 style="margin:0;font-family:var(--display);font-size:40px;line-height:54px">' + lvT(L.title) + '</h1><p style="margin:0;font-size:15px;max-width:320px">' + lvT(L.desc) + '</p>' +
       (L.practice ? '<div style="width:100%;max-width:420px;text-align:start;background:var(--page-raised);color:var(--ink);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px"><p class="muted" style="margin:0;font-size:14px">تمرين: اقرا الآية بصوت عالي، وبعدين اخفيها وقولها من ذاكرتك.</p>' +
@@ -704,7 +704,7 @@ function screenGame() {
   if (G.screen === 'complete') {
     var sc = S[G.level] || 0;
     var note = GSRC ? (G.level === 1 ? 'فتحت المرحلة ٢: ابني الجزء كله. خلّصها وتنوّر نجمة المزمور.' : G.level === 2 ? 'كده نجمة المزمور نوّرت.' : G.level === 3 ? 'فاضل آخر تحدي: اكتبه كله.' : 'عدّيت المراحل الأربعة.') : G.level === 1 ? 'فتحت المرحلة ٢: ابني الآية. خلّصها وتنوّر نجمة النهارده.' : G.level === 2 ? 'كده نجمة النهارده نوّرت.' : G.level === 3 ? 'فاضل آخر تحدي: اكتبها كلها.' : 'عدّيت المراحل الأربعة.';
-    return '<div class="screen" style="background:' + L.soft + ';align-items:center;justify-content:center;gap:14px;text-align:center;padding:40px 24px">' +
+    return '<div class="screen" style="min-height:var(--vvh,100vh);background:' + L.soft + ';align-items:center;justify-content:center;gap:14px;text-align:center;padding:40px 24px">' +
       '<span style="width:64px;height:64px;border-radius:999px;background:' + L.color + ';box-shadow:0 0 0 3px var(--gold);display:flex;align-items:center;justify-content:center">' + (GSRC ? bstar(36) : star(34, 'var(--gold)', 'var(--ink)')) + '</span>' +
       '<h1 style="margin:0;font-family:var(--display);font-size:30px;line-height:42px">خلصت ' + L.label + '</h1>' +
       '<div role="img" aria-label="النتيجة ' + ar(sc) + '٪" style="position:relative;width:220px;height:130px"><svg viewBox="0 0 220 130" width="220" height="130" aria-hidden="true"><path d="M30 115 A80 80 0 0 1 190 115" fill="none" stroke="var(--rule)" stroke-width="14" stroke-linecap="round"></path><path d="M30 115 A80 80 0 0 1 190 115" fill="none" stroke="' + L.color + '" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="' + sc + ' 100"></path></svg>' +
