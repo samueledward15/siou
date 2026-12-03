@@ -407,8 +407,8 @@ function screenHome() {
     '<button data-act="nav" data-to="sky" aria-label="' + ar(monthStars(r)) + ' نجوم في ' + r.coptic.monthName + '" style="position:relative;background:none;border:none;color:var(--on-lapis);min-height:44px;display:inline-flex;align-items:center;gap:6px;font-family:var(--display);font-size:18px;font-weight:700;cursor:pointer">' + star(18) + ar(monthStars(r)) + '</button></span></header>';
   var h = '<div class="screen">' + hdr + '<main>' + inAppNote() + seasonCard(r) + demoBar(r, true) + kiahkCard(r);
   if (r.status === 'missing') {
-    h += '<div class="card-soft" style="display:flex;flex-direction:column;gap:12px"><h2>قراءات ' + r.coptic.monthName + ' لسه بتتجهز</h2>' +
-      '<p style="margin:0;font-size:15px;line-height:26px">القطمارس اللي اتراجع لحد دلوقتي هو شهر هاتور، وبيبدأ الاتنين ١٠ نوفمبر. لحد ما ييجي، جرّب يوم كامل من هاتور.</p>' +
+    h += '<div class="card-soft" style="display:flex;flex-direction:column;gap:12px"><h2>قراءات النهارده لسه بتتجهز</h2>' +
+      '<p style="margin:0;font-size:15px;line-height:26px">قراءات اليوم ده لسه ما اتضافتش. لحد ما تجهز، جرّب يوم كامل من هاتور.</p>' +
       '<button class="btn" data-act="demo">روح لأول يوم في هاتور</button></div>' + feelingCard();
   } else if (C) {
     h += memorizeCard(r, C) + feelingCard();
@@ -444,7 +444,7 @@ function screenHome() {
 function screenReadings() {
   var r = day(), C = CONTENT[r.key];
   var h = '<div class="screen">' + header('قراءات اليوم', r.status !== 'missing' && r.weekday === 0 ? r.title + ' · ' + cLabel(r) : cLabel(r)) + '<main>' + demoBar(r);
-  if (r.status === 'missing') return h + '<div class="card-soft"><h2>قراءات ' + r.coptic.monthName + ' لسه بتتجهز</h2><p>جرّب يوم من هاتور لحد ما الشهر ده يتراجع.</p><button class="btn" data-act="demo">روح لأول يوم في هاتور</button></div></main>' + nav('') + '</div>';
+  if (r.status === 'missing') return h + '<div class="card-soft"><h2>قراءات النهارده لسه بتتجهز</h2><p>جرّب يوم من هاتور لحد ما اليوم ده يتراجع.</p><button class="btn" data-act="demo">روح لأول يوم في هاتور</button></div></main>' + nav('') + '</div>';
   if (C && C.reflection) {
     h += '<section style="text-align:center;display:flex;flex-direction:column;gap:4px"><h1 style="margin:0;font-family:var(--display);font-size:32px;line-height:46px;color:var(--lapis)">' + C.theme + '</h1>' + (C.gospel ? '<p class="muted" style="margin:0;font-size:14px">إنجيل القداس · ' + C.gospel + '</p>' : C.from ? '<p class="muted" style="margin:0;font-size:14px">من ' + C.from + '</p>' : '') + '</section>' +
       '<section style="display:flex;flex-direction:column;gap:12px">' + (C.opening ? '<p class="muted" style="margin:0;font-size:14px;line-height:24px;text-align:center">' + C.opening + '</p>' : '') +

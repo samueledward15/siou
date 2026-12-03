@@ -1,12 +1,13 @@
 // Siou · قراءات اليوم
 // بياخد ناتج today() من محرك التقويم، ويرجّع شواهد القطمارس لليوم ده.
-// دلوقتي القطمارس السنوي لشهر هاتور بس. باقي الشهور والمواسم هتتضاف بنفس الشكل.
+// دلوقتي القطمارس السنوي لشهري هاتور وكيهك. باقي الشهور والمواسم هتتضاف بنفس الشكل.
 import { readFileSync } from 'node:fs';
 import { today } from './coptic-calendar.js';
 
 // ملفات الشهور: data/katameros-annual-<رقم الشهر>-<اسمه>.json
 const ANNUAL = {
   3: JSON.parse(readFileSync(new URL('./data/katameros-annual-03-hator.json', import.meta.url), 'utf8')),
+  4: JSON.parse(readFileSync(new URL('./data/katameros-annual-04-kiahk.json', import.meta.url), 'utf8')),
 };
 
 export const SLOTS = ['VP', 'VG', 'MP', 'MG', 'PA', 'CA', 'AC', 'LP', 'LG'];
@@ -83,6 +84,7 @@ export function readingsFor(gYear, gMonth, gDay) {
   const isSunday = t.weekday === 0;
   const sundayIndex = Math.floor((t.coptic.day - 1) / 7) + 1;
   const entry = isSunday ? month.sundays[sundayIndex] : month.days[t.coptic.day];
+  if (!entry) return { ...t, status: 'missing', why: `قراءات ${t.coptic.day} ${t.coptic.monthName} لسه ما اتضافتش` };
   const readings = Object.fromEntries(SLOTS.map((s) => [s, entry[s]]));
   const flagged = month.flags
     .filter((f) => f.where.startsWith(isSunday ? `sundays.${sundayIndex}.` : `days.${t.coptic.day}.`))
@@ -91,7 +93,7 @@ export function readingsFor(gYear, gMonth, gDay) {
   return {
     ...t,
     status: month.reviewed ? 'reviewed' : 'unreviewed',
-    title: isSunday ? entry.title : `${t.coptic.day} ${t.coptic.monthName}`,
+    title: entry.title || `${t.coptic.day} ${t.coptic.monthName}`,
     readings,
     display: Object.fromEntries(SLOTS.map((s) => [s, entry[s].map((r) => displayRef(r))])),
     flagged,   // خانات فيها شاهد محتاج مراجعة قبل العرض

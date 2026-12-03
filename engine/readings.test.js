@@ -71,3 +71,21 @@ test('ترقيم المزامير: فاندايك في الملف، والسبع
   assert.equal(displayRef('مزامير 8 : 2 - 3'), 'مزامير ٨: ٢–٣');
   assert.equal(displayRef('لوقا 8 : 4 - 15'), 'لوقا ٨: ٤–١٥');
 });
+
+// ---------- كيهك ١٧٤٣ ----------
+import { readingsFor as rk } from './readings.js';
+test('كيهك: كل يوم من ١ لـ ٢٩ ليه قراءات، و٣٠ ناقص', () => {
+  for (let i = 0; i < 29; i++) {
+    const d = new Date(Date.UTC(2026, 11, 10 + i));
+    const r = rk(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+    assert.equal(r.coptic.month, 4); assert.notEqual(r.status, 'missing', `${r.coptic.day} كيهك`);
+    for (const s of ['VP', 'VG', 'MP', 'MG', 'PA', 'CA', 'AC', 'LP', 'LG']) assert.ok(r.readings[s].length, `${r.coptic.day} ${s}`);
+  }
+  assert.equal(rk(2027, 1, 8).status, 'missing');
+});
+test('كيهك: الآحاد والعيد', () => {
+  assert.equal(rk(2026, 12, 13).title, 'الأحد الأول من كيهك');
+  assert.equal(rk(2027, 1, 3).title, 'الأحد الرابع من كيهك');
+  assert.equal(rk(2027, 1, 7).title, 'عيد الميلاد المجيد');
+  assert.deepEqual(rk(2027, 1, 7).readings.LG, ['متى 2 : 1 - 12']);
+});
