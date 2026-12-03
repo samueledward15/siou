@@ -129,6 +129,59 @@ function occasion(r) {
   return { img: 'lamp', line: '', why: 'يوم عادي. السراج هو رمز سراج.' };
 }
 
+// ---------- كيهك في البيت (كيهك ١٧٤٣) ----------
+// نجمة لكل يوم من ١ لـ ٢٩ كيهك. اللحن من تسبحة الليلة دي (التسبحة بتتصلّى نص الليل)، والقايمة اتراجعت من خادم.
+// التسجيل والنص على موقع كنيسة مار جرجس بعمان. mean = سطرين المعنى، بيتضافوا بعد المراجعة.
+var KIAHK_BASE = 'https://stgeorgesaman.com/libraries/hymns-library/';
+var KIAHK = [
+  {"night": "الجمعة", "name": "إبصالية واطس على ثيؤطوكية الجمعة", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/watos-psali-friday-theotokia/"},
+  {"night": "السبت", "name": "إبصالية واطس على ثيؤطوكية السبت", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/watos-psali-on-saturday-theotokia/"},
+  {"night": "الأحد", "name": "أبصالية آدام على ثيؤطوكية يوم الأحد", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/adam-psali-on-sunday-theotokia/"},
+  {"night": "الاتنين", "name": "أبصالية آدام قبل ثيؤطوكية الاثنين", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/adam-psali-monday-theotokia/"},
+  {"night": "التلات", "name": "أبصالية آدام على ثيؤطوكية الثلاثاء", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/adam-psali-tuesday-theotokia/"},
+  {"night": "الأربع", "name": "إبصالية واطس قبل ثيؤطوكية الأربعاء", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/adam-psali-wednesday-theotokia/"},
+  {"night": "الخميس", "name": "إبصالية واطس على ثيؤطوكية الخميس", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/watos-psali-thursday-theotokia-kiahk/"},
+  {"night": "الجمعة", "name": "نتبعك بكل قلوبنا (الكيهكي)", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/ten-oweh-ensok-kiahk/"},
+  {"night": "السبت", "name": "القطعة الأولى من ثيؤطوكية السبت (الكيهكي)", "url": "occasionsandfeasts/kiahk/vespers-praise-kiahk/kiahk-saturday-theotokia-1/"},
+  {"night": "الأحد", "name": "ثيؤطوكية الأحد، القطعة الأولى (الكيهكي)", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/sunday-theotokia-kiahk/"},
+  {"night": "الاتنين", "name": "ثيؤطوكية يوم الاثنين", "url": "praise/midnight-praise/theotokia/monday-theotokia/"},
+  {"night": "التلات", "name": "ثيؤطوكية يوم الثلاثاء", "url": "praise/midnight-praise/theotokia/tuesday-theotokia/"},
+  {"night": "الأربع", "name": "إبصالية واطس تانية على ثيؤطوكية الأربعاء", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/adam-psali-wednesday-theotokia-2/"},
+  {"night": "الخميس", "name": "مديح العليقة: إبصالية واطس عربي على ثيؤطوكية الخميس", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/the-burning-bush-madeeh/"},
+  {"night": "الجمعة", "name": "ثيؤطوكية يوم الجمعة", "url": "praise/midnight-praise/theotokia/friday-theotokia/"},
+  {"night": "السبت", "name": "أمدح في عذراء وبتول (مديح كيهكي على الإبصالية الواطس)", "url": "occasionsandfeasts/kiahk/vespers-praise-kiahk/kiahk-madih-on-watos-psali/"},
+  {"night": "الأحد", "name": "ذكصولوجية لشهر كيهك (١)", "url": "occasionsandfeasts/kiahk/raising-incense-of-vespers-matins-kiahk/kiahk-doxology-1/"},
+  {"night": "الاتنين", "name": "مديح أفرحي يا مريم", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/madeha-rashi-o-maria/"},
+  {"night": "التلات", "name": "يا ابنة داود", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/oh-daughter-of-david/"},
+  {"night": "الأربع", "name": "ثيؤطوكية يوم الأربعاء", "url": "praise/midnight-praise/theotokia/wednesday-theotokia/"},
+  {"night": "الخميس", "name": "ثيؤطوكية يوم الخميس", "url": "praise/midnight-praise/theotokia/thursday-theotokia/"},
+  {"night": "الجمعة", "name": "لبش يوم الجمعة", "url": "praise/midnight-praise/theotokia/friday-lobsh/"},
+  {"night": "السبت", "name": "الشيرات: لبش ثيؤطوكية السبت (الكيهكي)", "url": "occasionsandfeasts/kiahk/vespers-praise-kiahk/kiahk-lobsh-saturday-sherat/"},
+  {"night": "الأحد", "name": "مديح كيهكي على القطعة التامنة من ثيؤطوكية الأحد", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/hymn-on-eighth-sunday-theotokia-kiahk/"},
+  {"night": "الاتنين", "name": "لبش يوم الاثنين", "url": "praise/midnight-praise/theotokia/monday-lobsh/"},
+  {"night": "التلات", "name": "لبش يوم الثلاثاء", "url": "praise/midnight-praise/theotokia/tuesday-lobsh/"},
+  {"night": "الأربع", "name": "لبش يوم الأربعاء", "url": "praise/midnight-praise/theotokia/wednesday-lobsh/"},
+  {"night": "ليلة العيد", "name": "قانون ختام الصلوات في صوم الميلاد", "url": "occasionsandfeasts/kiahk/raising-incense-of-vespers-matins-kiahk/kiahk-conclusion/"},
+  {"night": "العيد", "name": "إبارثينوس", "url": "occasionsandfeasts/nativity/liturgy-nativity/hparthenos/"}
+];
+function kiahkDay(r) { var c = r.coptic; return c.year === 1743 && c.month === 4 && c.day <= 29 ? c.day : 0; }
+function kiahkCard(r) {
+  var n = kiahkDay(r); if (!n) return '';
+  var K = KIAHK[n - 1], S = store.kiahk || {}, lit = !!S[n], sat = r.weekday === 6;
+  var dots = '';
+  for (var i = 1; i <= 29; i++) dots += '<span title="' + ar(i) + ' كيهك" style="width:7px;height:7px;border-radius:999px;flex-shrink:0;' + (S[i] ? 'background:var(--gold)' : i === n ? 'box-shadow:0 0 0 1.5px var(--gold)' : 'background:rgba(255,250,240,.22)') + '"></span>';
+  var night = n === 29 ? 'عيد الميلاد المجيد' : n === 28 ? 'ليلة العيد · البرامون' : 'تسبحة ليلة ' + K.night;
+  return '<section aria-labelledby="kiahk-t" style="background:var(--vigil);color:var(--on-lapis);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--gold)">' +
+    '<div class="row"><h2 id="kiahk-t" style="color:var(--gold-soft);display:flex;align-items:center;gap:8px">' + star(22) + 'كيهك في البيت</h2><span style="font-size:13px;opacity:.85">النجمة ' + ar(n) + ' من ٢٩</span></div>' +
+    '<div style="display:flex;justify-content:space-between;gap:2px" aria-label="' + ar(Object.keys(S).length) + ' نجوم كيهك منوّرة">' + dots + '</div>' +
+    '<p style="margin:0;font-size:13px;opacity:.85">' + night + '</p>' +
+    '<p style="margin:-8px 0 0;font-family:var(--display);font-size:22px;line-height:34px;font-weight:700">' + K.name + '</p>' +
+    (K.mean ? '<p style="margin:0;font-size:15px;line-height:26px">' + K.mean + '</p>' : '') +
+    (sat ? '<p style="margin:0;background:rgba(255,250,240,.1);border-radius:10px;padding:10px 14px;font-size:14px;line-height:22px">الليلة دي سهرة كيهك. لو كنيستك فيها سهرة، انزل سبّح مع الشعب، وارجع افتح النجمة دي وانت في البيت.</p>' : '') +
+    '<a class="btn" data-act="kiahkOpen" data-n="' + n + '" href="' + KIAHK_BASE + K.url + '" target="_blank" rel="noopener" style="background:var(--gold);color:var(--ink)">' + (lit ? 'اسمعه تاني' : 'اسمع اللحن واقرا كلامه') + '</a>' +
+    (lit ? '<p style="margin:-4px 0 0;font-size:13px;opacity:.85;text-align:center">' + star(14) + ' نجمة كيهك النهارده نوّرت.</p>' : '') + '</section>';
+}
+
 // ---------- الراوتر ----------
 var route = (location.hash || '#home').slice(1);
 var ui = { info: false, story: null, storyBlob: null, picker: false, install: false };
@@ -352,7 +405,7 @@ function screenHome() {
     '<span style="font-family:Marcellus,Georgia,serif;font-size:11.5px;line-height:14px;letter-spacing:.18em;opacity:.85">SIOU · <span style="font-family:var(--body);letter-spacing:0">نجمة</span></span></span></button>' +
     '<span style="display:inline-flex;align-items:center;gap:10px">' + installBtn() +
     '<button data-act="nav" data-to="sky" aria-label="' + ar(monthStars(r)) + ' نجوم في ' + r.coptic.monthName + '" style="position:relative;background:none;border:none;color:var(--on-lapis);min-height:44px;display:inline-flex;align-items:center;gap:6px;font-family:var(--display);font-size:18px;font-weight:700;cursor:pointer">' + star(18) + ar(monthStars(r)) + '</button></span></header>';
-  var h = '<div class="screen">' + hdr + '<main>' + inAppNote() + seasonCard(r) + demoBar(r, true);
+  var h = '<div class="screen">' + hdr + '<main>' + inAppNote() + seasonCard(r) + demoBar(r, true) + kiahkCard(r);
   if (r.status === 'missing') {
     h += '<div class="card-soft" style="display:flex;flex-direction:column;gap:12px"><h2>قراءات ' + r.coptic.monthName + ' لسه بتتجهز</h2>' +
       '<p style="margin:0;font-size:15px;line-height:26px">القطمارس اللي اتراجع لحد دلوقتي هو شهر هاتور، وبيبدأ الاتنين ١٠ نوفمبر. لحد ما ييجي، جرّب يوم كامل من هاتور.</p>' +
@@ -883,6 +936,7 @@ document.addEventListener('click', function (e) {
     case 'bigLevel': big.level = +el.getAttribute('data-l'); big.shown = {}; render(); break;
     case 'bigReveal': if (big.level) { var bi = el.getAttribute('data-i'); big.shown[bi] = !big.shown[bi]; render(); } break;
     case 'bigPlay': bigGame(+el.getAttribute('data-n'), +el.getAttribute('data-p')); break;
+    case 'kiahkOpen': store.kiahk = store.kiahk || {}; if (!store.kiahk[el.getAttribute('data-n')]) { store.kiahk[el.getAttribute('data-n')] = true; save(); setTimeout(render, 300); } break;
     case 'install': doInstall(); break;
     case 'closeInstall': ui.install = false; render(); break;
     case 'copyLink': (navigator.clipboard ? navigator.clipboard.writeText(location.origin + location.pathname) : Promise.reject()).then(function () { toast('اللينك اتنسخ. افتح المتصفح والزقه.'); }, function () { toast(location.origin + location.pathname); }); break;
