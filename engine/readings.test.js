@@ -74,14 +74,16 @@ test('ترقيم المزامير: فاندايك في الملف، والسبع
 
 // ---------- كيهك ١٧٤٣ ----------
 import { readingsFor as rk } from './readings.js';
-test('كيهك: كل يوم من ١ لـ ٢٩ ليه قراءات، و٣٠ ناقص', () => {
-  for (let i = 0; i < 29; i++) {
+test('كيهك: كل يوم من ١ لـ ٣٠ ليه قراءات', () => {
+  for (let i = 0; i < 30; i++) {
     const d = new Date(Date.UTC(2026, 11, 10 + i));
     const r = rk(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
     assert.equal(r.coptic.month, 4); assert.notEqual(r.status, 'missing', `${r.coptic.day} كيهك`);
     for (const s of ['VP', 'VG', 'MP', 'MG', 'PA', 'CA', 'AC', 'LP', 'LG']) assert.ok(r.readings[s].length, `${r.coptic.day} ${s}`);
   }
-  assert.equal(rk(2027, 1, 8).status, 'missing');
+  assert.equal(rk(2027, 1, 8).title, 'تاني يوم عيد الميلاد');
+  assert.equal(rk(2026, 12, 12).readings.VG[0], 'لوقا 10 : 38 - 42');
+  assert.equal(rk(2027, 1, 9).status, 'missing');
 });
 test('كيهك: الآحاد والعيد', () => {
   assert.equal(rk(2026, 12, 13).title, 'الأحد الأول من كيهك');

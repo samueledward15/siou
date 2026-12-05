@@ -73,7 +73,7 @@ function cLabel(r) { return ar(r.coptic.day) + ' ' + r.coptic.monthName + ' ' + 
 function inNativityFast(c) { return (c.month === 3 && c.day >= 16) || (c.month === 4 && c.day < 29); }
 
 // ---------- محتوى الأيام ----------
-// آية لكل يوم في هاتور (نص فاندايك بالتشكيل). التأمل والسؤال بيظهروا بس لما الخادم يراجعهم (reflectionReviewed).
+// آية لكل يوم في هاتور وكيهك (نص فاندايك بالتشكيل). التأمل والسؤال بيظهروا بس لما الخادم يراجعهم (reflectionReviewed).
 var VERSES = /*VERSES*/null;
 var SLOT_NAME = { LG: 'إنجيل القداس', PA: 'البولس', CA: 'الكاثوليكون', AC: 'الإبركسيس', VG: 'إنجيل العشية', MG: 'إنجيل باكر' };
 // الفراغات في المرحلة الأولى: أطول ٤ كلمات مختلفة (٣ لو الآية قصيرة)، بترتيبها في الآية
@@ -86,13 +86,13 @@ function autoGaps(words) {
   return pick.sort(function (x, y) { return x - y; });
 }
 var CONTENT = {};
-Object.keys(VERSES.days).forEach(function (d) {
-  var v = VERSES.days[d], words = v.text.split(' '), ok = !!v.reflectionReviewed;
-  CONTENT[VERSES.year + '-' + VERSES.month + '-' + d] = {
+VERSES.forEach(function (VM) { Object.keys(VM.days).forEach(function (d) {
+  var v = VM.days[d], words = v.text.split(' '), ok = !!v.reflectionReviewed;
+  CONTENT[VM.year + '-' + VM.month + '-' + d] = {
     verse: { ref: v.ref, words: words, gaps: v.gaps || autoGaps(words) }, from: SLOT_NAME[v.from] || '',
     theme: ok ? v.title : null, reflection: ok ? v.reflection : null, question: ok ? v.question : null
   };
-});
+}); });
 // يوم ٦ هاتور: اليوم الكامل الأول (فاتحة الإنجيل، والخطوات، والسنكسار)
 // السنكسار: عناوين تذكارات كل يوم من فهرس موقع الأنبا تكلا
 var SYNAX = /*SYNAX*/null;

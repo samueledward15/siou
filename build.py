@@ -2,7 +2,8 @@
 import json, shutil
 src = open('app-src/app.src.js', encoding='utf8').read()
 parts = open('app-src/parts.json', encoding='utf8').read().strip()
-v = json.load(open('engine/data/verses-03-hator.json', encoding='utf8')); v['year'] = 1743
+v = [json.load(open('engine/data/verses-0%d-%s.json' % m, encoding='utf8')) for m in [(3, 'hator'), (4, 'kiahk')]]
+for x in v: x['year'] = 1743
 syn = json.load(open('engine/data/synaxarium-03-hator.json', encoding='utf8')); ps = json.load(open('engine/data/psalms-feelings.json', encoding='utf8')); big = json.load(open('engine/data/psalm118-agpeya.json', encoding='utf8'))
 out = src.replace('/*PARTS*/null', parts).replace('/*VERSES*/null', json.dumps(v, ensure_ascii=False)).replace('/*SYNAX*/null', json.dumps(syn, ensure_ascii=False)).replace('/*PSALMS*/null', json.dumps(ps, ensure_ascii=False)).replace('/*BIGPSALM*/null', json.dumps(big, ensure_ascii=False))
 open('app/app.js', 'w', encoding='utf8').write(out)
