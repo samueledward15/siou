@@ -131,38 +131,38 @@ function occasion(r) {
 
 // ---------- كيهك في البيت (كيهك ١٧٤٣) ----------
 // نجمة لكل يوم من ١ لـ ٢٩ كيهك. اللحن من تسبحة الليلة دي (التسبحة بتتصلّى نص الليل)، والقايمة اتراجعت من خادم.
-// التسجيل والنص على موقع كنيسة مار جرجس بعمان. mean = سطرين المعنى، بيتضافوا بعد المراجعة.
+// التسجيل والنص على موقع كنيسة مارجرجس بنزلة السمان (stgeorgesaman.com). mean = سطرين المعنى بالمصري.
 var KIAHK_BASE = 'https://stgeorgesaman.com/libraries/hymns-library/';
 var KIAHK = [
-  {"night": "الجمعة", "name": "إبصالية واطس على ثيؤطوكية الجمعة", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/watos-psali-friday-theotokia/"},
-  {"night": "السبت", "name": "إبصالية واطس على ثيؤطوكية السبت", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/watos-psali-on-saturday-theotokia/"},
-  {"night": "الأحد", "name": "أبصالية آدام على ثيؤطوكية يوم الأحد", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/adam-psali-on-sunday-theotokia/"},
-  {"night": "الاتنين", "name": "أبصالية آدام قبل ثيؤطوكية الاثنين", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/adam-psali-monday-theotokia/"},
-  {"night": "التلات", "name": "أبصالية آدام على ثيؤطوكية الثلاثاء", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/adam-psali-tuesday-theotokia/"},
-  {"night": "الأربع", "name": "إبصالية واطس قبل ثيؤطوكية الأربعاء", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/adam-psali-wednesday-theotokia/"},
-  {"night": "الخميس", "name": "إبصالية واطس على ثيؤطوكية الخميس", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/watos-psali-thursday-theotokia-kiahk/"},
-  {"night": "الجمعة", "name": "نتبعك بكل قلوبنا (الكيهكي)", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/ten-oweh-ensok-kiahk/"},
-  {"night": "السبت", "name": "القطعة الأولى من ثيؤطوكية السبت (الكيهكي)", "url": "occasionsandfeasts/kiahk/vespers-praise-kiahk/kiahk-saturday-theotokia-1/"},
-  {"night": "الأحد", "name": "ثيؤطوكية الأحد، القطعة الأولى (الكيهكي)", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/sunday-theotokia-kiahk/"},
-  {"night": "الاتنين", "name": "ثيؤطوكية يوم الاثنين", "url": "praise/midnight-praise/theotokia/monday-theotokia/"},
-  {"night": "التلات", "name": "ثيؤطوكية يوم الثلاثاء", "url": "praise/midnight-praise/theotokia/tuesday-theotokia/"},
-  {"night": "الأربع", "name": "إبصالية واطس تانية على ثيؤطوكية الأربعاء", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/adam-psali-wednesday-theotokia-2/"},
-  {"night": "الخميس", "name": "مديح العليقة: إبصالية واطس عربي على ثيؤطوكية الخميس", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/the-burning-bush-madeeh/"},
-  {"night": "الجمعة", "name": "ثيؤطوكية يوم الجمعة", "url": "praise/midnight-praise/theotokia/friday-theotokia/"},
-  {"night": "السبت", "name": "أمدح في عذراء وبتول (مديح كيهكي على الإبصالية الواطس)", "url": "occasionsandfeasts/kiahk/vespers-praise-kiahk/kiahk-madih-on-watos-psali/"},
-  {"night": "الأحد", "name": "ذكصولوجية لشهر كيهك (١)", "url": "occasionsandfeasts/kiahk/raising-incense-of-vespers-matins-kiahk/kiahk-doxology-1/"},
-  {"night": "الاتنين", "name": "مديح أفرحي يا مريم", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/madeha-rashi-o-maria/"},
-  {"night": "التلات", "name": "يا ابنة داود", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/oh-daughter-of-david/"},
-  {"night": "الأربع", "name": "ثيؤطوكية يوم الأربعاء", "url": "praise/midnight-praise/theotokia/wednesday-theotokia/"},
-  {"night": "الخميس", "name": "ثيؤطوكية يوم الخميس", "url": "praise/midnight-praise/theotokia/thursday-theotokia/"},
-  {"night": "الجمعة", "name": "لبش يوم الجمعة", "url": "praise/midnight-praise/theotokia/friday-lobsh/"},
-  {"night": "السبت", "name": "الشيرات: لبش ثيؤطوكية السبت (الكيهكي)", "url": "occasionsandfeasts/kiahk/vespers-praise-kiahk/kiahk-lobsh-saturday-sherat/"},
-  {"night": "الأحد", "name": "مديح كيهكي على القطعة التامنة من ثيؤطوكية الأحد", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/hymn-on-eighth-sunday-theotokia-kiahk/"},
-  {"night": "الاتنين", "name": "لبش يوم الاثنين", "url": "praise/midnight-praise/theotokia/monday-lobsh/"},
-  {"night": "التلات", "name": "لبش يوم الثلاثاء", "url": "praise/midnight-praise/theotokia/tuesday-lobsh/"},
-  {"night": "الأربع", "name": "لبش يوم الأربعاء", "url": "praise/midnight-praise/theotokia/wednesday-lobsh/"},
-  {"night": "ليلة العيد", "name": "قانون ختام الصلوات في صوم الميلاد", "url": "occasionsandfeasts/kiahk/raising-incense-of-vespers-matins-kiahk/kiahk-conclusion/"},
-  {"night": "العيد", "name": "إبارثينوس", "url": "occasionsandfeasts/nativity/liturgy-nativity/hparthenos/"}
+  {"night": "الجمعة", "name": "إبصالية واطس على ثيؤطوكية الجمعة", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/watos-psali-friday-theotokia/", "mean": "الإبصالية دي ماشية على حروف الأبجدية القبطية، وكل ربع فيها بيرجع لتحية أليصابات: «مباركة أنتِ في النساء ومباركة هي الثمرة». بنفتكر فيها بشارة غبريال وكلام داود والأنبيا عن العدرا، ونختم بطلبات لينا وللي رقدوا."},
+  {"night": "السبت", "name": "إبصالية واطس على ثيؤطوكية السبت", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/watos-psali-on-saturday-theotokia/", "mean": "دعوة للكل، كبار وصغار، حكما وبسطا، إنهم ييجوا بفرح يسمعوا حكاية الميلاد. وبتأكد إن العدرا ولدت المسيح وفضلت عذراء."},
+  {"night": "الأحد", "name": "أبصالية آدام على ثيؤطوكية يوم الأحد", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/adam-psali-on-sunday-theotokia/", "mean": "«تعالوا أيها الشعوب» دعوة لكل المسيحيين يمجّدوا المسيح، وبتقول إن عوننا الصالح في والدة الإله. بتعدّي على تحية غبريال ونبوة داود، وكلها بتشاور على المولود منها."},
+  {"night": "الاتنين", "name": "أبصالية آدام قبل ثيؤطوكية الاثنين", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/adam-psali-monday-theotokia/", "mean": "«تعالوا جميعًا اليوم يا أرثوذكسيين» نكرّم الطاهرة اللي كل الأجناس بتكرّمها. الإبصالية بتقول إنها أسمى من الملايكة، وإن داود سبق واتكلم عنها."},
+  {"night": "التلات", "name": "أبصالية آدام على ثيؤطوكية الثلاثاء", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/adam-psali-tuesday-theotokia/", "mean": "بتبدأ بطلبة شخصية: «احفظني يا إلهي، أعطني توبة». وبعدين تمدح العدرا اللي ولدت المسيح الأزلي، فنتعلم إن التسبحة والتوبة ماشيين مع بعض."},
+  {"night": "الأربع", "name": "إبصالية واطس قبل ثيؤطوكية الأربعاء", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/adam-psali-wednesday-theotokia/", "mean": "بتبدأ بـ«توكلت عليك يا إلهي» وطلب الغفران، وبعدين تدعو كل الأجناس اللي على الأرض يمجّدوا الطاهرة. وبتسمّيها «باب المساكن»."},
+  {"night": "الخميس", "name": "إبصالية واطس على ثيؤطوكية الخميس", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/watos-psali-thursday-theotokia-kiahk/", "mean": "بتبدأ بدعوة لمحبين المسيح، وبتشبّه العدرا بالعليقة اللي شافها موسى: نار وما اتحرقتش. وبتفكّرنا بالعذارى اللي بيدخلوا ورا الملكة للملك (مز ٤٥)."},
+  {"night": "الجمعة", "name": "نتبعك بكل قلوبنا (الكيهكي)", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/ten-oweh-ensok-kiahk/", "mean": "كلامها مأخوذ من صلاة الفتية التلاتة في أتون النار في سفر دانيال: «نتبعك بكل قلوبنا ونخافك». بنطلب فيها إن ربنا يعاملنا برحمته وما ينساش عهده مع آباءنا."},
+  {"night": "السبت", "name": "القطعة الأولى من ثيؤطوكية السبت (الكيهكي)", "url": "occasionsandfeasts/kiahk/vespers-praise-kiahk/kiahk-saturday-theotokia-1/", "mean": "تحية للعدرا «غير الدنسة العفيفة»، والخليقة كلها بتفرح معاها وتقولها: «السلام لكِ يا ممتلئة نعمة». بنقف مع غبريال ونكرر تحيته."},
+  {"night": "الأحد", "name": "ثيؤطوكية الأحد، القطعة الأولى (الكيهكي)", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/sunday-theotokia-kiahk/", "mean": "بتشبّه العدرا بخيمة الاجتماع: قدس الأقداس، وتابوت العهد اللي فيه لوحين العشر كلمات. وزي ما التابوت شال الكلمة مكتوبة، العدرا شالت الكلمة نفسه متجسّد."},
+  {"night": "الاتنين", "name": "ثيؤطوكية يوم الاثنين", "url": "praise/midnight-praise/theotokia/monday-theotokia/", "mean": "بتحكي قصتنا من أولها: آدم كان حزين بعد السقوط، والمسيح أشرق جسديًا من العدرا علشان يرجّعه. وحيث كثرت الخطية ازدادت النعمة (رو ٥: ٢٠)."},
+  {"night": "التلات", "name": "ثيؤطوكية يوم الثلاثاء", "url": "praise/midnight-praise/theotokia/tuesday-theotokia/", "mean": "«إكليل فخرنا ورأس خلاصنا» هي العدرا اللي ولدت لنا الله الكلمة. وبتأكد إن المسيح بعد ما صار إنسان فضل هو الإله، وإن حبلها أعجوبة عالية."},
+  {"night": "الأربع", "name": "إبصالية واطس تانية على ثيؤطوكية الأربعاء", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/adam-psali-wednesday-theotokia-2/", "mean": "دعوة للمؤمنين يسبّحوا الملك المسيح بفرح، ويكرّموا والدة الإله. لأنها ولدت السيد يسوع المسيح وفضلت عذراء."},
+  {"night": "الخميس", "name": "مديح العليقة: إبصالية واطس عربي على ثيؤطوكية الخميس", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/the-burning-bush-madeeh/", "mean": "مديح عربي بيشبّه العدرا بالعليقة اللي شافها موسى في البرية: حملت جمر اللاهوت وما اتحرقتش. وبيفرح إننا بابنها بقينا أحرار بعد العبودية."},
+  {"night": "الجمعة", "name": "ثيؤطوكية يوم الجمعة", "url": "praise/midnight-praise/theotokia/friday-theotokia/", "mean": "بتبدأ بتحية أليصابات: «مباركة أنتِ في النساء». ومنها أشرق لنا شمس البر، اللي أخد اللي لينا وإدّانا اللي ليه."},
+  {"night": "السبت", "name": "أمدح في عذراء وبتول (مديح كيهكي على الإبصالية الواطس)", "url": "occasionsandfeasts/kiahk/vespers-praise-kiahk/kiahk-madih-on-watos-psali/", "mean": "مديح كيهكي بنمدح فيه العدرا عشية وباكر. وبيحكي البشارة: غبريال جه بالبشرى، وفي أحشاها حملت اللي خلقها."},
+  {"night": "الأحد", "name": "ذكصولوجية لشهر كيهك (١)", "url": "occasionsandfeasts/kiahk/raising-incense-of-vespers-matins-kiahk/kiahk-doxology-1/", "mean": "«لأني إذا ما تكلمت من أجلك يا مركبة الشاروبيم» بتشبّه العدرا بالعرش اللي ربنا قاعد عليه. وبتروح بينا لبيت داود وسبط يهوذا، اللي منه اتولد مخلّصنا."},
+  {"night": "الاتنين", "name": "مديح أفرحي يا مريم", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/madeha-rashi-o-maria/", "mean": "مديح عربي كل بيت فيه بيبدأ بـ«راشي أو ماريا»، يعني «افرحي يا مريم». بيعدّي على آدم وهابيل وإبراهيم وإسحق وداود، وبيقول إن فرحهم كلهم اتحقق في المولود منها."},
+  {"night": "التلات", "name": "يا ابنة داود", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/oh-daughter-of-david/", "mean": "مديح عربي بيقول إن أجيال كتير قبلنا كانت «هايمة» في حب العدرا. وبيفتكر نبوة حزقيال عن الباب المقفول، رمز لبتوليتها."},
+  {"night": "الأربع", "name": "ثيؤطوكية يوم الأربعاء", "url": "praise/midnight-praise/theotokia/wednesday-theotokia/", "mean": "«كل الطغمات السمائية» بتطوّب العدرا، والتسبحة بتسمّيها «باب المشارق». وبتقول إن الآب بص من السما وما لقاش حد يشبهها."},
+  {"night": "الخميس", "name": "ثيؤطوكية يوم الخميس", "url": "praise/midnight-praise/theotokia/thursday-theotokia/", "mean": "بتشبّه العدرا بالعليقة اللي شافها موسى: نار اللاهوت ما حرقتش بطنها. والمسيح فضل إله وهو بيصير ابن بشر."},
+  {"night": "الجمعة", "name": "لبش يوم الجمعة", "url": "praise/midnight-praise/theotokia/friday-lobsh/", "mean": "«بماذا أدعوكِ أيتها العذراء؟» حيرة حلوة قدام كتر ألقابها. بتسمّيها «الصنارة العقلية» اللي بتصطاد المسيحيين، واللي حملت العمود اللي شافه موسى."},
+  {"night": "السبت", "name": "الشيرات: لبش ثيؤطوكية السبت (الكيهكي)", "url": "occasionsandfeasts/kiahk/vespers-praise-kiahk/kiahk-lobsh-saturday-sherat/", "mean": "سلامات كتير للعدرا: «السلام لكِ يا ممتلئة نعمة»، و«المصباح غير المطفأ». وبنطلب منها تشفع فينا عند ابنها، مخلّصنا الصالح."},
+  {"night": "الأحد", "name": "مديح كيهكي على القطعة التامنة من ثيؤطوكية الأحد", "url": "occasionsandfeasts/kiahk/midnight-praise-kiahk-month/hymn-on-eighth-sunday-theotokia-kiahk/", "mean": "مديح عربي بيقول إن مديح العدرا بيريّح كل حزين. وبيحكي البشارة: غبريال جالها ببشاير وأقوال."},
+  {"night": "الاتنين", "name": "لبش يوم الاثنين", "url": "praise/midnight-praise/theotokia/monday-lobsh/", "mean": "بتبدأ بلسان ضعيف خاطي بيحاول يسبّح. وبتحكي إن آدم بمشورة حوا خسر، والموت جه على جنسنا كله، علشان كده جه المخلّص."},
+  {"night": "التلات", "name": "لبش يوم الثلاثاء", "url": "praise/midnight-praise/theotokia/tuesday-lobsh/", "mean": "«أي لسان جسدي يقدر يتأملك؟» العدرا بقت عرش ملوكي للملك. واسمها بيتذكر في كل الأجيال يا حمامة حسنة."},
+  {"night": "الأربع", "name": "لبش يوم الأربعاء", "url": "praise/midnight-praise/theotokia/wednesday-lobsh/", "mean": "حزقيال النبي شاف باب مقفول ما دخلهوش حد غير رب القوات. والتسبحة بتقول إن الباب ده هو العدرا اللي ولدت مخلّصنا."},
+  {"night": "ليلة العيد", "name": "قانون ختام الصلوات في صوم الميلاد", "url": "occasionsandfeasts/kiahk/raising-incense-of-vespers-matins-kiahk/kiahk-conclusion/", "mean": "الختام اللي بيتقال في آخر الصلوات: مجد للآب والابن والروح القدس، و«يا ربنا يسوع المسيح المولود من الآب قبل كل الدهور». بنودّع بيه صوم الميلاد ونستنى ميلاده بالجسد بكرة."},
+  {"night": "العيد", "name": "إبارثينوس", "url": "occasionsandfeasts/nativity/liturgy-nativity/hparthenos/", "mean": "«اليوم البتول تلد الفائق الجوهر»، والأرض بتقدّم مغارة للي ما حدش يقدر يقرّبله. الملايكة بيمجّدوا مع الرعاة، والمجوس ماشيين ورا النجم، لأنه علشاننا اتولد طفل جديد."}
 ];
 function kiahkDay(r) { var c = r.coptic; return c.year === 1743 && c.month === 4 && c.day <= 29 ? c.day : 0; }
 function kiahkCard(r) {
