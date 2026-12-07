@@ -34,6 +34,9 @@ function same(a, b) { return a === b || (Math.max(a.length, b.length) >= 5 && le
 var STAR_D = 'M0 -1 L0.29 -0.4 L0.95 -0.31 L0.47 0.15 L0.59 0.81 L0 0.5 L-0.59 0.81 L-0.47 0.15 L-0.95 -0.31 L-0.29 -0.4 Z';
 function star(size, fill, stroke) { return '<svg width="' + size + '" height="' + size + '" viewBox="-1.2 -1.2 2.4 2.4" aria-hidden="true"><path d="' + STAR_D + '" fill="' + (fill || 'var(--gold)') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="0.08" stroke-linejoin="round"' : '') + '></path></svg>'; }
 // نجمة المزمور الكبير: شكلها مختلف عن نجمة الآية (٨ أطراف، قرمزي وحرف دهبي)
+// كل شهر ليه شكل نجمة. كيهك: نجمة الميلاد بتمن أشعة، والشعاع اللي تحت أطول بيشاور على المذود
+var KSTAR_D = 'M0.00 -1.12 L0.11 -0.40 L0.51 -0.63 L0.28 -0.23 L1.00 -0.12 L0.28 -0.01 L0.51 0.39 L0.11 0.16 L0.00 1.43 L-0.11 0.16 L-0.51 0.39 L-0.28 -0.01 L-1.00 -0.12 L-0.28 -0.23 L-0.51 -0.63 L-0.11 -0.40 Z';
+function monthStarD(m) { return m === 4 ? KSTAR_D : STAR_D; }
 var BSTAR_D = 'M0.00 -1.00 L0.19 -0.46 L0.71 -0.71 L0.46 -0.19 L1.00 0.00 L0.46 0.19 L0.71 0.71 L0.19 0.46 L0.00 1.00 L-0.19 0.46 L-0.71 0.71 L-0.46 0.19 L-1.00 0.00 L-0.46 -0.19 L-0.71 -0.71 L-0.19 -0.46 Z';
 function bstar(size) { return '<svg width="' + size + '" height="' + size + '" viewBox="-1.2 -1.2 2.4 2.4" aria-hidden="true"><path d="' + BSTAR_D + '" fill="var(--cinnabar)" stroke="var(--gold)" stroke-width="0.1" stroke-linejoin="round"></path><circle r="0.22" fill="var(--gold)"></circle></svg>'; }
 function lamp(size) { return '<svg viewBox="0 0 120 120" width="' + size + '" height="' + size + '" aria-hidden="true">' + PARTS.lamp + '</svg>'; }
@@ -94,9 +97,9 @@ VERSES.forEach(function (VM) { Object.keys(VM.days).forEach(function (d) {
   };
 }); });
 // يوم ٦ هاتور: اليوم الكامل الأول (فاتحة الإنجيل، والخطوات، والسنكسار)
-// السنكسار: عناوين تذكارات كل يوم من فهرس موقع الأنبا تكلا
+// السنكسار: عناوين تذكارات كل يوم من فهرس موقع الأنبا تكلا (هاتور وكيهك)
 var SYNAX = /*SYNAX*/null;
-Object.keys(SYNAX.days).forEach(function (d) { var c = CONTENT['1743-' + SYNAX.month + '-' + d]; if (c) c.synaxarium = SYNAX.days[d]; });
+SYNAX.forEach(function (SM) { Object.keys(SM.days).forEach(function (d) { var c = CONTENT['1743-' + SM.month + '-' + d]; if (c) c.synaxarium = SM.days[d]; }); });
 // مزامير «حاسس بإيه» (فاندايك بالتشكيل)
 var PSALMS = /*PSALMS*/null;
 var C6 = CONTENT['1743-3-6'];
@@ -113,6 +116,8 @@ var IMAGES = {
   'codex-cross': { focus: '50% 42%', title: 'صليب من مخطوط ليتورجي قبطي', meta: 'حبر أسود وملوّن على ورق من فينيسيا · القرن ١٧–١٨', body: 'كتاب صلوات صغير، طوله حوالي ١٥ سم، يعني كان بيتشال في الإيد. الصفحة دي فيها صليب كبير مزخرف، والصفحة اللي جنبه مزوّقة بنفس الحبر.', source: 'متحف المتروبوليتان، رقم ١٩.١٩٦.٥ · ملكية عامة' },
   'saint-ostracon': { focus: '30% 52%', title: 'رسم قديس قبطي', meta: 'حجر جيري ملوّن · البر الغربي بالأقصر، القرن ٦–٧', body: 'رسم بسيط لوش قديس، اتلقى على حيطة مقبرة مصرية قديمة في الدير البحري. في القرون دي سكن رهبان ونسّاك في مقابر كتير في البر الغربي.', source: 'متحف المتروبوليتان، رقم ٢٣.٣.٧٦١ · ملكية عامة' },
   'three-saints': { focus: '50% 30%', title: 'نسيج عليه تلات قديسين', meta: 'قطن متطرّز بخيط دهب وحرير · مصر، القرن ١٢', body: 'تلات قديسين واقفين تحت تلات عقود، متطرزين بخيوط ملفوفة بالدهب. المتحف ما ذكرش أساميهم.', source: 'متحف المتروبوليتان، رقم ٢٩.١٠٦ · ملكية عامة' },
+  'nativity-ivory': { focus: '50% 40%', title: 'لوح عاج عليه الميلاد', meta: 'عاج محفور · بيزنطي، القرن العاشر', body: 'العدرا مسنودة جنب المذود، والطفل ملفوف فيه، وفوقه التور والحمار. ورا الجبل تلات ملايكة، واحد منهم بيبشّر الراعي الواقف على اليمين. وتحت: يوسف قاعد بيفكّر، وجنبه اتنين بيحمّوا الطفل في طشت.', source: 'متحف والترز للفنون، رقم ٧١.٣٠٥ · ملكية عامة' },
+  'magi-ivory': { focus: '50% 30%', title: 'لوح عاج عليه الميلاد وسجود المجوس', meta: 'عاج محفور · بيزنطي، القرن ١١ بحسب المتحف', body: 'المسيح قاعد على حِجر العدرا وبيبارك، والمجوس جايين بهداياهم وعلى راسهم طواقي فارسي. فوقهم ملاكين، وتحت يوسف والرعاة والغنم. ومكتوب فوق باليوناني «الميلاد».', source: 'متحف والترز للفنون، رقم ٧١.٢٩٢ · ملكية عامة' },
   'lamp': { focus: '50% 50%', title: 'سراج من فخار', meta: 'فخار معمول بقالب · مصر، القرن ٥–٦', body: 'سراج زيت صغير، عرضه ١١ سم. كان بيتحط فيه زيت وفتيلة وينوّر. ومن هنا جه اسم «سراج».', source: 'متحف المتروبوليتان، رقم ٢٧.٩٤.٢٤ · ملكية عامة' }
 };
 // أول مناسبة تنطبق بتكسب (نفس جدول img/occasions.json)
@@ -124,6 +129,13 @@ function occasion(r) {
   if (c.day === 21) return { img: 'virgin-tapestry', line: 'تذكار السيدة العذراء', why: 'يوم ٢١ من كل شهر قبطي تذكار للسيدة العذراء.' };
   if (c.month === 3 && c.day === 12) return { img: null, line: 'عيد رئيس الملائكة ميخائيل', why: '' };
   if (c.month === 3 && c.day === 15) return { img: 'saint-ostracon', line: 'استشهاد مارمينا العجايبي', why: 'النهارده تذكار قديس، والصورة دي لقديس قبطي من نفس الزمن تقريبًا، مش لمارمينا نفسه.' };
+  // كيهك: شهر العدرا. أيقونة النسيج فيها العدرا والمسيح وغبريال وميخائيل
+  if (c.month === 4 && c.day === 3) return { img: 'virgin-tapestry', line: 'تذكار تقديم العدرا للهيكل', why: 'النهارده تذكار تقديم العدرا للهيكل في أورشليم وهي عندها ٣ سنين.' };
+  if (c.month === 4 && c.day === 22) return { img: 'virgin-tapestry', line: 'تذكار الملاك غبريال المبشّر', why: 'النهارده تذكار غبريال اللي بشّر العدرا، واسمه مكتوب جنبها في الأيقونة دي.' };
+  if (c.month === 4 && c.day === 28) return { img: 'nativity-ivory', line: 'برامون عيد الميلاد', why: 'النهارده برامون الميلاد، يوم الاستعداد للعيد، فالصورة أيقونة الميلاد.' };
+  if (c.month === 4 && c.day === 29) return { img: 'nativity-ivory', line: 'عيد الميلاد المجيد', why: 'النهارده عيد الميلاد المجيد.' };
+  if (c.month === 4 && c.day === 30) return { img: 'magi-ivory', line: 'سجود المجوس للطفل يسوع', why: 'النهارده تذكار سجود المجوس للمسيح، وهم ظاهرين في اللوح ده بهداياهم.' };
+  if (c.month === 4 && c.day < 28) return { img: 'virgin-tapestry', line: sun ? 'الأحد ' + ORD[sundayN - 1] + ' من كيهك' : 'صوم الميلاد · شهر كيهك', why: 'كيهك هو شهر العدرا: التسبحة الكيهكي كلها مديح ليها، فالصورة أيقونة العدرا والمسيح.' };
   if (inNativityFast(c)) return { img: 'codex-cross', line: sun ? 'الأحد ' + ORD[sundayN - 1] + ' من ' + c.monthName : 'صوم الميلاد', why: 'إحنا في صوم الميلاد، فالصورة صليب.' };
   if (sun) return { img: 'mena', line: 'الأحد ' + ORD[sundayN - 1] + ' من ' + c.monthName, why: 'النهارده الأحد، يوم الرب، فالصورة أيقونة المسيح.' };
   return { img: 'lamp', line: '', why: 'يوم عادي. السراج هو رمز سراج.' };
@@ -202,11 +214,13 @@ function header(title, sub, opts) {
     (opts.end || '') + '</header>';
 }
 function nav(cur) {
-  var items = [['home', 'النهارده', icon('siraj-lamp', 22)], ['verses', 'آياتي', icon('quill', 22)], ['feeling', 'حاسس بإيه', icon('candle', 22)], ['sky', 'السما', star(22, 'none', 'currentColor').replace('fill="none"', 'fill="none" stroke-width="0.12"')]];
-  return '<nav class="nav" aria-label="التنقل" style="grid-template-columns:repeat(4,1fr)">' + items.map(function (it) {
+  var items = [['home', 'النهارده', icon('siraj-lamp', 22)], ['feeling', 'حاسس بإيه', icon('candle', 22)], ['sky', 'السما', star(22, 'none', 'currentColor').replace('fill="none"', 'fill="none" stroke-width="0.12"')], ['me', 'أنا', ME_ICON]];
+  return '<nav class="nav" aria-label="التنقل">' + items.map(function (it) {
     return '<button data-act="nav" data-to="' + it[0] + '"' + (cur === it[0] ? ' aria-current="page"' : '') + '><span class="ic">' + it[2] + '</span>' + it[1] + '</button>';
   }).join('') + '</nav>';
 }
+// أيقونة «أنا»: شخص واقف في محراب بقوس، من نفس لغة الأيقونات
+var ME_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 21V10.5a7.5 7.5 0 0 1 15 0V21"/><circle cx="12" cy="10" r="2.6"/><path d="M7.8 21c.6-3.2 2.2-5 4.2-5s3.6 1.8 4.2 5"/></svg>';
 function monthStars(r) {
   var n = 0; for (var d = 1; d <= 30; d++) if (store.stars[r.coptic.year + '-' + r.coptic.month + '-' + d]) n++; return n;
 }
@@ -225,6 +239,22 @@ var IN_APP = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Snap
 function inAppNote() {
   if (!IN_APP) return '';
   return '<div class="note" role="status" style="display:flex;flex-direction:column;gap:6px;background:var(--cinnabar-soft)"><b style="font-family:var(--display)">افتح سيو في Safari أو Chrome</b><span>انت فاتحه من جوه تطبيق تاني، ونجومك وآياتك المحفوظة ممكن ماتتحفظش هنا. دوس على «…» فوق واختار «افتح في المتصفح»، وبعدين ثبّته على الشاشة الرئيسية.</span></div>';
+}
+// ---------- شارك سيو ----------
+// Web Share على الموبايل (واتساب وإنستجرام وغيرهم). من غيره: ننسخ اللينك.
+var SHARE_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg>';
+var SHARE_TEXT = 'سيو: آية كل يوم من قراءات الكنيسة. تحفظها في دقايق، وكل يوم تحفظ فيه بتنوّر نجمة في سماك. جرّبه:';
+function shareCard() {
+  return '<section class="card-soft" style="display:flex;flex-direction:column;gap:10px;text-align:center;align-items:center">' +
+    '<span class="ring" style="width:52px;height:52px;background:var(--gold-soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--gold),0 0 0 1.5px var(--ink)">' + SHARE_ICON + '</span>' +
+    '<h2 style="margin:0">شارك سيو</h2>' +
+    '<p style="margin:0;font-size:15px;line-height:26px">ابعته لصاحبك أو لجروب الخدمة، وتحفظوا آية اليوم مع بعض.</p>' +
+    '<button class="btn" data-act="share">' + SHARE_ICON + 'ابعت سيو لحد</button></section>';
+}
+function doShare() {
+  var url = location.origin + '/';
+  if (navigator.share) { navigator.share({ title: 'سيو', text: SHARE_TEXT, url: url }).catch(function () {}); return; }
+  (navigator.clipboard ? navigator.clipboard.writeText(SHARE_TEXT + ' ' + url) : Promise.reject()).then(function () { toast('اللينك اتنسخ. الزقه في أي شات.'); }, function () { toast(url); });
 }
 // ---------- تثبيت سيو ----------
 // أندرويد/كروم: بنمسك نافذة التثبيت الرسمية ونفتحها من الزرار. آيفون: مفيش تثبيت برمجي، فبنوري الخطوات.
@@ -383,13 +413,13 @@ function screenVerses() {
         '<div class="row"><span class="ref">' + C.verse.ref + '</span><button class="pill" data-act="review" data-k="' + v.key + '">راجعها</button></div></article>';
     }).join('');
   }
-  return h + '</main>' + nav('verses') + '</div>';
+  return h + '</main>' + nav('me') + '</div>';
 }
 // قراية المزمور كامل
 function screenPsalm() {
   var id = feel.ps || feel.pick || MOODS[feel.mood].ps[0], P = PSALMS.psalms[id];
   var h = '<div class="screen">' + header('مز ' + ar(id), P.title + (P.agpeya !== ar(id) ? ' · رقمه ' + P.agpeya + ' في الأجبية' : '')) + '<main style="gap:16px">' +
-    '<p class="muted" style="margin:0;font-size:14px;line-height:22px">' + MOODS[feel.mood].label + '؟ اقرا المزمور ده على مهلك، وخلّيه صلاتك.</p>' +
+    '<p class="muted" style="margin:0;font-size:14px;line-height:22px">' + MOODS[feel.view != null ? feel.view : feel.mood].label + '؟ اقرا المزمور ده على مهلك، وخلّيه صلاتك.</p>' +
     '<article class="card" style="display:flex;flex-direction:column;gap:6px">' + P.verses.map(function (v, i) {
       return '<p style="margin:0;font-family:var(--scripture);font-size:21px;line-height:40px"><sup style="font-family:var(--display);font-size:12px;color:var(--gold);margin-inline-end:4px">' + ar(i + 1) + '</sup>' + v + '</p>';
     }).join('') + '<span class="ref" style="align-self:flex-start;margin-top:8px">مز ' + ar(id) + '</span></article>' +
@@ -409,26 +439,15 @@ function screenHome() {
   if (r.status === 'missing') {
     h += '<div class="card-soft" style="display:flex;flex-direction:column;gap:12px"><h2>قراءات النهارده لسه بتتجهز</h2>' +
       '<p style="margin:0;font-size:15px;line-height:26px">قراءات اليوم ده لسه ما اتضافتش. لحد ما تجهز، جرّب يوم كامل من هاتور.</p>' +
-      '<button class="btn" data-act="demo">روح لأول يوم في هاتور</button></div>' + feelingCard();
+      '<button class="btn" data-act="demo">روح لأول يوم في هاتور</button></div>';
   } else if (C) {
-    h += memorizeCard(r, C) + feelingCard();
+    h += memorizeCard(r, C);
   } else {
     h += '<section style="display:flex;flex-direction:column;gap:12px"><h2>قراءات النهارده</h2><div class="card-soft" style="display:flex;flex-direction:column;gap:10px">' +
       '<p style="margin:0">إنجيل القداس: <b>' + r.display.LG.join('، ') + '</b></p>' +
       '<p class="muted" style="margin:0;font-size:14px;line-height:22px">آية اليوم والتأمل لسه بيتكتبوا للأيام دي. القراءات نفسها جاهزة.</p>' +
-      '<button class="btn" data-act="nav" data-to="readings">كل قراءات اليوم</button></div></section>' + feelingCard();
+      '<button class="btn" data-act="nav" data-to="readings">كل قراءات اليوم</button></div></section>';
   }
-  // النجمة والأسبوع
-  var dots = '';
-  for (var i = 0; i < 7; i++) {
-    var off = i - r.weekday, jdn = E.copticToJdn(r.coptic.year, r.coptic.month, r.coptic.day) + off, c = E.jdnToCoptic(jdn);
-    var k = c.year + '-' + c.month + '-' + c.day, on = !!store.stars[k], isToday = off === 0, future = off > 0;
-    var dotStyle = on ? 'background:var(--gold);box-shadow:0 0 0 1.5px var(--ink)' : isToday ? 'border:2px dashed var(--lapis);background:var(--gold-soft)' : future ? 'background:var(--page)' : 'box-shadow:inset 0 0 0 1.5px var(--rule)';
-    dots += '<div><span class="dot" style="' + dotStyle + '"></span>' + (isToday ? '<b style="color:var(--lapis)">النهارده</b>' : WEEKDAYS[i]) + '</div>';
-  }
-  h += '<section class="card-soft" style="display:flex;flex-direction:column;gap:16px"><div class="row"><h2>نجمتك</h2><span class="muted" style="font-size:13px"><b style="font-family:var(--display);font-size:18px;color:var(--ink)">' + ar(monthStars(r)) + '</b> نجوم في ' + r.coptic.monthName + '</span></div>' +
-    '<div class="week">' + dots + '</div>' +
-    '<button class="btn" data-act="nav" data-to="verses" style="background:var(--gold-soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--gold)">' + icon('quill', 20) + 'آياتي المحفوظة<span style="min-width:30px;height:30px;padding:0 8px;border-radius:999px;background:var(--lapis);color:var(--on-lapis);display:inline-flex;align-items:center;justify-content:center;font-size:16px">' + ar(memorized().length) + '</span></button></section>';
   // المكتبة
   var tiles = [['readings', 'القطمارس', icon('calendar', 28)], ['agpeya', 'الأجبية', icon('prayer-book', 28)], ['saint', 'السنكسار', icon('saint', 28)],
     ['bible', 'الكتاب المقدس', icon('chi-rho', 28)], ['verses', 'آياتي', icon('quill', 28)], ['sky', 'السما', star(28, 'var(--gold)', 'var(--ink)')]];
@@ -437,6 +456,103 @@ function screenHome() {
   }).join('') + '</div></section>';
   if (!store.installHidden && !standalone()) h += '<div class="note" style="display:flex;flex-direction:column;gap:8px"><b style="font-family:var(--display)">ثبّت سيو على موبايلك</b><span>هيبقى ليه أيقونة زي أي تطبيق، ويفتح حتى من غير نت.</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill" data-act="install" style="background:var(--gold);box-shadow:inset 0 0 0 1.5px var(--ink)">' + DL_ICON + 'ثبّت سيو</button><button class="pill" data-act="hideInstall">بعدين</button></div></div>';
   h += '</main>' + nav('home') + infoSheet(r) + pickerSheet() + installSheet() + '</div>';
+  return h;
+}
+
+// ---------- الإشعارات ----------
+// Web Push: الموبايل بيشترك، والاشتراك بيتحفظ في Supabase، ودالة هناك بتبعت كل ساعة للي ميعاده جه.
+// لو حفظ الآية أو جزء المزمور الكبير النهارده، بنبلّغ السيرفر فمايبعتش تذكير.
+var PUSH_API = 'https://jqhwzmeomdhrooqmbrbo.supabase.co/functions/v1/siou-push';
+function pushPrefs() { return store.push || (store.push = { on: false, verse: true, vh: 20, big: false, bh: 21 }); }
+function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+function pushApi(path, body) { return fetch(PUSH_API + path, { method: body ? 'POST' : 'GET', headers: body ? { 'content-type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined }).then(function (r) { if (!r.ok) throw new Error('push ' + r.status); return r.json(); }); }
+function b64key(s) { var p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+function pushSub() { return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }); }
+function pushSync() {
+  var P = pushPrefs(); if (!P.on || !pushSupported()) return Promise.resolve();
+  return pushSub().then(function (sub) {
+    if (!sub) { P.on = false; save(); render(); return; }
+    var tz = 'Africa/Cairo'; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) {}
+    return pushApi('/subscribe', { sub: sub.toJSON(), tz: tz, verse_on: P.verse, verse_hour: P.vh, big_on: P.big && !!bigState().start, big_hour: P.bh });
+  }).catch(function () { toast('ماقدرناش نحفظ الإعدادات. جرّب تاني لما النت يرجع.'); });
+}
+var pushTimer = null;
+function pushSyncSoon() { clearTimeout(pushTimer); pushTimer = setTimeout(pushSync, 600); }
+function pushOn() {
+  if (!pushSupported()) { toast(IOS ? 'ثبّت سيو على الشاشة الرئيسية الأول.' : 'المتصفح ده مش بيدعم الإشعارات.'); return; }
+  ui.pushBusy = true; render();
+  Notification.requestPermission().then(function (perm) {
+    if (perm !== 'granted') throw new Error('denied');
+    return Promise.all([navigator.serviceWorker.ready, pushApi('/key')]);
+  }).then(function (x) {
+    return x[0].pushManager.getSubscription().then(function (old) { return old || x[0].pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64key(x[1].key) }); });
+  }).then(function () {
+    var P = pushPrefs(); P.on = true; if (bigState().start && !P.big) P.big = true; save();
+    return pushSync();
+  }).then(function () { ui.pushBusy = false; if (pushPrefs().on) toast('تمام. هنفكّرك في الميعاد اللي اخترته.'); render(); }, function (e) {
+    ui.pushBusy = false; render();
+    toast(e && e.message === 'denied' ? 'الإشعارات مقفولة من إعدادات الموبايل. افتحها لسيو وجرّب تاني.' : 'حصلت مشكلة. اتأكد من النت وجرّب تاني.');
+  });
+}
+function pushOff() {
+  var P = pushPrefs(); P.on = false; save(); render();
+  if (!pushSupported()) return;
+  pushSub().then(function (sub) { if (!sub) return; var ep = sub.endpoint; return sub.unsubscribe().then(function () { return pushApi('/unsubscribe', { endpoint: ep }); }); }).catch(function () {});
+}
+// «خلّصت النهارده»: مايجيلوش تذكير النهارده
+function pushDone(kind) {
+  if (!pushPrefs().on || !pushSupported()) return;
+  pushSub().then(function (sub) { if (sub) return pushApi('/done', { endpoint: sub.endpoint, kind: kind }); }).catch(function () {});
+}
+function hourLabel(h) {
+  var n = h % 12 || 12, part = h < 12 ? 'الصبح' : h < 15 ? 'الضهر' : h < 18 ? 'العصر' : 'بالليل';
+  if (h === 0) part = 'نص الليل'; else if (h < 5) part = 'بالليل';
+  return ar(n) + ' ' + part;
+}
+function switchBtn(on, act, label, extra) {
+  return '<button role="switch" aria-checked="' + !!on + '" data-act="' + act + '"' + (extra || '') + ' aria-label="' + label + '" style="flex-shrink:0;width:56px;height:32px;border:none;border-radius:999px;cursor:pointer;position:relative;background:' + (on ? 'var(--lapis)' : 'var(--rule)') + ';box-shadow:inset 0 0 0 1.5px var(--ink)"><span style="position:absolute;top:4px;' + (on ? 'right:28px' : 'right:4px') + ';width:24px;height:24px;border-radius:999px;background:var(--page-raised);box-shadow:0 0 0 1.5px var(--ink)"></span></button>';
+}
+function pushRow(k, title, sub, on, h) {
+  var opts = ''; for (var x = 5; x <= 23; x++) opts += '<option value="' + x + '"' + (x === h ? ' selected' : '') + '>' + hourLabel(x) + '</option>';
+  return '<div style="display:flex;flex-direction:column;gap:8px;padding:12px 0;box-shadow:inset 0 -1px 0 var(--rule)">' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="display:flex;flex-direction:column"><b style="font-family:var(--display)">' + title + '</b><span class="muted" style="font-size:13px">' + sub + '</span></span>' + switchBtn(on, 'pushToggle', title, ' data-k="' + k + '"') + '</div>' +
+    (on ? '<label style="display:flex;align-items:center;gap:10px;font-size:14px">الميعاد<select data-in="push-' + k + '" style="flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--ink);background:var(--page-raised);color:var(--ink);font:inherit;padding:0 12px">' + opts + '</select></label>' : '') + '</div>';
+}
+function pushCard() {
+  var P = pushPrefs(), h = '<section style="display:flex;flex-direction:column;gap:12px"><h2>الإشعارات</h2><div class="card-soft" style="display:flex;flex-direction:column;gap:10px">';
+  if (!pushSupported()) {
+    h += '<b style="font-family:var(--display)">تذكير بآية النهارده</b><span class="muted" style="font-size:14px;line-height:22px">' + (IOS && !standalone() ? 'على الآيفون، الإشعارات بتشتغل بس لما سيو يبقى متثبّت على الشاشة الرئيسية. ثبّته من تحت، وافتحه من الأيقونة، وارجع هنا.' : 'المتصفح ده مش بيدعم الإشعارات. جرّب Chrome أو ثبّت سيو على موبايلك.') + '</span>';
+  } else if (!P.on) {
+    h += '<b style="font-family:var(--display)">تذكير بآية النهارده</b><span class="muted" style="font-size:14px;line-height:22px">سيو يفكّرك تحفظ آية اليوم في الميعاد اللي تختاره. ولو حفظتها بدري، مش هيبعتلك حاجة.' + (bigState().start ? ' وهيفكّرك بالمزمور الكبير كمان.' : '') + '</span>' +
+      (typeof Notification !== 'undefined' && Notification.permission === 'denied' ? '<span class="note" style="font-size:13px">الإشعارات مقفولة لسيو من إعدادات المتصفح. افتحها من هناك الأول.</span>' : '') +
+      '<button class="btn" data-act="pushOn"' + (ui.pushBusy ? ' disabled' : '') + '>' + (ui.pushBusy ? 'ثانية واحدة…' : 'شغّل التذكير') + '</button>';
+  } else {
+    h += pushRow('verse', 'آية النهارده', 'لو ما حفظتهاش لسه', P.verse, P.vh);
+    if (bigState().start) h += pushRow('big', 'المزمور الكبير', 'جزء صغير كل يوم', P.big, P.bh);
+    h += '<button class="pill" data-act="pushOff" style="align-self:flex-start">وقّف الإشعارات كلها</button>';
+  }
+  return h + '</div></section>';
+}
+
+// ---------- أنا: الإعدادات والمشاركة والتثبيت ----------
+// كل حاجة هنا متخزنة على الموبايل بس. الإشعارات هتتضاف في الكارت بتاعها.
+function screenMe() {
+  var r = day(), B = bigState(), total = Object.keys(store.stars).filter(function (k) { return store.stars[k]; }).length;
+  var bigN = Object.keys(B.done).filter(function (k) { return B.done[k]; }).length;
+  function stat(n, label) { return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px"><b style="font-family:var(--display);font-size:26px;line-height:32px">' + ar(n) + '</b><span class="muted" style="font-size:13px">' + label + '</span></div>'; }
+  var h = '<div class="screen">' + header('أنا', 'رحلتك وإعداداتك') + '<main>' +
+    '<section class="card" style="display:flex;gap:8px;align-items:stretch">' + stat(total, 'نجمة') + '<span style="width:1px;background:var(--rule)"></span>' + stat(memorized().length, 'آية محفوظة') + '<span style="width:1px;background:var(--rule)"></span>' + stat(bigN, 'جزء من المزمور الكبير') + '</section>' +
+    '<button class="btn" data-act="nav" data-to="verses" style="background:var(--gold-soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--gold)">' + icon('quill', 20) + 'آياتي المحفوظة</button>' +
+    pushCard() +
+    '<section style="display:flex;flex-direction:column;gap:12px"><h2>سجلّ «حاسس بإيه»</h2><div class="card-soft" style="display:flex;flex-direction:column;gap:12px">' +
+    '<label style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px"><span style="display:flex;flex-direction:column"><b style="font-family:var(--display)">احفظ إحساسي كل يوم</b><span class="muted" style="font-size:13px">عشان تشوفه على الكالندر بعدين</span></span>' +
+    '<button role="switch" aria-checked="' + !store.feelOff + '" data-act="feelToggle" aria-label="احفظ إحساسي كل يوم" style="flex-shrink:0;width:56px;height:32px;border:none;border-radius:999px;cursor:pointer;position:relative;background:' + (store.feelOff ? 'var(--rule)' : 'var(--lapis)') + ';box-shadow:inset 0 0 0 1.5px var(--ink)"><span style="position:absolute;top:4px;' + (store.feelOff ? 'right:4px' : 'right:28px') + ';width:24px;height:24px;border-radius:999px;background:var(--page-raised);box-shadow:0 0 0 1.5px var(--ink)"></span></button></label>' +
+    (Object.keys(feelLog()).length ? '<button class="pill" data-act="feelClear" style="align-self:flex-start' + (ui.clearAsk ? ';background:var(--cinnabar);color:var(--on-lapis)' : '') + '">' + (ui.clearAsk ? 'دوس تاني عشان تمسح السجل كله' : 'امسح السجل') + '</button>' : '') +
+    '</div></section>' +
+    shareCard();
+  if (!standalone()) h += '<section class="card-soft" style="display:flex;flex-direction:column;gap:10px"><h2 style="margin:0">ثبّت سيو على موبايلك</h2><p style="margin:0;font-size:15px;line-height:26px">هيبقى ليه أيقونة زي أي تطبيق، ويفتح حتى من غير نت.' + (IOS ? ' وعلى الآيفون الإشعارات مش هتشتغل غير لو متثبّت.' : '') + '</p><button class="btn" data-act="install">' + DL_ICON + 'ثبّت سيو</button></section>';
+  h += '<p class="note" style="margin:0">نجومك وآياتك محفوظة على الموبايل ده بس. لو مسحت بيانات المتصفح هتتمسح معاها.</p>' +
+    '</main>' + nav('me') + installSheet() + '</div>';
   return h;
 }
 
@@ -470,12 +586,16 @@ function screenReadings() {
 }
 
 // ---------- السنكسار ----------
+// روابط السيرة الكاملة على موقع الأنبا تكلا (الموقع بيكتب كل شهر بتهجية مختلفة)
+var SX_PATH = { 3: '03-Hatoor', 4: '04-Keyahk' };
+function synaxFor(c) { for (var i = 0; i < SYNAX.length; i++) if (SYNAX[i].month === c.month && SYNAX[i].days[c.day]) return SYNAX[i].days[c.day]; return null; }
 function screenSaint() {
   var r = day(), C = CONTENT[r.key], o = occasion(r);
   var pic = o.img ? '<div style="position:relative;align-self:center"><img src="img/' + o.img + '.jpg" alt="' + esc(IMAGES[o.img].title) + '" style="display:block;width:240px;height:300px;object-fit:cover;object-position:' + IMAGES[o.img].focus + ';border-radius:999px 999px 12px 12px;box-shadow:0 0 0 2px var(--ink),0 0 0 6px var(--page),0 0 0 8px var(--gold)"><button class="info-chip" data-act="info" style="left:50%;bottom:-14px;transform:translateX(-50%)">عن الصورة</button></div>' : '';
   var h = '<div class="screen">' + header('السنكسار', cLabel(r)) + '<main>' + demoBar(r) + pic + '<h1 style="margin:8px 0 0;font-family:var(--display);font-size:24px;color:var(--lapis);text-align:center">تذكارات النهارده</h1>';
-  if (C && C.synaxarium) h += C.synaxarium.map(function (s, i) { return '<article class="' + (i ? 'card-soft' : 'card') + '" style="display:flex;flex-direction:column;gap:6px"><span class="muted" style="font-size:13px">' + ar(i + 1) + '</span><b style="font-family:var(--display);font-size:18px;line-height:28px">' + s + '</b></article>'; }).join('') +
-    (r.coptic.month === 3 ? '<a class="btn" href="https://st-takla.org/Full-Free-Coptic-Books/Synaxarium-or-Synaxarion/03-Hatoor/' + pad(r.coptic.day) + '-Hatoor.html" target="_blank" rel="noopener" style="background:var(--gold-soft);color:var(--ink)">اقرا السير كاملة</a>' : '') ;
+  var SX = (C && C.synaxarium) || synaxFor(r.coptic);
+  if (SX) h += SX.map(function (s, i) { return '<article class="' + (i ? 'card-soft' : 'card') + '" style="display:flex;flex-direction:column;gap:6px"><span class="muted" style="font-size:13px">' + ar(i + 1) + '</span><b style="font-family:var(--display);font-size:18px;line-height:28px">' + s + '</b></article>'; }).join('') +
+    (SX_PATH[r.coptic.month] ? '<a class="btn" href="https://st-takla.org/Full-Free-Coptic-Books/Synaxarium-or-Synaxarion/' + SX_PATH[r.coptic.month] + '/' + pad(r.coptic.day) + '-' + SX_PATH[r.coptic.month].slice(3) + '.html" target="_blank" rel="noopener" style="background:var(--gold-soft);color:var(--ink)">اقرا السير كاملة</a>' : '') ;
   else h += '<div class="card-soft"><p style="margin:0">سنكسار اليوم ده لسه بيتجهز.' + (o.line ? ' النهارده: <b>' + o.line + '</b>.' : '') + '</p></div>';
   return h + '</main>' + nav('') + infoSheet(r) + '</div>';
 }
@@ -623,7 +743,11 @@ function skyPositions() {
   return p;
 }
 function screenSky() {
-  var r = day(), pos = skyPositions(), c = r.coptic, n = monthStars(r);
+  // الشهر المعروض: الشهر الحالي، أو أي شهر قبله من الأرشيف
+  var r = day(), pos = skyPositions(), cur = r.coptic, vm = ui.sky || [cur.year, cur.month];
+  var isCur = vm[0] === cur.year && vm[1] === cur.month;
+  var c = isCur ? cur : { year: vm[0], month: vm[1], day: 31, monthName: E.COPTIC_MONTHS[vm[1] - 1] }, SD = monthStarD(c.month);
+  var n = 0; for (var z = 1; z <= 30; z++) if (store.stars[c.year + '-' + c.month + '-' + z]) n++;
   var svg = '<svg role="img" aria-label="' + ar(n) + ' نجوم منوّرة في ' + c.monthName + '" viewBox="0 0 340 380" width="100%" style="max-width:380px;display:block;margin:0 auto">';
   var lines = '';
   for (var d = 1; d < 30; d++) {
@@ -632,32 +756,58 @@ function screenSky() {
   }
   svg += lines;
   for (var dd = 1; dd <= 30; dd++) {
-    var p = pos[dd - 1], k = c.year + '-' + c.month + '-' + dd, lit = !!store.stars[k], today = dd === c.day, past = dd < c.day;
+    var p = pos[dd - 1], k = c.year + '-' + c.month + '-' + dd, lit = !!store.stars[k], today = dd === c.day, past = dd < c.day, has = lit || (store.feelLog && store.feelLog[k]) || (store.big && store.big.stars && store.big.stars[k]);
+    if (has) svg += '<g data-act="skyDay" data-k="' + k + '" role="button" aria-label="' + ar(dd) + ' ' + c.monthName + '" style="cursor:pointer">';
     // الأنيميشن على جروب جوّه، عشان الـ transform بتاعه ما يمسحش مكان النجمة
-    if (lit) svg += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><g' + (today ? ' class="rise" style="transform-box:fill-box;transform-origin:center"' : '') + '><circle r="' + (today ? 19 : 14) + '" fill="#3b2f16" stroke="var(--gold)" stroke-width="1.5"></circle><path d="' + STAR_D + '" transform="scale(' + (today ? 11 : 8.5) + ')" fill="var(--gold)"></path></g></g>';
-    else if (today) svg += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><circle r="19" fill="#3b2f16" stroke="var(--gold)" stroke-width="2" stroke-dasharray="4 4"></circle><path d="' + STAR_D + '" transform="scale(11)" fill="none" stroke="var(--gold)" stroke-width="0.12"></path></g>';
-    else if (past) svg += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><path d="' + STAR_D + '" transform="scale(8)" fill="none" stroke="var(--vigil-muted)" stroke-width="0.12" stroke-dasharray="0.25 0.2"></path></g>';
+    if (lit) svg += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><g' + (today ? ' class="rise" style="transform-box:fill-box;transform-origin:center"' : '') + '><circle r="' + (today ? 19 : 14) + '" fill="#3b2f16" stroke="var(--gold)" stroke-width="1.5"></circle><path d="' + SD + '" transform="scale(' + (today ? 11 : 8.5) + ')" fill="var(--gold)"></path></g></g>';
+    else if (today) svg += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><circle r="19" fill="#3b2f16" stroke="var(--gold)" stroke-width="2" stroke-dasharray="4 4"></circle><path d="' + SD + '" transform="scale(11)" fill="none" stroke="var(--gold)" stroke-width="0.12"></path></g>';
+    else if (past) svg += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><path d="' + SD + '" transform="scale(8)" fill="none" stroke="var(--vigil-muted)" stroke-width="0.12" stroke-dasharray="0.25 0.2"></path></g>';
     else svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.4" fill="var(--vigil-muted)" opacity="0.4"></circle>';
     if (store.big && store.big.stars && store.big.stars[k]) svg += '<g transform="translate(' + (p[0] + 15) + ' ' + (p[1] - 15) + ')"><path d="' + BSTAR_D + '" transform="scale(7)" fill="var(--cinnabar)" stroke="var(--gold)" stroke-width="0.12" stroke-linejoin="round"></path></g>';
     if (c.month === 3 && dd === 12) svg += '<path d="M' + p[0] + ' ' + (p[1] - 16) + ' V' + (p[1] - 8) + ' M' + (p[0] - 4) + ' ' + (p[1] - 12) + ' H' + (p[0] + 4) + '" stroke="var(--gold)" stroke-width="1.5" stroke-linecap="round"></path>';
     svg += '<text x="' + p[0] + '" y="' + (p[1] + (today ? 34 : lit ? 28 : past ? 22 : 16)) + '" text-anchor="middle" font-size="11" fill="' + (today ? 'var(--gold)' : 'var(--vigil-muted)') + '"' + (today ? ' font-weight="700"' : '') + '>' + (today ? 'النهارده' : ar(dd)) + '</text>';
+    if (has) svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="20" fill="transparent"' + (ui.skySel === k ? ' stroke="var(--gold-soft)" stroke-width="1.5" stroke-dasharray="2 4"' : '') + '></circle></g>';
   }
   svg += '</svg>';
-  var pastDays = Math.max(0, c.day - 1), litPast = 0;
-  for (var q = 1; q < c.day; q++) if (store.stars[c.year + '-' + c.month + '-' + q]) litPast++;
+  var pastDays = Math.min(30, Math.max(0, c.day - 1)), litPast = 0;
+  for (var q = 1; q < Math.min(c.day, 31); q++) if (store.stars[c.year + '-' + c.month + '-' + q]) litPast++;
   var h = '<div class="screen dark" style="background:var(--vigil)">' +
     '<div style="padding-block:24px 0;padding-left:var(--gut-l);padding-right:var(--gut-r);display:flex;align-items:center;justify-content:space-between"><button class="ring" data-act="nav" data-to="home" aria-label="سراج · الرئيسية" style="width:40px;height:40px">' + lamp(40) + '</button>' + wordmark(70, 20, 'var(--vigil-muted)') + '</div>' +
-    '<header style="padding:20px 20px 0;display:flex;align-items:flex-end;justify-content:space-between"><div><p style="margin:0;font-size:13px;color:var(--vigil-muted)">سما الشهر · ' + ar(c.year) + ' للشهداء</p><h1 style="margin:0;font-family:var(--display);font-size:32px;line-height:46px">سما ' + c.monthName + '</h1></div>' +
+    '<header style="padding:20px 20px 0;display:flex;align-items:flex-end;justify-content:space-between;gap:8px"><div style="display:flex;align-items:center;gap:6px">' +
+    '<button class="ring" data-act="skyMonth" data-n="-1" aria-label="الشهر اللي فات"' + (skyCanGo(c, -1) ? '' : ' disabled') + ' style="width:40px;height:40px;color:var(--vigil-ink);box-shadow:inset 0 0 0 1px var(--vigil-rule);opacity:' + (skyCanGo(c, -1) ? 1 : .3) + '">' + chev(-1) + '</button>' +
+    '<div><p style="margin:0;font-size:13px;color:var(--vigil-muted)">' + (isCur ? 'سما الشهر' : 'من الأرشيف') + ' · ' + ar(c.year) + ' للشهداء</p><h1 style="margin:0;font-family:var(--display);font-size:32px;line-height:46px">سما ' + c.monthName + '</h1></div>' +
+    '<button class="ring" data-act="skyMonth" data-n="1" aria-label="الشهر الجاي"' + (isCur ? ' disabled' : '') + ' style="width:40px;height:40px;color:var(--vigil-ink);box-shadow:inset 0 0 0 1px var(--vigil-rule);opacity:' + (isCur ? .3 : 1) + '">' + chev(1) + '</button></div>' +
     '<div><span style="font-family:var(--display);font-size:44px;font-weight:700;color:var(--gold)">' + ar(n) + '</span> <span style="color:var(--vigil-muted);font-size:14px">من ٣٠</span></div></header>' +
-    '<main style="padding-top:12px;gap:16px">' + svg +
+    '<main style="padding-top:12px;gap:16px">' + svg + skyDetail() +
+    '<p style="margin:0;text-align:center;font-size:13px;color:var(--vigil-muted)">دوس على أي نجمة منوّرة تشوف اليوم ده</p>' +
     '<div style="background:var(--vigil-raised);border-radius:18px;box-shadow:inset 0 0 0 1px var(--vigil-rule);display:grid;grid-template-columns:1fr 1fr">' +
     '<div style="padding:16px"><b style="font-family:var(--display);font-size:24px">' + ar(litPast) + ' من ' + ar(pastDays) + '</b><br><span style="font-size:13px;color:var(--vigil-muted)">أيام فاتت نوّرت فيها نجمتك</span></div>' +
     '<div style="padding:16px;box-shadow:inset 1px 0 0 var(--vigil-rule)"><b style="font-family:var(--display);font-size:24px">٧ نجوم</b><br><span style="font-size:13px;color:var(--vigil-muted)">ورا بعض تعمل كوكبة</span></div></div>' +
     (function () { var nb = 0, S = (store.big && store.big.stars) || {}; for (var q = 1; q <= 30; q++) if (S[c.year + '-' + c.month + '-' + q]) nb++;
-      return nb ? '<div style="background:var(--vigil-raised);border-radius:14px;box-shadow:inset 0 0 0 1px var(--vigil-rule);padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:14px">' + bstar(24) + '<span>' + ar(nb) + ' ' + (nb > 2 && nb < 11 ? 'نجوم' : 'نجمة') + ' للمزمور الكبير الشهر ده</span><button class="pill" data-act="bigOpen" data-n="' + (bigCurrent() || 1) + '" style="margin-inline-start:auto;color:var(--ink)">كمّل</button></div>' : ''; })() +
-    (c.month === 3 && c.day < 16 ? '<div style="background:#3b2f16;border-radius:10px;padding:12px 16px;font-size:14px">صوم الميلاد بيبدأ ١٦ هاتور، الأربع ٢٥ نوفمبر</div>' : '') +
+      return nb ? '<div style="background:var(--vigil-raised);border-radius:14px;box-shadow:inset 0 0 0 1px var(--vigil-rule);padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:14px">' + bstar(24) + '<span>' + ar(nb) + ' ' + (nb > 2 && nb < 11 ? 'نجوم' : 'نجمة') + ' للمزمور الكبير ' + (isCur ? 'الشهر ده' : 'في ' + c.monthName) + '</span><button class="pill" data-act="bigOpen" data-n="' + (bigCurrent() || 1) + '" style="margin-inline-start:auto;color:var(--ink)">كمّل</button></div>' : ''; })() +
+    (isCur && c.month === 3 && c.day < 16 ? '<div style="background:#3b2f16;border-radius:10px;padding:12px 16px;font-size:14px">صوم الميلاد بيبدأ ١٦ هاتور، الأربع ٢٥ نوفمبر</div>' : '') +
     '</main>' + nav('sky').replace('class="nav"', 'class="nav nav-dark"') + '</div>';
   return h;
+}
+
+// أقدم شهر في الأرشيف: هاتور ١٧٤٣ (بداية سيو) أو أقدم نجمة متسجلة
+function skyCanGo(c, dir) {
+  if (dir > 0) return true;
+  var min = 1743 * 13 + 3; Object.keys(store.stars).forEach(function (k) { var p = k.split('-').map(Number); if (store.stars[k]) min = Math.min(min, p[0] * 13 + p[1]); });
+  return c.year * 13 + c.month > min;
+}
+// تفاصيل اليوم: الآية اللي حفظها، وإحساسه، والمزامير، وجزء المزمور الكبير
+function skyDetail() {
+  var k = ui.skySel; if (!k) return '';
+  var p = k.split('-').map(Number), C = CONTENT[k], F = store.feelLog && store.feelLog[k], lit = store.stars[k], bg = store.big && store.big.stars && store.big.stars[k];
+  var row = function (label, val) { return '<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;box-shadow:inset 0 -1px 0 var(--vigil-rule)"><span style="color:var(--vigil-muted);font-size:14px">' + label + '</span><span style="font-size:15px;text-align:end">' + val + '</span></div>'; };
+  var h = '<section role="status" style="background:var(--vigil-raised);border-radius:18px;box-shadow:inset 0 0 0 1px rgba(212,149,42,.5);padding:14px 16px;display:flex;flex-direction:column">' +
+    '<b style="font-family:var(--display);font-size:20px;color:var(--gold)">' + ar(p[2]) + ' ' + E.COPTIC_MONTHS[p[1] - 1] + ' ' + ar(p[0]) + '</b>';
+  h += row('آية اليوم', lit && C ? C.verse.ref + ' · حفظتها' : lit ? 'نوّرت النجمة' : 'ما اتحفظتش');
+  if (F && F.m != null) h += row('كنت حاسس', MOODS[F.m].label + (F.p && F.p.length ? ' · ' + F.p.map(function (x) { return 'مز ' + ar(x); }).join('، ') : ''));
+  if (bg) h += row('المزمور الكبير', 'حفظت جزء');
+  if (lit && C) h += '<button class="pill" data-act="review" data-k="' + k + '" style="align-self:center;margin-top:12px;color:var(--ink)">راجع الآية</button>';
+  return h + '</section>';
 }
 
 // ---------- حاسس بإيه ----------
@@ -666,8 +816,13 @@ var MOODS = [
   { label: 'زعلان', ps: ['42', '6', '31', '34', '86'], bg: '#2f56a6', fg: '#fffaf0' }, { label: 'تعبان', ps: ['62', '61', '40', '55'], bg: '#121726', fg: '#f4ead8' },
   { label: 'عادي', ps: ['1', '15', '112', '139'], bg: '#ead9b9', fg: '#2b1d14' }, { label: 'في سلام', ps: ['4', '16', '63', '133'], bg: '#6c8a35', fg: '#fffaf0' },
   { label: 'فرحان', ps: ['100', '103', '145', '150'], bg: '#d4952a', fg: '#2b1d14' }];
-// كل مرة مزمور عشوائي من مزامير الإحساس، من غير ما يتكرر اللي طلع آخر مرة (في الجلسة دي بس، مش بيتحفظ)
-var feel = { mood: 5, chosen: false, ps: null, pick: null, last: {} };
+// كل مرة مزمور عشوائي من مزامير الإحساس، من غير ما يتكرر اللي طلع آخر مرة
+// السجل: store.feelLog[مفتاح اليوم القبطي] = { m: رقم الإحساس, p: [المزامير اللي اتقرت] } — على الموبايل بس، ويتقفل من «أنا»
+function todayKey() { var c = E.jdnToCoptic(E.gregorianToJdn.apply(null, todayDate())); return c.year + '-' + c.month + '-' + c.day; }
+function feelLog() { return store.feelLog || (store.feelLog = {}); }
+function logMood(i) { if (store.feelOff) return; var L = feelLog(), k = todayKey(); L[k] = L[k] || { p: [] }; L[k].m = i; save(); }
+function logPsalm(id) { if (store.feelOff) return; var L = feelLog(), k = todayKey(); L[k] = L[k] || { m: feel.mood, p: [] }; if (L[k].p.indexOf(id) < 0) L[k].p.push(id); save(); }
+var feel = { mood: 5, chosen: false, ps: null, pick: null, last: {}, cal: null, sel: null, view: null };
 function pickPsalm(i) {
   var list = MOODS[i].ps, opts = list.filter(function (x) { return x !== feel.last[i]; });
   var id = opts[Math.floor(Math.random() * opts.length)]; feel.last[i] = id; return id;
@@ -683,7 +838,8 @@ function screenFeeling() {
     '<div><input class="mood" type="range" min="0" max="6" step="1" value="' + feel.mood + '" data-in="mood" aria-label="مستوى إحساسك" aria-valuetext="' + m.label + '"><div class="row muted" style="font-size:12px"><span>متضايق</span><span>فرحان</span></div></div>' +
     '<button class="btn" data-act="chooseMood" style="align-self:center;border-radius:999px;padding:0 40px">يلا</button>' +
     '<div id="mood-result">' + moodResult() + '</div>' +
-    '<p class="muted" style="margin:auto 0 0;font-size:13px">اختيارك مش بيتحفظ في أي حتة.</p><p class="note" style="margin:0">لو محتاج تتكلم، كلّم أب اعترافك أو خادمك.</p></main>' + nav('feeling') + '</div>';
+    feelCalendar() +
+    '<p class="muted" style="margin:auto 0 0;font-size:13px">' + (store.feelOff ? 'الحفظ مقفول. تقدر تشغّله من «أنا».' : 'اختيارك بيتحفظ على موبايلك بس، ومحدش غيرك بيشوفه.') + '</p><p class="note" style="margin:0">لو محتاج تتكلم، كلّم أب اعترافك أو خادمك.</p></main>' + nav('feeling') + '</div>';
 }
 function moodResult() {
   if (!feel.chosen) return '';
@@ -693,6 +849,37 @@ function moodResult() {
     '<p style="margin:0;font-family:var(--scripture);font-size:19px;line-height:34px">' + PSALMS.psalms[id].verses[0] + ' …</p>' +
     '<button class="btn" data-act="openPsalm" data-p="' + id + '">اقرا المزمور كامل</button>' +
     '<button class="pill" data-act="chooseMood" style="align-self:center">مزمور تاني</button></section>';
+}
+// كالندر الشهر القبطي: كل يوم بلون الإحساس اللي اخترته، ودوس عليه تشوف قريت إيه
+function feelCalendar() {
+  var L = feelLog(), tk = todayKey(), tp = tk.split('-').map(Number);
+  var cm = feel.cal || [tp[0], tp[1]], y = cm[0], mo = cm[1], days = mo === 13 ? (y % 4 === 3 ? 6 : 5) : 30;
+  var first = E.copticToJdn(y, mo, 1), lead = (first + 1) % 7, cells = '';
+  for (var b = 0; b < lead; b++) cells += '<span></span>';
+  var n = 0;
+  for (var d = 1; d <= days; d++) {
+    var k = y + '-' + mo + '-' + d, e = L[k], isT = k === tk, mm = e && e.m != null ? MOODS[e.m] : null, sel = feel.sel === k;
+    if (mm) n++;
+    var st = mm ? 'background:' + mm.bg + ';color:' + mm.fg + ';box-shadow:0 0 0 1.5px var(--ink)' + (sel ? ',0 0 0 4px var(--gold)' : '') : isT ? 'border:2px dashed var(--lapis);color:var(--lapis)' : 'color:var(--ink-muted);box-shadow:inset 0 0 0 1px var(--rule)';
+    cells += '<button data-act="feelDay" data-k="' + k + '"' + (mm ? '' : ' tabindex="-1"') + ' aria-label="' + ar(d) + ' ' + E.COPTIC_MONTHS[mo - 1] + (mm ? '، ' + mm.label : '') + '" style="aspect-ratio:1;border:none;border-radius:999px;font-family:var(--display);font-size:14px;font-weight:700;cursor:' + (mm ? 'pointer' : 'default') + ';background:none;display:flex;align-items:center;justify-content:center;' + st + '">' + ar(d) + '</button>';
+  }
+  var heads = WEEKDAYS.map(function (w) { return '<span class="muted" style="font-size:11px;text-align:center">' + w.replace('ال', '') + '</span>'; }).join('');
+  var canNext = y < tp[0] || (y === tp[0] && mo < tp[1]);
+  var detail = '';
+  if (feel.sel && L[feel.sel] && L[feel.sel].m != null) {
+    var E2 = L[feel.sel], sp = feel.sel.split('-').map(Number);
+    detail = '<div role="status" style="display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--rule)">' +
+      '<b style="font-family:var(--display)">' + ar(sp[2]) + ' ' + E.COPTIC_MONTHS[sp[1] - 1] + ': كنت ' + MOODS[E2.m].label + '</b>' +
+      (E2.p.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">' + E2.p.map(function (id) { return '<button class="pill" data-act="viewPsalm" data-p="' + id + '" data-m="' + E2.m + '">مز ' + ar(id) + '</button>'; }).join('') + '</div>' : '<span class="muted" style="font-size:14px">ما فتحتش مزمور اليوم ده.</span>') + '</div>';
+  }
+  return '<section class="card" style="display:flex;flex-direction:column;gap:12px;text-align:center">' +
+    '<div class="row"><button class="ring" data-act="feelMonth" data-n="-1" aria-label="الشهر اللي فات" style="width:40px;height:40px;box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--ink)">' + chev(-1) + '</button>' +
+    '<div style="display:flex;flex-direction:column"><h2 style="margin:0">سجلّ إحساسك</h2><span class="muted" style="font-size:13px">' + E.COPTIC_MONTHS[mo - 1] + ' ' + ar(y) + '</span>' + (n ? '<span class="muted" style="font-size:13px">اخترت إحساسك ' + ar(n) + (n >= 3 && n <= 10 ? ' أيام' : ' يوم') + '</span>' : '') + '</div>' +
+    '<button class="ring" data-act="feelMonth" data-n="1" aria-label="الشهر الجاي"' + (canNext ? '' : ' disabled') + ' style="width:40px;height:40px;box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--ink);opacity:' + (canNext ? 1 : .3) + '">' + chev(1) + '</button></div>' +
+    '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px">' + heads + cells + '</div>' +
+    (n ? '' : '<p class="muted" style="margin:0;font-size:14px;line-height:22px">لما تختار إحساسك وتدوس «يلا»، اليوم بيتلوّن هنا بلونه.</p>') +
+    '<div style="display:flex;gap:6px 12px;flex-wrap:wrap;justify-content:center">' + MOODS.map(function (m) { return '<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px"><span style="width:12px;height:12px;border-radius:999px;background:' + m.bg + ';box-shadow:0 0 0 1px var(--ink)"></span>' + m.label + '</span>'; }).join('') + '</div>' +
+    detail + '</section>';
 }
 function updateMood(v) {
   feel.mood = v; feel.chosen = false; var m = MOODS[v];
@@ -845,13 +1032,13 @@ function finishLevel(sc) {
   if (GSRC) {
     store.scores[scoreKey(G.level)] = sc;
     if (G.level >= 2) {
-      var B = bigState(); B.parts[GSRC.n + ':' + GSRC.p] = true; B.stars[todayCKey()] = true;
+      var B = bigState(); B.parts[GSRC.n + ':' + GSRC.p] = true; B.stars[todayCKey()] = true; pushDone('big');
       if (bigParts(GSRC.n).every(function (_, i) { return B.parts[GSRC.n + ':' + (i + 1)]; })) B.done[GSRC.n] = true;
     }
     save(); G.screen = 'complete'; G.tip = ''; render(); return;
   }
   if (!isFuture()) store.scores[scoreKey(G.level)] = sc;   // تمرين على يوم لسه ماجاش مش بيتسجل
-  if (G.level >= 2 && !isFuture()) store.stars[day().key] = true;   // النجمة بتنوّر بعد المرحلة ٢، ومش بتنوّر في يوم لسه ماجاش
+  if (G.level >= 2 && !isFuture()) { store.stars[day().key] = true; if (day().key === todayCKey()) pushDone('verse'); }   // النجمة بتنوّر بعد المرحلة ٢، ومش بتنوّر في يوم لسه ماجاش
   save(); G.screen = 'complete'; G.tip = ''; render();
 }
 function accept3(val, loose) {
@@ -911,7 +1098,7 @@ function healStars() {
 }
 function render() {
   healStars();
-  var map = { home: screenHome, readings: screenReadings, saint: screenSaint, agpeya: screenAgpeya, sky: screenSky, feeling: screenFeeling, game: screenGame, verses: screenVerses, psalm: screenPsalm, big: screenBig };
+  var map = { home: screenHome, readings: screenReadings, saint: screenSaint, agpeya: screenAgpeya, sky: screenSky, feeling: screenFeeling, game: screenGame, verses: screenVerses, psalm: screenPsalm, big: screenBig, me: screenMe };
   var fn = map[route] || screenHome;
   if (route === 'game' && !verseNow()) fn = screenHome;
   app.innerHTML = fn();
@@ -931,22 +1118,37 @@ document.addEventListener('click', function (e) {
     case 'pickOpen': ui.picker = true; render(); var pd = document.getElementById('pick-date'); if (pd) pd.focus(); break;
     case 'pickClose': ui.picker = false; render(); break;
     case 'pickGo': { var pv = (document.getElementById('pick-date') || {}).value; var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(pv || ''); if (!m) { toast('اختار تاريخ الأول.'); break; } setPicked([+m[1], +m[2], +m[3]]); render(); window.scrollTo(0, 0); break; }
-    case 'bigStart': var t0 = todayDate(); GSRC = null; bigState().start = t0[0] + '-' + pad(t0[1]) + '-' + pad(t0[2]); save(); big.n = 1; big.level = 0; big.shown = {}; go('big'); break;
+    case 'bigStart': var t0 = todayDate(); GSRC = null; bigState().start = t0[0] + '-' + pad(t0[1]) + '-' + pad(t0[2]); save(); if (pushPrefs().on && !pushPrefs().big) { pushPrefs().big = true; save(); pushSyncSoon(); } big.n = 1; big.level = 0; big.shown = {}; go('big'); break;
     case 'bigOpen': big.n = +el.getAttribute('data-n'); big.level = 0; big.shown = {}; if (route === 'big') { render(); window.scrollTo(0, 0); } else go('big'); break;
     case 'bigLevel': big.level = +el.getAttribute('data-l'); big.shown = {}; render(); break;
     case 'bigReveal': if (big.level) { var bi = el.getAttribute('data-i'); big.shown[bi] = !big.shown[bi]; render(); } break;
     case 'bigPlay': bigGame(+el.getAttribute('data-n'), +el.getAttribute('data-p')); break;
     case 'kiahkOpen': store.kiahk = store.kiahk || {}; if (!store.kiahk[el.getAttribute('data-n')]) { store.kiahk[el.getAttribute('data-n')] = true; save(); setTimeout(render, 300); } break;
     case 'install': doInstall(); break;
+    case 'share': doShare(); break;
     case 'closeInstall': ui.install = false; render(); break;
     case 'copyLink': (navigator.clipboard ? navigator.clipboard.writeText(location.origin + location.pathname) : Promise.reject()).then(function () { toast('اللينك اتنسخ. افتح المتصفح والزقه.'); }, function () { toast(location.origin + location.pathname); }); break;
     case 'hideInstall': store.installHidden = true; save(); render(); break;
     case 'info': ui.info = true; render(); break;
     case 'closeInfo': ui.info = false; render(); break;
     case 'game': startGame(); break;
-    case 'openPsalm': feel.ps = el.getAttribute('data-p'); go('psalm'); break;
+    case 'openPsalm': feel.ps = el.getAttribute('data-p'); feel.view = null; logPsalm(feel.ps); go('psalm'); break;
+    case 'viewPsalm': feel.ps = el.getAttribute('data-p'); feel.view = +el.getAttribute('data-m'); go('psalm'); break;
+    case 'feelDay': { var fk = el.getAttribute('data-k'); if (!(feelLog()[fk] && feelLog()[fk].m != null)) break; feel.sel = feel.sel === fk ? null : fk; render(); break; }
+    case 'feelMonth': { var tq = todayKey().split('-').map(Number), fc = feel.cal || [tq[0], tq[1]], fm = fc[1] + +el.getAttribute('data-n'), fy = fc[0];
+      if (fm < 1) { fm = 13; fy--; } if (fm > 13) { fm = 1; fy++; } if (fy > tq[0] || (fy === tq[0] && fm > tq[1])) break; feel.cal = [fy, fm]; feel.sel = null; render(); break; }
+    case 'skyDay': { var sk = el.getAttribute('data-k'); ui.skySel = ui.skySel === sk ? null : sk; render(); break; }
+    case 'skyMonth': { var cc = day().coptic, sv = ui.sky || [cc.year, cc.month], sm = sv[1] + +el.getAttribute('data-n'), sy = sv[0];
+      if (sm < 1) { sm = 13; sy--; } if (sm > 13) { sm = 1; sy++; } if (sy * 13 + sm > cc.year * 13 + cc.month) break;
+      if (+el.getAttribute('data-n') < 0 && !skyCanGo({ year: sv[0], month: sv[1] }, -1)) break;
+      ui.sky = (sy === cc.year && sm === cc.month) ? null : [sy, sm]; ui.skySel = null; render(); break; }
+    case 'pushOn': pushOn(); break;
+    case 'pushOff': pushOff(); break;
+    case 'pushToggle': { var PP = pushPrefs(), pk = el.getAttribute('data-k'); PP[pk] = !PP[pk]; if (!PP.verse && !(PP.big && bigState().start)) { pushOff(); break; } save(); render(); pushSyncSoon(); break; }
+    case 'feelToggle': store.feelOff = !store.feelOff; save(); render(); break;
+    case 'feelClear': if (ui.clearAsk) { store.feelLog = {}; save(); ui.clearAsk = false; toast('السجل اتمسح.'); } else { ui.clearAsk = true; } render(); break;
     case 'review': { var kp = el.getAttribute('data-k').split('-').map(Number), gd = E.jdnToGregorian(E.copticToJdn(kp[0], kp[1], kp[2])); setPicked([gd.year, gd.month, gd.day]); startGame(); break; }
-    case 'chooseMood': feel.chosen = true; feel.pick = pickPsalm(feel.mood); document.getElementById('mood-result').innerHTML = moodResult(); break;
+    case 'chooseMood': feel.chosen = true; feel.pick = pickPsalm(feel.mood); logMood(feel.mood); render(); var mr = document.getElementById('mood-result'); if (mr) mr.scrollIntoView({ block: 'nearest' }); break;
     case 'gOpen': G.level = +el.getAttribute('data-n'); G.screen = 'intro'; G.showPractice = true; render(); break;
     case 'gLevels': stopMic(); G.screen = 'levels'; render(); break;
     case 'gPractice': G.showPractice = !G.showPractice; render(); break;
@@ -1045,6 +1247,7 @@ document.addEventListener('input', function (e) {
   var k = e.target.getAttribute('data-in');
   if (k === 'mood') updateMood(+e.target.value);
   else if (k === 'word3') accept3(e.target.value);
+  else if (k === 'push-verse' || k === 'push-big') { pushPrefs()[k === 'push-verse' ? 'vh' : 'bh'] = +e.target.value; save(); pushSyncSoon(); }
   else if (k === 'typed') { G.typed = e.target.value; if (G.bad) { G.bad = false; var t = document.getElementById('g-tip'); if (t) { t.style.color = 'var(--ink-muted)'; } } refreshLetters(); }
 });
 document.addEventListener('keydown', function (e) {
