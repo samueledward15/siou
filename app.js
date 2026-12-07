@@ -407,7 +407,7 @@ function screenVerses() {
 function screenPsalm() {
   var id = feel.ps || feel.pick || MOODS[feel.mood].ps[0], P = PSALMS.psalms[id];
   var h = '<div class="screen">' + header('مز ' + ar(id), P.title + (P.agpeya !== ar(id) ? ' · رقمه ' + P.agpeya + ' في الأجبية' : '')) + '<main style="gap:16px">' +
-    '<p class="muted" style="margin:0;font-size:14px;line-height:22px">' + MOODS[feel.mood].label + '؟ اقرا المزمور ده على مهلك، وخلّيه صلاتك.</p>' +
+    '<p class="muted" style="margin:0;font-size:14px;line-height:22px">' + MOODS[feel.view != null ? feel.view : feel.mood].label + '؟ اقرا المزمور ده على مهلك، وخلّيه صلاتك.</p>' +
     '<article class="card" style="display:flex;flex-direction:column;gap:6px">' + P.verses.map(function (v, i) {
       return '<p style="margin:0;font-family:var(--scripture);font-size:21px;line-height:40px"><sup style="font-family:var(--display);font-size:12px;color:var(--gold);margin-inline-end:4px">' + ar(i + 1) + '</sup>' + v + '</p>';
     }).join('') + '<span class="ref" style="align-self:flex-start;margin-top:8px">مز ' + ar(id) + '</span></article>' +
@@ -468,6 +468,11 @@ function screenMe() {
     '<section class="card" style="display:flex;gap:8px;align-items:stretch">' + stat(total, 'نجمة') + '<span style="width:1px;background:var(--rule)"></span>' + stat(memorized().length, 'آية محفوظة') + '<span style="width:1px;background:var(--rule)"></span>' + stat(bigN, 'جزء من المزمور الكبير') + '</section>' +
     '<section style="display:flex;flex-direction:column;gap:12px"><h2>الإشعارات</h2><div class="card-soft" style="display:flex;flex-direction:column;gap:8px">' +
     '<b style="font-family:var(--display)">تذكير بآية النهارده</b><span class="muted" style="font-size:14px;line-height:22px">قريب هتقدر تختار ميعاد يفكّرك فيه سيو تحفظ آية اليوم، ولو بدأت المزمور الكبير يفكّرك بيه كمان.</span></div></section>' +
+    '<section style="display:flex;flex-direction:column;gap:12px"><h2>سجلّ «حاسس بإيه»</h2><div class="card-soft" style="display:flex;flex-direction:column;gap:12px">' +
+    '<label style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px"><span style="display:flex;flex-direction:column"><b style="font-family:var(--display)">احفظ إحساسي كل يوم</b><span class="muted" style="font-size:13px">عشان تشوفه على الكالندر بعدين</span></span>' +
+    '<button role="switch" aria-checked="' + !store.feelOff + '" data-act="feelToggle" aria-label="احفظ إحساسي كل يوم" style="flex-shrink:0;width:56px;height:32px;border:none;border-radius:999px;cursor:pointer;position:relative;background:' + (store.feelOff ? 'var(--rule)' : 'var(--lapis)') + ';box-shadow:inset 0 0 0 1.5px var(--ink)"><span style="position:absolute;top:4px;' + (store.feelOff ? 'right:4px' : 'right:28px') + ';width:24px;height:24px;border-radius:999px;background:var(--page-raised);box-shadow:0 0 0 1.5px var(--ink)"></span></button></label>' +
+    (Object.keys(feelLog()).length ? '<button class="pill" data-act="feelClear" style="align-self:flex-start' + (ui.clearAsk ? ';background:var(--cinnabar);color:var(--on-lapis)' : '') + '">' + (ui.clearAsk ? 'دوس تاني عشان تمسح السجل كله' : 'امسح السجل') + '</button>' : '') +
+    '</div></section>' +
     shareCard();
   if (!standalone()) h += '<section class="card-soft" style="display:flex;flex-direction:column;gap:10px"><h2 style="margin:0">ثبّت سيو على موبايلك</h2><p style="margin:0;font-size:15px;line-height:26px">هيبقى ليه أيقونة زي أي تطبيق، ويفتح حتى من غير نت.' + (IOS ? ' وعلى الآيفون الإشعارات مش هتشتغل غير لو متثبّت.' : '') + '</p><button class="btn" data-act="install">' + DL_ICON + 'ثبّت سيو</button></section>';
   h += '<p class="note" style="margin:0">نجومك وآياتك محفوظة على الموبايل ده بس. لو مسحت بيانات المتصفح هتتمسح معاها.</p>' +
@@ -701,8 +706,13 @@ var MOODS = [
   { label: 'زعلان', ps: ['42', '6', '31', '34', '86'], bg: '#2f56a6', fg: '#fffaf0' }, { label: 'تعبان', ps: ['62', '61', '40', '55'], bg: '#121726', fg: '#f4ead8' },
   { label: 'عادي', ps: ['1', '15', '112', '139'], bg: '#ead9b9', fg: '#2b1d14' }, { label: 'في سلام', ps: ['4', '16', '63', '133'], bg: '#6c8a35', fg: '#fffaf0' },
   { label: 'فرحان', ps: ['100', '103', '145', '150'], bg: '#d4952a', fg: '#2b1d14' }];
-// كل مرة مزمور عشوائي من مزامير الإحساس، من غير ما يتكرر اللي طلع آخر مرة (في الجلسة دي بس، مش بيتحفظ)
-var feel = { mood: 5, chosen: false, ps: null, pick: null, last: {} };
+// كل مرة مزمور عشوائي من مزامير الإحساس، من غير ما يتكرر اللي طلع آخر مرة
+// السجل: store.feelLog[مفتاح اليوم القبطي] = { m: رقم الإحساس, p: [المزامير اللي اتقرت] } — على الموبايل بس، ويتقفل من «أنا»
+function todayKey() { var c = E.jdnToCoptic(E.gregorianToJdn.apply(null, todayDate())); return c.year + '-' + c.month + '-' + c.day; }
+function feelLog() { return store.feelLog || (store.feelLog = {}); }
+function logMood(i) { if (store.feelOff) return; var L = feelLog(), k = todayKey(); L[k] = L[k] || { p: [] }; L[k].m = i; save(); }
+function logPsalm(id) { if (store.feelOff) return; var L = feelLog(), k = todayKey(); L[k] = L[k] || { m: feel.mood, p: [] }; if (L[k].p.indexOf(id) < 0) L[k].p.push(id); save(); }
+var feel = { mood: 5, chosen: false, ps: null, pick: null, last: {}, cal: null, sel: null, view: null };
 function pickPsalm(i) {
   var list = MOODS[i].ps, opts = list.filter(function (x) { return x !== feel.last[i]; });
   var id = opts[Math.floor(Math.random() * opts.length)]; feel.last[i] = id; return id;
@@ -718,7 +728,8 @@ function screenFeeling() {
     '<div><input class="mood" type="range" min="0" max="6" step="1" value="' + feel.mood + '" data-in="mood" aria-label="مستوى إحساسك" aria-valuetext="' + m.label + '"><div class="row muted" style="font-size:12px"><span>متضايق</span><span>فرحان</span></div></div>' +
     '<button class="btn" data-act="chooseMood" style="align-self:center;border-radius:999px;padding:0 40px">يلا</button>' +
     '<div id="mood-result">' + moodResult() + '</div>' +
-    '<p class="muted" style="margin:auto 0 0;font-size:13px">اختيارك مش بيتحفظ في أي حتة.</p><p class="note" style="margin:0">لو محتاج تتكلم، كلّم أب اعترافك أو خادمك.</p></main>' + nav('feeling') + '</div>';
+    feelCalendar() +
+    '<p class="muted" style="margin:auto 0 0;font-size:13px">' + (store.feelOff ? 'الحفظ مقفول. تقدر تشغّله من «أنا».' : 'اختيارك بيتحفظ على موبايلك بس، ومحدش غيرك بيشوفه.') + '</p><p class="note" style="margin:0">لو محتاج تتكلم، كلّم أب اعترافك أو خادمك.</p></main>' + nav('feeling') + '</div>';
 }
 function moodResult() {
   if (!feel.chosen) return '';
@@ -728,6 +739,37 @@ function moodResult() {
     '<p style="margin:0;font-family:var(--scripture);font-size:19px;line-height:34px">' + PSALMS.psalms[id].verses[0] + ' …</p>' +
     '<button class="btn" data-act="openPsalm" data-p="' + id + '">اقرا المزمور كامل</button>' +
     '<button class="pill" data-act="chooseMood" style="align-self:center">مزمور تاني</button></section>';
+}
+// كالندر الشهر القبطي: كل يوم بلون الإحساس اللي اخترته، ودوس عليه تشوف قريت إيه
+function feelCalendar() {
+  var L = feelLog(), tk = todayKey(), tp = tk.split('-').map(Number);
+  var cm = feel.cal || [tp[0], tp[1]], y = cm[0], mo = cm[1], days = mo === 13 ? (y % 4 === 3 ? 6 : 5) : 30;
+  var first = E.copticToJdn(y, mo, 1), lead = (first + 1) % 7, cells = '';
+  for (var b = 0; b < lead; b++) cells += '<span></span>';
+  var n = 0;
+  for (var d = 1; d <= days; d++) {
+    var k = y + '-' + mo + '-' + d, e = L[k], isT = k === tk, mm = e && e.m != null ? MOODS[e.m] : null, sel = feel.sel === k;
+    if (mm) n++;
+    var st = mm ? 'background:' + mm.bg + ';color:' + mm.fg + ';box-shadow:0 0 0 1.5px var(--ink)' + (sel ? ',0 0 0 4px var(--gold)' : '') : isT ? 'border:2px dashed var(--lapis);color:var(--lapis)' : 'color:var(--ink-muted);box-shadow:inset 0 0 0 1px var(--rule)';
+    cells += '<button data-act="feelDay" data-k="' + k + '"' + (mm ? '' : ' tabindex="-1"') + ' aria-label="' + ar(d) + ' ' + E.COPTIC_MONTHS[mo - 1] + (mm ? '، ' + mm.label : '') + '" style="aspect-ratio:1;border:none;border-radius:999px;font-family:var(--display);font-size:14px;font-weight:700;cursor:' + (mm ? 'pointer' : 'default') + ';background:none;display:flex;align-items:center;justify-content:center;' + st + '">' + ar(d) + '</button>';
+  }
+  var heads = WEEKDAYS.map(function (w) { return '<span class="muted" style="font-size:11px;text-align:center">' + w.replace('ال', '') + '</span>'; }).join('');
+  var canNext = y < tp[0] || (y === tp[0] && mo < tp[1]);
+  var detail = '';
+  if (feel.sel && L[feel.sel] && L[feel.sel].m != null) {
+    var E2 = L[feel.sel], sp = feel.sel.split('-').map(Number);
+    detail = '<div role="status" style="display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--rule)">' +
+      '<b style="font-family:var(--display)">' + ar(sp[2]) + ' ' + E.COPTIC_MONTHS[sp[1] - 1] + ': كنت ' + MOODS[E2.m].label + '</b>' +
+      (E2.p.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">' + E2.p.map(function (id) { return '<button class="pill" data-act="viewPsalm" data-p="' + id + '" data-m="' + E2.m + '">مز ' + ar(id) + '</button>'; }).join('') + '</div>' : '<span class="muted" style="font-size:14px">ما فتحتش مزمور اليوم ده.</span>') + '</div>';
+  }
+  return '<section class="card" style="display:flex;flex-direction:column;gap:12px;text-align:center">' +
+    '<div class="row"><button class="ring" data-act="feelMonth" data-n="-1" aria-label="الشهر اللي فات" style="width:40px;height:40px;box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--ink)">' + chev(-1) + '</button>' +
+    '<div style="display:flex;flex-direction:column"><h2 style="margin:0">سجلّ إحساسك</h2><span class="muted" style="font-size:13px">' + E.COPTIC_MONTHS[mo - 1] + ' ' + ar(y) + (n ? ' · ' + ar(n) + ' يوم' : '') + '</span></div>' +
+    '<button class="ring" data-act="feelMonth" data-n="1" aria-label="الشهر الجاي"' + (canNext ? '' : ' disabled') + ' style="width:40px;height:40px;box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--ink);opacity:' + (canNext ? 1 : .3) + '">' + chev(1) + '</button></div>' +
+    '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px">' + heads + cells + '</div>' +
+    (n ? '' : '<p class="muted" style="margin:0;font-size:14px;line-height:22px">لما تختار إحساسك وتدوس «يلا»، اليوم بيتلوّن هنا بلونه.</p>') +
+    '<div style="display:flex;gap:6px 12px;flex-wrap:wrap;justify-content:center">' + MOODS.map(function (m) { return '<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px"><span style="width:12px;height:12px;border-radius:999px;background:' + m.bg + ';box-shadow:0 0 0 1px var(--ink)"></span>' + m.label + '</span>'; }).join('') + '</div>' +
+    detail + '</section>';
 }
 function updateMood(v) {
   feel.mood = v; feel.chosen = false; var m = MOODS[v];
@@ -980,9 +1022,15 @@ document.addEventListener('click', function (e) {
     case 'info': ui.info = true; render(); break;
     case 'closeInfo': ui.info = false; render(); break;
     case 'game': startGame(); break;
-    case 'openPsalm': feel.ps = el.getAttribute('data-p'); go('psalm'); break;
+    case 'openPsalm': feel.ps = el.getAttribute('data-p'); feel.view = null; logPsalm(feel.ps); go('psalm'); break;
+    case 'viewPsalm': feel.ps = el.getAttribute('data-p'); feel.view = +el.getAttribute('data-m'); go('psalm'); break;
+    case 'feelDay': { var fk = el.getAttribute('data-k'); if (!(feelLog()[fk] && feelLog()[fk].m != null)) break; feel.sel = feel.sel === fk ? null : fk; render(); break; }
+    case 'feelMonth': { var tq = todayKey().split('-').map(Number), fc = feel.cal || [tq[0], tq[1]], fm = fc[1] + +el.getAttribute('data-n'), fy = fc[0];
+      if (fm < 1) { fm = 13; fy--; } if (fm > 13) { fm = 1; fy++; } if (fy > tq[0] || (fy === tq[0] && fm > tq[1])) break; feel.cal = [fy, fm]; feel.sel = null; render(); break; }
+    case 'feelToggle': store.feelOff = !store.feelOff; save(); render(); break;
+    case 'feelClear': if (ui.clearAsk) { store.feelLog = {}; save(); ui.clearAsk = false; toast('السجل اتمسح.'); } else { ui.clearAsk = true; } render(); break;
     case 'review': { var kp = el.getAttribute('data-k').split('-').map(Number), gd = E.jdnToGregorian(E.copticToJdn(kp[0], kp[1], kp[2])); setPicked([gd.year, gd.month, gd.day]); startGame(); break; }
-    case 'chooseMood': feel.chosen = true; feel.pick = pickPsalm(feel.mood); document.getElementById('mood-result').innerHTML = moodResult(); break;
+    case 'chooseMood': feel.chosen = true; feel.pick = pickPsalm(feel.mood); logMood(feel.mood); render(); var mr = document.getElementById('mood-result'); if (mr) mr.scrollIntoView({ block: 'nearest' }); break;
     case 'gOpen': G.level = +el.getAttribute('data-n'); G.screen = 'intro'; G.showPractice = true; render(); break;
     case 'gLevels': stopMic(); G.screen = 'levels'; render(); break;
     case 'gPractice': G.showPractice = !G.showPractice; render(); break;
