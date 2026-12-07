@@ -97,9 +97,9 @@ VERSES.forEach(function (VM) { Object.keys(VM.days).forEach(function (d) {
   };
 }); });
 // يوم ٦ هاتور: اليوم الكامل الأول (فاتحة الإنجيل، والخطوات، والسنكسار)
-// السنكسار: عناوين تذكارات كل يوم من فهرس موقع الأنبا تكلا
+// السنكسار: عناوين تذكارات كل يوم من فهرس موقع الأنبا تكلا (هاتور وكيهك)
 var SYNAX = /*SYNAX*/null;
-Object.keys(SYNAX.days).forEach(function (d) { var c = CONTENT['1743-' + SYNAX.month + '-' + d]; if (c) c.synaxarium = SYNAX.days[d]; });
+SYNAX.forEach(function (SM) { Object.keys(SM.days).forEach(function (d) { var c = CONTENT['1743-' + SM.month + '-' + d]; if (c) c.synaxarium = SM.days[d]; }); });
 // مزامير «حاسس بإيه» (فاندايك بالتشكيل)
 var PSALMS = /*PSALMS*/null;
 var C6 = CONTENT['1743-3-6'];
@@ -513,12 +513,16 @@ function screenReadings() {
 }
 
 // ---------- السنكسار ----------
+// روابط السيرة الكاملة على موقع الأنبا تكلا (الموقع بيكتب كل شهر بتهجية مختلفة)
+var SX_PATH = { 3: '03-Hatoor', 4: '04-Keyahk' };
+function synaxFor(c) { for (var i = 0; i < SYNAX.length; i++) if (SYNAX[i].month === c.month && SYNAX[i].days[c.day]) return SYNAX[i].days[c.day]; return null; }
 function screenSaint() {
   var r = day(), C = CONTENT[r.key], o = occasion(r);
   var pic = o.img ? '<div style="position:relative;align-self:center"><img src="img/' + o.img + '.jpg" alt="' + esc(IMAGES[o.img].title) + '" style="display:block;width:240px;height:300px;object-fit:cover;object-position:' + IMAGES[o.img].focus + ';border-radius:999px 999px 12px 12px;box-shadow:0 0 0 2px var(--ink),0 0 0 6px var(--page),0 0 0 8px var(--gold)"><button class="info-chip" data-act="info" style="left:50%;bottom:-14px;transform:translateX(-50%)">عن الصورة</button></div>' : '';
   var h = '<div class="screen">' + header('السنكسار', cLabel(r)) + '<main>' + demoBar(r) + pic + '<h1 style="margin:8px 0 0;font-family:var(--display);font-size:24px;color:var(--lapis);text-align:center">تذكارات النهارده</h1>';
-  if (C && C.synaxarium) h += C.synaxarium.map(function (s, i) { return '<article class="' + (i ? 'card-soft' : 'card') + '" style="display:flex;flex-direction:column;gap:6px"><span class="muted" style="font-size:13px">' + ar(i + 1) + '</span><b style="font-family:var(--display);font-size:18px;line-height:28px">' + s + '</b></article>'; }).join('') +
-    (r.coptic.month === 3 ? '<a class="btn" href="https://st-takla.org/Full-Free-Coptic-Books/Synaxarium-or-Synaxarion/03-Hatoor/' + pad(r.coptic.day) + '-Hatoor.html" target="_blank" rel="noopener" style="background:var(--gold-soft);color:var(--ink)">اقرا السير كاملة</a>' : '') ;
+  var SX = (C && C.synaxarium) || synaxFor(r.coptic);
+  if (SX) h += SX.map(function (s, i) { return '<article class="' + (i ? 'card-soft' : 'card') + '" style="display:flex;flex-direction:column;gap:6px"><span class="muted" style="font-size:13px">' + ar(i + 1) + '</span><b style="font-family:var(--display);font-size:18px;line-height:28px">' + s + '</b></article>'; }).join('') +
+    (SX_PATH[r.coptic.month] ? '<a class="btn" href="https://st-takla.org/Full-Free-Coptic-Books/Synaxarium-or-Synaxarion/' + SX_PATH[r.coptic.month] + '/' + pad(r.coptic.day) + '-' + SX_PATH[r.coptic.month].slice(3) + '.html" target="_blank" rel="noopener" style="background:var(--gold-soft);color:var(--ink)">اقرا السير كاملة</a>' : '') ;
   else h += '<div class="card-soft"><p style="margin:0">سنكسار اليوم ده لسه بيتجهز.' + (o.line ? ' النهارده: <b>' + o.line + '</b>.' : '') + '</p></div>';
   return h + '</main>' + nav('') + infoSheet(r) + '</div>';
 }
