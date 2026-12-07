@@ -226,6 +226,22 @@ function inAppNote() {
   if (!IN_APP) return '';
   return '<div class="note" role="status" style="display:flex;flex-direction:column;gap:6px;background:var(--cinnabar-soft)"><b style="font-family:var(--display)">افتح سيو في Safari أو Chrome</b><span>انت فاتحه من جوه تطبيق تاني، ونجومك وآياتك المحفوظة ممكن ماتتحفظش هنا. دوس على «…» فوق واختار «افتح في المتصفح»، وبعدين ثبّته على الشاشة الرئيسية.</span></div>';
 }
+// ---------- شارك سيو ----------
+// Web Share على الموبايل (واتساب وإنستجرام وغيرهم). من غيره: ننسخ اللينك.
+var SHARE_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg>';
+var SHARE_TEXT = 'سيو: آية كل يوم من قراءات الكنيسة. تحفظها في دقايق، وكل يوم تحفظ فيه بتنوّر نجمة في سماك. جرّبه:';
+function shareCard() {
+  return '<section class="card-soft" style="display:flex;flex-direction:column;gap:10px;text-align:center;align-items:center">' +
+    '<span class="ring" style="width:52px;height:52px;background:var(--gold-soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--gold),0 0 0 1.5px var(--ink)">' + SHARE_ICON + '</span>' +
+    '<h2 style="margin:0">شارك سيو</h2>' +
+    '<p style="margin:0;font-size:15px;line-height:26px">ابعته لصاحبك أو لجروب الخدمة، وتحفظوا آية اليوم مع بعض.</p>' +
+    '<button class="btn" data-act="share">' + SHARE_ICON + 'ابعت سيو لحد</button></section>';
+}
+function doShare() {
+  var url = location.origin + '/';
+  if (navigator.share) { navigator.share({ title: 'سيو', text: SHARE_TEXT, url: url }).catch(function () {}); return; }
+  (navigator.clipboard ? navigator.clipboard.writeText(SHARE_TEXT + ' ' + url) : Promise.reject()).then(function () { toast('اللينك اتنسخ. الزقه في أي شات.'); }, function () { toast(url); });
+}
 // ---------- تثبيت سيو ----------
 // أندرويد/كروم: بنمسك نافذة التثبيت الرسمية ونفتحها من الزرار. آيفون: مفيش تثبيت برمجي، فبنوري الخطوات.
 // جوه إنستجرام/تيك توك: التثبيت مستحيل، فبنطلب يفتحه في المتصفح الأول.
@@ -435,6 +451,7 @@ function screenHome() {
   h += '<section style="display:flex;flex-direction:column;gap:12px"><h2>المكتبة</h2><div class="tiles">' + tiles.map(function (t) {
     return '<button class="tile" data-act="' + (t[0] === 'bible' ? 'soon' : 'nav') + '" data-to="' + t[0] + '"><span class="arch"' + (t[0] === 'sky' ? ' style="background:var(--lapis);box-shadow:inset 0 0 0 1.5px var(--ink)"' : '') + '><span class="halo">' + t[2] + '</span></span>' + t[1] + '</button>';
   }).join('') + '</div></section>';
+  h += shareCard();
   if (!store.installHidden && !standalone()) h += '<div class="note" style="display:flex;flex-direction:column;gap:8px"><b style="font-family:var(--display)">ثبّت سيو على موبايلك</b><span>هيبقى ليه أيقونة زي أي تطبيق، ويفتح حتى من غير نت.</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill" data-act="install" style="background:var(--gold);box-shadow:inset 0 0 0 1.5px var(--ink)">' + DL_ICON + 'ثبّت سيو</button><button class="pill" data-act="hideInstall">بعدين</button></div></div>';
   h += '</main>' + nav('home') + infoSheet(r) + pickerSheet() + installSheet() + '</div>';
   return h;
@@ -938,6 +955,7 @@ document.addEventListener('click', function (e) {
     case 'bigPlay': bigGame(+el.getAttribute('data-n'), +el.getAttribute('data-p')); break;
     case 'kiahkOpen': store.kiahk = store.kiahk || {}; if (!store.kiahk[el.getAttribute('data-n')]) { store.kiahk[el.getAttribute('data-n')] = true; save(); setTimeout(render, 300); } break;
     case 'install': doInstall(); break;
+    case 'share': doShare(); break;
     case 'closeInstall': ui.install = false; render(); break;
     case 'copyLink': (navigator.clipboard ? navigator.clipboard.writeText(location.origin + location.pathname) : Promise.reject()).then(function () { toast('اللينك اتنسخ. افتح المتصفح والزقه.'); }, function () { toast(location.origin + location.pathname); }); break;
     case 'hideInstall': store.installHidden = true; save(); render(); break;
