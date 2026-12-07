@@ -459,6 +459,81 @@ function screenHome() {
   return h;
 }
 
+// ---------- الإشعارات ----------
+// Web Push: الموبايل بيشترك، والاشتراك بيتحفظ في Supabase، ودالة هناك بتبعت كل ساعة للي ميعاده جه.
+// لو حفظ الآية أو جزء المزمور الكبير النهارده، بنبلّغ السيرفر فمايبعتش تذكير.
+var PUSH_API = 'https://jqhwzmeomdhrooqmbrbo.supabase.co/functions/v1/siou-push';
+function pushPrefs() { return store.push || (store.push = { on: false, verse: true, vh: 20, big: false, bh: 21 }); }
+function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+function pushApi(path, body) { return fetch(PUSH_API + path, { method: body ? 'POST' : 'GET', headers: body ? { 'content-type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined }).then(function (r) { if (!r.ok) throw new Error('push ' + r.status); return r.json(); }); }
+function b64key(s) { var p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+function pushSub() { return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }); }
+function pushSync() {
+  var P = pushPrefs(); if (!P.on || !pushSupported()) return Promise.resolve();
+  return pushSub().then(function (sub) {
+    if (!sub) { P.on = false; save(); render(); return; }
+    var tz = 'Africa/Cairo'; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) {}
+    return pushApi('/subscribe', { sub: sub.toJSON(), tz: tz, verse_on: P.verse, verse_hour: P.vh, big_on: P.big && !!bigState().start, big_hour: P.bh });
+  }).catch(function () { toast('ماقدرناش نحفظ الإعدادات. جرّب تاني لما النت يرجع.'); });
+}
+var pushTimer = null;
+function pushSyncSoon() { clearTimeout(pushTimer); pushTimer = setTimeout(pushSync, 600); }
+function pushOn() {
+  if (!pushSupported()) { toast(IOS ? 'ثبّت سيو على الشاشة الرئيسية الأول.' : 'المتصفح ده مش بيدعم الإشعارات.'); return; }
+  ui.pushBusy = true; render();
+  Notification.requestPermission().then(function (perm) {
+    if (perm !== 'granted') throw new Error('denied');
+    return Promise.all([navigator.serviceWorker.ready, pushApi('/key')]);
+  }).then(function (x) {
+    return x[0].pushManager.getSubscription().then(function (old) { return old || x[0].pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64key(x[1].key) }); });
+  }).then(function () {
+    var P = pushPrefs(); P.on = true; if (bigState().start && !P.big) P.big = true; save();
+    return pushSync();
+  }).then(function () { ui.pushBusy = false; if (pushPrefs().on) toast('تمام. هنفكّرك في الميعاد اللي اخترته.'); render(); }, function (e) {
+    ui.pushBusy = false; render();
+    toast(e && e.message === 'denied' ? 'الإشعارات مقفولة من إعدادات الموبايل. افتحها لسيو وجرّب تاني.' : 'حصلت مشكلة. اتأكد من النت وجرّب تاني.');
+  });
+}
+function pushOff() {
+  var P = pushPrefs(); P.on = false; save(); render();
+  if (!pushSupported()) return;
+  pushSub().then(function (sub) { if (!sub) return; var ep = sub.endpoint; return sub.unsubscribe().then(function () { return pushApi('/unsubscribe', { endpoint: ep }); }); }).catch(function () {});
+}
+// «خلّصت النهارده»: مايجيلوش تذكير النهارده
+function pushDone(kind) {
+  if (!pushPrefs().on || !pushSupported()) return;
+  pushSub().then(function (sub) { if (sub) return pushApi('/done', { endpoint: sub.endpoint, kind: kind }); }).catch(function () {});
+}
+function hourLabel(h) {
+  var n = h % 12 || 12, part = h < 12 ? 'الصبح' : h < 15 ? 'الضهر' : h < 18 ? 'العصر' : 'بالليل';
+  if (h === 0) part = 'نص الليل'; else if (h < 5) part = 'بالليل';
+  return ar(n) + ' ' + part;
+}
+function switchBtn(on, act, label, extra) {
+  return '<button role="switch" aria-checked="' + !!on + '" data-act="' + act + '"' + (extra || '') + ' aria-label="' + label + '" style="flex-shrink:0;width:56px;height:32px;border:none;border-radius:999px;cursor:pointer;position:relative;background:' + (on ? 'var(--lapis)' : 'var(--rule)') + ';box-shadow:inset 0 0 0 1.5px var(--ink)"><span style="position:absolute;top:4px;' + (on ? 'right:28px' : 'right:4px') + ';width:24px;height:24px;border-radius:999px;background:var(--page-raised);box-shadow:0 0 0 1.5px var(--ink)"></span></button>';
+}
+function pushRow(k, title, sub, on, h) {
+  var opts = ''; for (var x = 5; x <= 23; x++) opts += '<option value="' + x + '"' + (x === h ? ' selected' : '') + '>' + hourLabel(x) + '</option>';
+  return '<div style="display:flex;flex-direction:column;gap:8px;padding:12px 0;box-shadow:inset 0 -1px 0 var(--rule)">' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="display:flex;flex-direction:column"><b style="font-family:var(--display)">' + title + '</b><span class="muted" style="font-size:13px">' + sub + '</span></span>' + switchBtn(on, 'pushToggle', title, ' data-k="' + k + '"') + '</div>' +
+    (on ? '<label style="display:flex;align-items:center;gap:10px;font-size:14px">الميعاد<select data-in="push-' + k + '" style="flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--ink);background:var(--page-raised);color:var(--ink);font:inherit;padding:0 12px">' + opts + '</select></label>' : '') + '</div>';
+}
+function pushCard() {
+  var P = pushPrefs(), h = '<section style="display:flex;flex-direction:column;gap:12px"><h2>الإشعارات</h2><div class="card-soft" style="display:flex;flex-direction:column;gap:10px">';
+  if (!pushSupported()) {
+    h += '<b style="font-family:var(--display)">تذكير بآية النهارده</b><span class="muted" style="font-size:14px;line-height:22px">' + (IOS && !standalone() ? 'على الآيفون، الإشعارات بتشتغل بس لما سيو يبقى متثبّت على الشاشة الرئيسية. ثبّته من تحت، وافتحه من الأيقونة، وارجع هنا.' : 'المتصفح ده مش بيدعم الإشعارات. جرّب Chrome أو ثبّت سيو على موبايلك.') + '</span>';
+  } else if (!P.on) {
+    h += '<b style="font-family:var(--display)">تذكير بآية النهارده</b><span class="muted" style="font-size:14px;line-height:22px">سيو يفكّرك تحفظ آية اليوم في الميعاد اللي تختاره. ولو حفظتها بدري، مش هيبعتلك حاجة.' + (bigState().start ? ' وهيفكّرك بالمزمور الكبير كمان.' : '') + '</span>' +
+      (typeof Notification !== 'undefined' && Notification.permission === 'denied' ? '<span class="note" style="font-size:13px">الإشعارات مقفولة لسيو من إعدادات المتصفح. افتحها من هناك الأول.</span>' : '') +
+      '<button class="btn" data-act="pushOn"' + (ui.pushBusy ? ' disabled' : '') + '>' + (ui.pushBusy ? 'ثانية واحدة…' : 'شغّل التذكير') + '</button>';
+  } else {
+    h += pushRow('verse', 'آية النهارده', 'لو ما حفظتهاش لسه', P.verse, P.vh);
+    if (bigState().start) h += pushRow('big', 'المزمور الكبير', 'جزء صغير كل يوم', P.big, P.bh);
+    h += '<button class="pill" data-act="pushOff" style="align-self:flex-start">وقّف الإشعارات كلها</button>';
+  }
+  return h + '</div></section>';
+}
+
 // ---------- أنا: الإعدادات والمشاركة والتثبيت ----------
 // كل حاجة هنا متخزنة على الموبايل بس. الإشعارات هتتضاف في الكارت بتاعها.
 function screenMe() {
@@ -468,8 +543,7 @@ function screenMe() {
   var h = '<div class="screen">' + header('أنا', 'رحلتك وإعداداتك') + '<main>' +
     '<section class="card" style="display:flex;gap:8px;align-items:stretch">' + stat(total, 'نجمة') + '<span style="width:1px;background:var(--rule)"></span>' + stat(memorized().length, 'آية محفوظة') + '<span style="width:1px;background:var(--rule)"></span>' + stat(bigN, 'جزء من المزمور الكبير') + '</section>' +
     '<button class="btn" data-act="nav" data-to="verses" style="background:var(--gold-soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--gold)">' + icon('quill', 20) + 'آياتي المحفوظة</button>' +
-    '<section style="display:flex;flex-direction:column;gap:12px"><h2>الإشعارات</h2><div class="card-soft" style="display:flex;flex-direction:column;gap:8px">' +
-    '<b style="font-family:var(--display)">تذكير بآية النهارده</b><span class="muted" style="font-size:14px;line-height:22px">قريب هتقدر تختار ميعاد يفكّرك فيه سيو تحفظ آية اليوم، ولو بدأت المزمور الكبير يفكّرك بيه كمان.</span></div></section>' +
+    pushCard() +
     '<section style="display:flex;flex-direction:column;gap:12px"><h2>سجلّ «حاسس بإيه»</h2><div class="card-soft" style="display:flex;flex-direction:column;gap:12px">' +
     '<label style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px"><span style="display:flex;flex-direction:column"><b style="font-family:var(--display)">احفظ إحساسي كل يوم</b><span class="muted" style="font-size:13px">عشان تشوفه على الكالندر بعدين</span></span>' +
     '<button role="switch" aria-checked="' + !store.feelOff + '" data-act="feelToggle" aria-label="احفظ إحساسي كل يوم" style="flex-shrink:0;width:56px;height:32px;border:none;border-radius:999px;cursor:pointer;position:relative;background:' + (store.feelOff ? 'var(--rule)' : 'var(--lapis)') + ';box-shadow:inset 0 0 0 1.5px var(--ink)"><span style="position:absolute;top:4px;' + (store.feelOff ? 'right:4px' : 'right:28px') + ';width:24px;height:24px;border-radius:999px;background:var(--page-raised);box-shadow:0 0 0 1.5px var(--ink)"></span></button></label>' +
@@ -958,13 +1032,13 @@ function finishLevel(sc) {
   if (GSRC) {
     store.scores[scoreKey(G.level)] = sc;
     if (G.level >= 2) {
-      var B = bigState(); B.parts[GSRC.n + ':' + GSRC.p] = true; B.stars[todayCKey()] = true;
+      var B = bigState(); B.parts[GSRC.n + ':' + GSRC.p] = true; B.stars[todayCKey()] = true; pushDone('big');
       if (bigParts(GSRC.n).every(function (_, i) { return B.parts[GSRC.n + ':' + (i + 1)]; })) B.done[GSRC.n] = true;
     }
     save(); G.screen = 'complete'; G.tip = ''; render(); return;
   }
   if (!isFuture()) store.scores[scoreKey(G.level)] = sc;   // تمرين على يوم لسه ماجاش مش بيتسجل
-  if (G.level >= 2 && !isFuture()) store.stars[day().key] = true;   // النجمة بتنوّر بعد المرحلة ٢، ومش بتنوّر في يوم لسه ماجاش
+  if (G.level >= 2 && !isFuture()) { store.stars[day().key] = true; if (day().key === todayCKey()) pushDone('verse'); }   // النجمة بتنوّر بعد المرحلة ٢، ومش بتنوّر في يوم لسه ماجاش
   save(); G.screen = 'complete'; G.tip = ''; render();
 }
 function accept3(val, loose) {
@@ -1044,7 +1118,7 @@ document.addEventListener('click', function (e) {
     case 'pickOpen': ui.picker = true; render(); var pd = document.getElementById('pick-date'); if (pd) pd.focus(); break;
     case 'pickClose': ui.picker = false; render(); break;
     case 'pickGo': { var pv = (document.getElementById('pick-date') || {}).value; var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(pv || ''); if (!m) { toast('اختار تاريخ الأول.'); break; } setPicked([+m[1], +m[2], +m[3]]); render(); window.scrollTo(0, 0); break; }
-    case 'bigStart': var t0 = todayDate(); GSRC = null; bigState().start = t0[0] + '-' + pad(t0[1]) + '-' + pad(t0[2]); save(); big.n = 1; big.level = 0; big.shown = {}; go('big'); break;
+    case 'bigStart': var t0 = todayDate(); GSRC = null; bigState().start = t0[0] + '-' + pad(t0[1]) + '-' + pad(t0[2]); save(); if (pushPrefs().on && !pushPrefs().big) { pushPrefs().big = true; save(); pushSyncSoon(); } big.n = 1; big.level = 0; big.shown = {}; go('big'); break;
     case 'bigOpen': big.n = +el.getAttribute('data-n'); big.level = 0; big.shown = {}; if (route === 'big') { render(); window.scrollTo(0, 0); } else go('big'); break;
     case 'bigLevel': big.level = +el.getAttribute('data-l'); big.shown = {}; render(); break;
     case 'bigReveal': if (big.level) { var bi = el.getAttribute('data-i'); big.shown[bi] = !big.shown[bi]; render(); } break;
@@ -1068,6 +1142,9 @@ document.addEventListener('click', function (e) {
       if (sm < 1) { sm = 13; sy--; } if (sm > 13) { sm = 1; sy++; } if (sy * 13 + sm > cc.year * 13 + cc.month) break;
       if (+el.getAttribute('data-n') < 0 && !skyCanGo({ year: sv[0], month: sv[1] }, -1)) break;
       ui.sky = (sy === cc.year && sm === cc.month) ? null : [sy, sm]; ui.skySel = null; render(); break; }
+    case 'pushOn': pushOn(); break;
+    case 'pushOff': pushOff(); break;
+    case 'pushToggle': { var PP = pushPrefs(), pk = el.getAttribute('data-k'); PP[pk] = !PP[pk]; if (!PP.verse && !(PP.big && bigState().start)) { pushOff(); break; } save(); render(); pushSyncSoon(); break; }
     case 'feelToggle': store.feelOff = !store.feelOff; save(); render(); break;
     case 'feelClear': if (ui.clearAsk) { store.feelLog = {}; save(); ui.clearAsk = false; toast('السجل اتمسح.'); } else { ui.clearAsk = true; } render(); break;
     case 'review': { var kp = el.getAttribute('data-k').split('-').map(Number), gd = E.jdnToGregorian(E.copticToJdn(kp[0], kp[1], kp[2])); setPicked([gd.year, gd.month, gd.day]); startGame(); break; }
@@ -1164,6 +1241,7 @@ document.addEventListener('input', function (e) {
   var k = e.target.getAttribute('data-in');
   if (k === 'mood') updateMood(+e.target.value);
   else if (k === 'word3') accept3(e.target.value);
+  else if (k === 'push-verse' || k === 'push-big') { pushPrefs()[k === 'push-verse' ? 'vh' : 'bh'] = +e.target.value; save(); pushSyncSoon(); }
   else if (k === 'typed') { G.typed = e.target.value; if (G.bad) { G.bad = false; var t = document.getElementById('g-tip'); if (t) { t.style.color = 'var(--ink-muted)'; } } refreshLetters(); }
 });
 document.addEventListener('keydown', function (e) {
