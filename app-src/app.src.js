@@ -34,6 +34,9 @@ function same(a, b) { return a === b || (Math.max(a.length, b.length) >= 5 && le
 var STAR_D = 'M0 -1 L0.29 -0.4 L0.95 -0.31 L0.47 0.15 L0.59 0.81 L0 0.5 L-0.59 0.81 L-0.47 0.15 L-0.95 -0.31 L-0.29 -0.4 Z';
 function star(size, fill, stroke) { return '<svg width="' + size + '" height="' + size + '" viewBox="-1.2 -1.2 2.4 2.4" aria-hidden="true"><path d="' + STAR_D + '" fill="' + (fill || 'var(--gold)') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="0.08" stroke-linejoin="round"' : '') + '></path></svg>'; }
 // نجمة المزمور الكبير: شكلها مختلف عن نجمة الآية (٨ أطراف، قرمزي وحرف دهبي)
+// كل شهر ليه شكل نجمة. كيهك: نجمة الميلاد بتمن أشعة، والشعاع اللي تحت أطول بيشاور على المذود
+var KSTAR_D = 'M0.00 -1.12 L0.11 -0.40 L0.51 -0.63 L0.28 -0.23 L1.00 -0.12 L0.28 -0.01 L0.51 0.39 L0.11 0.16 L0.00 1.43 L-0.11 0.16 L-0.51 0.39 L-0.28 -0.01 L-1.00 -0.12 L-0.28 -0.23 L-0.51 -0.63 L-0.11 -0.40 Z';
+function monthStarD(m) { return m === 4 ? KSTAR_D : STAR_D; }
 var BSTAR_D = 'M0.00 -1.00 L0.19 -0.46 L0.71 -0.71 L0.46 -0.19 L1.00 0.00 L0.46 0.19 L0.71 0.71 L0.19 0.46 L0.00 1.00 L-0.19 0.46 L-0.71 0.71 L-0.46 0.19 L-1.00 0.00 L-0.46 -0.19 L-0.71 -0.71 L-0.19 -0.46 Z';
 function bstar(size) { return '<svg width="' + size + '" height="' + size + '" viewBox="-1.2 -1.2 2.4 2.4" aria-hidden="true"><path d="' + BSTAR_D + '" fill="var(--cinnabar)" stroke="var(--gold)" stroke-width="0.1" stroke-linejoin="round"></path><circle r="0.22" fill="var(--gold)"></circle></svg>'; }
 function lamp(size) { return '<svg viewBox="0 0 120 120" width="' + size + '" height="' + size + '" aria-hidden="true">' + PARTS.lamp + '</svg>'; }
@@ -663,7 +666,11 @@ function skyPositions() {
   return p;
 }
 function screenSky() {
-  var r = day(), pos = skyPositions(), c = r.coptic, n = monthStars(r);
+  // الشهر المعروض: الشهر الحالي، أو أي شهر قبله من الأرشيف
+  var r = day(), pos = skyPositions(), cur = r.coptic, vm = ui.sky || [cur.year, cur.month];
+  var isCur = vm[0] === cur.year && vm[1] === cur.month;
+  var c = isCur ? cur : { year: vm[0], month: vm[1], day: 31, monthName: E.COPTIC_MONTHS[vm[1] - 1] }, SD = monthStarD(c.month);
+  var n = 0; for (var z = 1; z <= 30; z++) if (store.stars[c.year + '-' + c.month + '-' + z]) n++;
   var svg = '<svg role="img" aria-label="' + ar(n) + ' نجوم منوّرة في ' + c.monthName + '" viewBox="0 0 340 380" width="100%" style="max-width:380px;display:block;margin:0 auto">';
   var lines = '';
   for (var d = 1; d < 30; d++) {
@@ -672,32 +679,58 @@ function screenSky() {
   }
   svg += lines;
   for (var dd = 1; dd <= 30; dd++) {
-    var p = pos[dd - 1], k = c.year + '-' + c.month + '-' + dd, lit = !!store.stars[k], today = dd === c.day, past = dd < c.day;
+    var p = pos[dd - 1], k = c.year + '-' + c.month + '-' + dd, lit = !!store.stars[k], today = dd === c.day, past = dd < c.day, has = lit || (store.feelLog && store.feelLog[k]) || (store.big && store.big.stars && store.big.stars[k]);
+    if (has) svg += '<g data-act="skyDay" data-k="' + k + '" role="button" aria-label="' + ar(dd) + ' ' + c.monthName + '" style="cursor:pointer">';
     // الأنيميشن على جروب جوّه، عشان الـ transform بتاعه ما يمسحش مكان النجمة
-    if (lit) svg += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><g' + (today ? ' class="rise" style="transform-box:fill-box;transform-origin:center"' : '') + '><circle r="' + (today ? 19 : 14) + '" fill="#3b2f16" stroke="var(--gold)" stroke-width="1.5"></circle><path d="' + STAR_D + '" transform="scale(' + (today ? 11 : 8.5) + ')" fill="var(--gold)"></path></g></g>';
-    else if (today) svg += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><circle r="19" fill="#3b2f16" stroke="var(--gold)" stroke-width="2" stroke-dasharray="4 4"></circle><path d="' + STAR_D + '" transform="scale(11)" fill="none" stroke="var(--gold)" stroke-width="0.12"></path></g>';
-    else if (past) svg += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><path d="' + STAR_D + '" transform="scale(8)" fill="none" stroke="var(--vigil-muted)" stroke-width="0.12" stroke-dasharray="0.25 0.2"></path></g>';
+    if (lit) svg += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><g' + (today ? ' class="rise" style="transform-box:fill-box;transform-origin:center"' : '') + '><circle r="' + (today ? 19 : 14) + '" fill="#3b2f16" stroke="var(--gold)" stroke-width="1.5"></circle><path d="' + SD + '" transform="scale(' + (today ? 11 : 8.5) + ')" fill="var(--gold)"></path></g></g>';
+    else if (today) svg += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><circle r="19" fill="#3b2f16" stroke="var(--gold)" stroke-width="2" stroke-dasharray="4 4"></circle><path d="' + SD + '" transform="scale(11)" fill="none" stroke="var(--gold)" stroke-width="0.12"></path></g>';
+    else if (past) svg += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><path d="' + SD + '" transform="scale(8)" fill="none" stroke="var(--vigil-muted)" stroke-width="0.12" stroke-dasharray="0.25 0.2"></path></g>';
     else svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.4" fill="var(--vigil-muted)" opacity="0.4"></circle>';
     if (store.big && store.big.stars && store.big.stars[k]) svg += '<g transform="translate(' + (p[0] + 15) + ' ' + (p[1] - 15) + ')"><path d="' + BSTAR_D + '" transform="scale(7)" fill="var(--cinnabar)" stroke="var(--gold)" stroke-width="0.12" stroke-linejoin="round"></path></g>';
     if (c.month === 3 && dd === 12) svg += '<path d="M' + p[0] + ' ' + (p[1] - 16) + ' V' + (p[1] - 8) + ' M' + (p[0] - 4) + ' ' + (p[1] - 12) + ' H' + (p[0] + 4) + '" stroke="var(--gold)" stroke-width="1.5" stroke-linecap="round"></path>';
     svg += '<text x="' + p[0] + '" y="' + (p[1] + (today ? 34 : lit ? 28 : past ? 22 : 16)) + '" text-anchor="middle" font-size="11" fill="' + (today ? 'var(--gold)' : 'var(--vigil-muted)') + '"' + (today ? ' font-weight="700"' : '') + '>' + (today ? 'النهارده' : ar(dd)) + '</text>';
+    if (has) svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="20" fill="transparent"' + (ui.skySel === k ? ' stroke="var(--gold-soft)" stroke-width="1.5" stroke-dasharray="2 4"' : '') + '></circle></g>';
   }
   svg += '</svg>';
-  var pastDays = Math.max(0, c.day - 1), litPast = 0;
-  for (var q = 1; q < c.day; q++) if (store.stars[c.year + '-' + c.month + '-' + q]) litPast++;
+  var pastDays = Math.min(30, Math.max(0, c.day - 1)), litPast = 0;
+  for (var q = 1; q < Math.min(c.day, 31); q++) if (store.stars[c.year + '-' + c.month + '-' + q]) litPast++;
   var h = '<div class="screen dark" style="background:var(--vigil)">' +
     '<div style="padding-block:24px 0;padding-left:var(--gut-l);padding-right:var(--gut-r);display:flex;align-items:center;justify-content:space-between"><button class="ring" data-act="nav" data-to="home" aria-label="سراج · الرئيسية" style="width:40px;height:40px">' + lamp(40) + '</button>' + wordmark(70, 20, 'var(--vigil-muted)') + '</div>' +
-    '<header style="padding:20px 20px 0;display:flex;align-items:flex-end;justify-content:space-between"><div><p style="margin:0;font-size:13px;color:var(--vigil-muted)">سما الشهر · ' + ar(c.year) + ' للشهداء</p><h1 style="margin:0;font-family:var(--display);font-size:32px;line-height:46px">سما ' + c.monthName + '</h1></div>' +
+    '<header style="padding:20px 20px 0;display:flex;align-items:flex-end;justify-content:space-between;gap:8px"><div style="display:flex;align-items:center;gap:6px">' +
+    '<button class="ring" data-act="skyMonth" data-n="-1" aria-label="الشهر اللي فات"' + (skyCanGo(c, -1) ? '' : ' disabled') + ' style="width:40px;height:40px;color:var(--vigil-ink);box-shadow:inset 0 0 0 1px var(--vigil-rule);opacity:' + (skyCanGo(c, -1) ? 1 : .3) + '">' + chev(-1) + '</button>' +
+    '<div><p style="margin:0;font-size:13px;color:var(--vigil-muted)">' + (isCur ? 'سما الشهر' : 'من الأرشيف') + ' · ' + ar(c.year) + ' للشهداء</p><h1 style="margin:0;font-family:var(--display);font-size:32px;line-height:46px">سما ' + c.monthName + '</h1></div>' +
+    '<button class="ring" data-act="skyMonth" data-n="1" aria-label="الشهر الجاي"' + (isCur ? ' disabled' : '') + ' style="width:40px;height:40px;color:var(--vigil-ink);box-shadow:inset 0 0 0 1px var(--vigil-rule);opacity:' + (isCur ? .3 : 1) + '">' + chev(1) + '</button></div>' +
     '<div><span style="font-family:var(--display);font-size:44px;font-weight:700;color:var(--gold)">' + ar(n) + '</span> <span style="color:var(--vigil-muted);font-size:14px">من ٣٠</span></div></header>' +
-    '<main style="padding-top:12px;gap:16px">' + svg +
+    '<main style="padding-top:12px;gap:16px">' + svg + skyDetail() +
+    '<p style="margin:0;text-align:center;font-size:13px;color:var(--vigil-muted)">دوس على أي نجمة منوّرة تشوف اليوم ده</p>' +
     '<div style="background:var(--vigil-raised);border-radius:18px;box-shadow:inset 0 0 0 1px var(--vigil-rule);display:grid;grid-template-columns:1fr 1fr">' +
     '<div style="padding:16px"><b style="font-family:var(--display);font-size:24px">' + ar(litPast) + ' من ' + ar(pastDays) + '</b><br><span style="font-size:13px;color:var(--vigil-muted)">أيام فاتت نوّرت فيها نجمتك</span></div>' +
     '<div style="padding:16px;box-shadow:inset 1px 0 0 var(--vigil-rule)"><b style="font-family:var(--display);font-size:24px">٧ نجوم</b><br><span style="font-size:13px;color:var(--vigil-muted)">ورا بعض تعمل كوكبة</span></div></div>' +
     (function () { var nb = 0, S = (store.big && store.big.stars) || {}; for (var q = 1; q <= 30; q++) if (S[c.year + '-' + c.month + '-' + q]) nb++;
-      return nb ? '<div style="background:var(--vigil-raised);border-radius:14px;box-shadow:inset 0 0 0 1px var(--vigil-rule);padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:14px">' + bstar(24) + '<span>' + ar(nb) + ' ' + (nb > 2 && nb < 11 ? 'نجوم' : 'نجمة') + ' للمزمور الكبير الشهر ده</span><button class="pill" data-act="bigOpen" data-n="' + (bigCurrent() || 1) + '" style="margin-inline-start:auto;color:var(--ink)">كمّل</button></div>' : ''; })() +
-    (c.month === 3 && c.day < 16 ? '<div style="background:#3b2f16;border-radius:10px;padding:12px 16px;font-size:14px">صوم الميلاد بيبدأ ١٦ هاتور، الأربع ٢٥ نوفمبر</div>' : '') +
+      return nb ? '<div style="background:var(--vigil-raised);border-radius:14px;box-shadow:inset 0 0 0 1px var(--vigil-rule);padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:14px">' + bstar(24) + '<span>' + ar(nb) + ' ' + (nb > 2 && nb < 11 ? 'نجوم' : 'نجمة') + ' للمزمور الكبير ' + (isCur ? 'الشهر ده' : 'في ' + c.monthName) + '</span><button class="pill" data-act="bigOpen" data-n="' + (bigCurrent() || 1) + '" style="margin-inline-start:auto;color:var(--ink)">كمّل</button></div>' : ''; })() +
+    (isCur && c.month === 3 && c.day < 16 ? '<div style="background:#3b2f16;border-radius:10px;padding:12px 16px;font-size:14px">صوم الميلاد بيبدأ ١٦ هاتور، الأربع ٢٥ نوفمبر</div>' : '') +
     '</main>' + nav('sky').replace('class="nav"', 'class="nav nav-dark"') + '</div>';
   return h;
+}
+
+// أقدم شهر في الأرشيف: هاتور ١٧٤٣ (بداية سيو) أو أقدم نجمة متسجلة
+function skyCanGo(c, dir) {
+  if (dir > 0) return true;
+  var min = 1743 * 13 + 3; Object.keys(store.stars).forEach(function (k) { var p = k.split('-').map(Number); if (store.stars[k]) min = Math.min(min, p[0] * 13 + p[1]); });
+  return c.year * 13 + c.month > min;
+}
+// تفاصيل اليوم: الآية اللي حفظها، وإحساسه، والمزامير، وجزء المزمور الكبير
+function skyDetail() {
+  var k = ui.skySel; if (!k) return '';
+  var p = k.split('-').map(Number), C = CONTENT[k], F = store.feelLog && store.feelLog[k], lit = store.stars[k], bg = store.big && store.big.stars && store.big.stars[k];
+  var row = function (label, val) { return '<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;box-shadow:inset 0 -1px 0 var(--vigil-rule)"><span style="color:var(--vigil-muted);font-size:14px">' + label + '</span><span style="font-size:15px;text-align:end">' + val + '</span></div>'; };
+  var h = '<section role="status" style="background:var(--vigil-raised);border-radius:18px;box-shadow:inset 0 0 0 1px rgba(212,149,42,.5);padding:14px 16px;display:flex;flex-direction:column">' +
+    '<b style="font-family:var(--display);font-size:20px;color:var(--gold)">' + ar(p[2]) + ' ' + E.COPTIC_MONTHS[p[1] - 1] + ' ' + ar(p[0]) + '</b>';
+  h += row('آية اليوم', lit && C ? C.verse.ref + ' · حفظتها' : lit ? 'نوّرت النجمة' : 'ما اتحفظتش');
+  if (F && F.m != null) h += row('كنت حاسس', MOODS[F.m].label + (F.p && F.p.length ? ' · ' + F.p.map(function (x) { return 'مز ' + ar(x); }).join('، ') : ''));
+  if (bg) h += row('المزمور الكبير', 'حفظت جزء');
+  if (lit && C) h += '<button class="pill" data-act="review" data-k="' + k + '" style="align-self:center;margin-top:12px;color:var(--ink)">راجع الآية</button>';
+  return h + '</section>';
 }
 
 // ---------- حاسس بإيه ----------
@@ -1027,6 +1060,11 @@ document.addEventListener('click', function (e) {
     case 'feelDay': { var fk = el.getAttribute('data-k'); if (!(feelLog()[fk] && feelLog()[fk].m != null)) break; feel.sel = feel.sel === fk ? null : fk; render(); break; }
     case 'feelMonth': { var tq = todayKey().split('-').map(Number), fc = feel.cal || [tq[0], tq[1]], fm = fc[1] + +el.getAttribute('data-n'), fy = fc[0];
       if (fm < 1) { fm = 13; fy--; } if (fm > 13) { fm = 1; fy++; } if (fy > tq[0] || (fy === tq[0] && fm > tq[1])) break; feel.cal = [fy, fm]; feel.sel = null; render(); break; }
+    case 'skyDay': { var sk = el.getAttribute('data-k'); ui.skySel = ui.skySel === sk ? null : sk; render(); break; }
+    case 'skyMonth': { var cc = day().coptic, sv = ui.sky || [cc.year, cc.month], sm = sv[1] + +el.getAttribute('data-n'), sy = sv[0];
+      if (sm < 1) { sm = 13; sy--; } if (sm > 13) { sm = 1; sy++; } if (sy * 13 + sm > cc.year * 13 + cc.month) break;
+      if (+el.getAttribute('data-n') < 0 && !skyCanGo({ year: sv[0], month: sv[1] }, -1)) break;
+      ui.sky = (sy === cc.year && sm === cc.month) ? null : [sy, sm]; ui.skySel = null; render(); break; }
     case 'feelToggle': store.feelOff = !store.feelOff; save(); render(); break;
     case 'feelClear': if (ui.clearAsk) { store.feelLog = {}; save(); ui.clearAsk = false; toast('السجل اتمسح.'); } else { ui.clearAsk = true; } render(); break;
     case 'review': { var kp = el.getAttribute('data-k').split('-').map(Number), gd = E.jdnToGregorian(E.copticToJdn(kp[0], kp[1], kp[2])); setPicked([gd.year, gd.month, gd.day]); startGame(); break; }
