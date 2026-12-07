@@ -202,11 +202,13 @@ function header(title, sub, opts) {
     (opts.end || '') + '</header>';
 }
 function nav(cur) {
-  var items = [['home', 'النهارده', icon('siraj-lamp', 22)], ['verses', 'آياتي', icon('quill', 22)], ['feeling', 'حاسس بإيه', icon('candle', 22)], ['sky', 'السما', star(22, 'none', 'currentColor').replace('fill="none"', 'fill="none" stroke-width="0.12"')]];
-  return '<nav class="nav" aria-label="التنقل" style="grid-template-columns:repeat(4,1fr)">' + items.map(function (it) {
+  var items = [['home', 'النهارده', icon('siraj-lamp', 22)], ['verses', 'آياتي', icon('quill', 22)], ['feeling', 'حاسس بإيه', icon('candle', 22)], ['sky', 'السما', star(22, 'none', 'currentColor').replace('fill="none"', 'fill="none" stroke-width="0.12"')], ['me', 'أنا', ME_ICON]];
+  return '<nav class="nav" aria-label="التنقل">' + items.map(function (it) {
     return '<button data-act="nav" data-to="' + it[0] + '"' + (cur === it[0] ? ' aria-current="page"' : '') + '><span class="ic">' + it[2] + '</span>' + it[1] + '</button>';
   }).join('') + '</nav>';
 }
+// أيقونة «أنا»: شخص واقف في محراب بقوس، من نفس لغة الأيقونات
+var ME_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 21V10.5a7.5 7.5 0 0 1 15 0V21"/><circle cx="12" cy="10" r="2.6"/><path d="M7.8 21c.6-3.2 2.2-5 4.2-5s3.6 1.8 4.2 5"/></svg>';
 function monthStars(r) {
   var n = 0; for (var d = 1; d <= 30; d++) if (store.stars[r.coptic.year + '-' + r.coptic.month + '-' + d]) n++; return n;
 }
@@ -451,9 +453,25 @@ function screenHome() {
   h += '<section style="display:flex;flex-direction:column;gap:12px"><h2>المكتبة</h2><div class="tiles">' + tiles.map(function (t) {
     return '<button class="tile" data-act="' + (t[0] === 'bible' ? 'soon' : 'nav') + '" data-to="' + t[0] + '"><span class="arch"' + (t[0] === 'sky' ? ' style="background:var(--lapis);box-shadow:inset 0 0 0 1.5px var(--ink)"' : '') + '><span class="halo">' + t[2] + '</span></span>' + t[1] + '</button>';
   }).join('') + '</div></section>';
-  h += shareCard();
   if (!store.installHidden && !standalone()) h += '<div class="note" style="display:flex;flex-direction:column;gap:8px"><b style="font-family:var(--display)">ثبّت سيو على موبايلك</b><span>هيبقى ليه أيقونة زي أي تطبيق، ويفتح حتى من غير نت.</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill" data-act="install" style="background:var(--gold);box-shadow:inset 0 0 0 1.5px var(--ink)">' + DL_ICON + 'ثبّت سيو</button><button class="pill" data-act="hideInstall">بعدين</button></div></div>';
   h += '</main>' + nav('home') + infoSheet(r) + pickerSheet() + installSheet() + '</div>';
+  return h;
+}
+
+// ---------- أنا: الإعدادات والمشاركة والتثبيت ----------
+// كل حاجة هنا متخزنة على الموبايل بس. الإشعارات هتتضاف في الكارت بتاعها.
+function screenMe() {
+  var r = day(), B = bigState(), total = Object.keys(store.stars).filter(function (k) { return store.stars[k]; }).length;
+  var bigN = Object.keys(B.done).filter(function (k) { return B.done[k]; }).length;
+  function stat(n, label) { return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px"><b style="font-family:var(--display);font-size:26px;line-height:32px">' + ar(n) + '</b><span class="muted" style="font-size:13px">' + label + '</span></div>'; }
+  var h = '<div class="screen">' + header('أنا', 'رحلتك وإعداداتك') + '<main>' +
+    '<section class="card" style="display:flex;gap:8px;align-items:stretch">' + stat(total, 'نجمة') + '<span style="width:1px;background:var(--rule)"></span>' + stat(memorized().length, 'آية محفوظة') + '<span style="width:1px;background:var(--rule)"></span>' + stat(bigN, 'جزء من المزمور الكبير') + '</section>' +
+    '<section style="display:flex;flex-direction:column;gap:12px"><h2>الإشعارات</h2><div class="card-soft" style="display:flex;flex-direction:column;gap:8px">' +
+    '<b style="font-family:var(--display)">تذكير بآية النهارده</b><span class="muted" style="font-size:14px;line-height:22px">قريب هتقدر تختار ميعاد يفكّرك فيه سيو تحفظ آية اليوم، ولو بدأت المزمور الكبير يفكّرك بيه كمان.</span></div></section>' +
+    shareCard();
+  if (!standalone()) h += '<section class="card-soft" style="display:flex;flex-direction:column;gap:10px"><h2 style="margin:0">ثبّت سيو على موبايلك</h2><p style="margin:0;font-size:15px;line-height:26px">هيبقى ليه أيقونة زي أي تطبيق، ويفتح حتى من غير نت.' + (IOS ? ' وعلى الآيفون الإشعارات مش هتشتغل غير لو متثبّت.' : '') + '</p><button class="btn" data-act="install">' + DL_ICON + 'ثبّت سيو</button></section>';
+  h += '<p class="note" style="margin:0">نجومك وآياتك محفوظة على الموبايل ده بس. لو مسحت بيانات المتصفح هتتمسح معاها.</p>' +
+    '</main>' + nav('me') + installSheet() + '</div>';
   return h;
 }
 
@@ -928,7 +946,7 @@ function healStars() {
 }
 function render() {
   healStars();
-  var map = { home: screenHome, readings: screenReadings, saint: screenSaint, agpeya: screenAgpeya, sky: screenSky, feeling: screenFeeling, game: screenGame, verses: screenVerses, psalm: screenPsalm, big: screenBig };
+  var map = { home: screenHome, readings: screenReadings, saint: screenSaint, agpeya: screenAgpeya, sky: screenSky, feeling: screenFeeling, game: screenGame, verses: screenVerses, psalm: screenPsalm, big: screenBig, me: screenMe };
   var fn = map[route] || screenHome;
   if (route === 'game' && !verseNow()) fn = screenHome;
   app.innerHTML = fn();
