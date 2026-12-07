@@ -764,7 +764,7 @@ function feelCalendar() {
   }
   return '<section class="card" style="display:flex;flex-direction:column;gap:12px;text-align:center">' +
     '<div class="row"><button class="ring" data-act="feelMonth" data-n="-1" aria-label="الشهر اللي فات" style="width:40px;height:40px;box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--ink)">' + chev(-1) + '</button>' +
-    '<div style="display:flex;flex-direction:column"><h2 style="margin:0">سجلّ إحساسك</h2><span class="muted" style="font-size:13px">' + E.COPTIC_MONTHS[mo - 1] + ' ' + ar(y) + (n ? ' · ' + ar(n) + ' يوم' : '') + '</span></div>' +
+    '<div style="display:flex;flex-direction:column"><h2 style="margin:0">سجلّ إحساسك</h2><span class="muted" style="font-size:13px">' + E.COPTIC_MONTHS[mo - 1] + ' ' + ar(y) + '</span>' + (n ? '<span class="muted" style="font-size:13px">اخترت إحساسك ' + ar(n) + (n >= 3 && n <= 10 ? ' أيام' : ' يوم') + '</span>' : '') + '</div>' +
     '<button class="ring" data-act="feelMonth" data-n="1" aria-label="الشهر الجاي"' + (canNext ? '' : ' disabled') + ' style="width:40px;height:40px;box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--ink);opacity:' + (canNext ? 1 : .3) + '">' + chev(1) + '</button></div>' +
     '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px">' + heads + cells + '</div>' +
     (n ? '' : '<p class="muted" style="margin:0;font-size:14px;line-height:22px">لما تختار إحساسك وتدوس «يلا»، اليوم بيتلوّن هنا بلونه.</p>') +
