@@ -127,6 +127,10 @@ function occasion(r) {
   if (c.day === 21) return { img: 'virgin-tapestry', line: 'تذكار السيدة العذراء', why: 'يوم ٢١ من كل شهر قبطي تذكار للسيدة العذراء.' };
   if (c.month === 3 && c.day === 12) return { img: null, line: 'عيد رئيس الملائكة ميخائيل', why: '' };
   if (c.month === 3 && c.day === 15) return { img: 'saint-ostracon', line: 'استشهاد مارمينا العجايبي', why: 'النهارده تذكار قديس، والصورة دي لقديس قبطي من نفس الزمن تقريبًا، مش لمارمينا نفسه.' };
+  // كيهك: شهر العدرا. أيقونة النسيج فيها العدرا والمسيح وغبريال وميخائيل
+  if (c.month === 4 && c.day === 3) return { img: 'virgin-tapestry', line: 'تذكار تقديم العدرا للهيكل', why: 'النهارده تذكار تقديم العدرا للهيكل في أورشليم وهي عندها ٣ سنين.' };
+  if (c.month === 4 && c.day === 22) return { img: 'virgin-tapestry', line: 'تذكار الملاك غبريال المبشّر', why: 'النهارده تذكار غبريال اللي بشّر العدرا، واسمه مكتوب جنبها في الأيقونة دي.' };
+  if (c.month === 4 && c.day < 28) return { img: 'virgin-tapestry', line: sun ? 'الأحد ' + ORD[sundayN - 1] + ' من كيهك' : 'صوم الميلاد · شهر كيهك', why: 'كيهك هو شهر العدرا: التسبحة الكيهكي كلها مديح ليها، فالصورة أيقونة العدرا والمسيح.' };
   if (inNativityFast(c)) return { img: 'codex-cross', line: sun ? 'الأحد ' + ORD[sundayN - 1] + ' من ' + c.monthName : 'صوم الميلاد', why: 'إحنا في صوم الميلاد، فالصورة صليب.' };
   if (sun) return { img: 'mena', line: 'الأحد ' + ORD[sundayN - 1] + ' من ' + c.monthName, why: 'النهارده الأحد، يوم الرب، فالصورة أيقونة المسيح.' };
   return { img: 'lamp', line: '', why: 'يوم عادي. السراج هو رمز سراج.' };
@@ -205,7 +209,7 @@ function header(title, sub, opts) {
     (opts.end || '') + '</header>';
 }
 function nav(cur) {
-  var items = [['home', 'النهارده', icon('siraj-lamp', 22)], ['verses', 'آياتي', icon('quill', 22)], ['feeling', 'حاسس بإيه', icon('candle', 22)], ['sky', 'السما', star(22, 'none', 'currentColor').replace('fill="none"', 'fill="none" stroke-width="0.12"')], ['me', 'أنا', ME_ICON]];
+  var items = [['home', 'النهارده', icon('siraj-lamp', 22)], ['feeling', 'حاسس بإيه', icon('candle', 22)], ['sky', 'السما', star(22, 'none', 'currentColor').replace('fill="none"', 'fill="none" stroke-width="0.12"')], ['me', 'أنا', ME_ICON]];
   return '<nav class="nav" aria-label="التنقل">' + items.map(function (it) {
     return '<button data-act="nav" data-to="' + it[0] + '"' + (cur === it[0] ? ' aria-current="page"' : '') + '><span class="ic">' + it[2] + '</span>' + it[1] + '</button>';
   }).join('') + '</nav>';
@@ -404,7 +408,7 @@ function screenVerses() {
         '<div class="row"><span class="ref">' + C.verse.ref + '</span><button class="pill" data-act="review" data-k="' + v.key + '">راجعها</button></div></article>';
     }).join('');
   }
-  return h + '</main>' + nav('verses') + '</div>';
+  return h + '</main>' + nav('me') + '</div>';
 }
 // قراية المزمور كامل
 function screenPsalm() {
@@ -430,26 +434,15 @@ function screenHome() {
   if (r.status === 'missing') {
     h += '<div class="card-soft" style="display:flex;flex-direction:column;gap:12px"><h2>قراءات النهارده لسه بتتجهز</h2>' +
       '<p style="margin:0;font-size:15px;line-height:26px">قراءات اليوم ده لسه ما اتضافتش. لحد ما تجهز، جرّب يوم كامل من هاتور.</p>' +
-      '<button class="btn" data-act="demo">روح لأول يوم في هاتور</button></div>' + feelingCard();
+      '<button class="btn" data-act="demo">روح لأول يوم في هاتور</button></div>';
   } else if (C) {
-    h += memorizeCard(r, C) + feelingCard();
+    h += memorizeCard(r, C);
   } else {
     h += '<section style="display:flex;flex-direction:column;gap:12px"><h2>قراءات النهارده</h2><div class="card-soft" style="display:flex;flex-direction:column;gap:10px">' +
       '<p style="margin:0">إنجيل القداس: <b>' + r.display.LG.join('، ') + '</b></p>' +
       '<p class="muted" style="margin:0;font-size:14px;line-height:22px">آية اليوم والتأمل لسه بيتكتبوا للأيام دي. القراءات نفسها جاهزة.</p>' +
-      '<button class="btn" data-act="nav" data-to="readings">كل قراءات اليوم</button></div></section>' + feelingCard();
+      '<button class="btn" data-act="nav" data-to="readings">كل قراءات اليوم</button></div></section>';
   }
-  // النجمة والأسبوع
-  var dots = '';
-  for (var i = 0; i < 7; i++) {
-    var off = i - r.weekday, jdn = E.copticToJdn(r.coptic.year, r.coptic.month, r.coptic.day) + off, c = E.jdnToCoptic(jdn);
-    var k = c.year + '-' + c.month + '-' + c.day, on = !!store.stars[k], isToday = off === 0, future = off > 0;
-    var dotStyle = on ? 'background:var(--gold);box-shadow:0 0 0 1.5px var(--ink)' : isToday ? 'border:2px dashed var(--lapis);background:var(--gold-soft)' : future ? 'background:var(--page)' : 'box-shadow:inset 0 0 0 1.5px var(--rule)';
-    dots += '<div><span class="dot" style="' + dotStyle + '"></span>' + (isToday ? '<b style="color:var(--lapis)">النهارده</b>' : WEEKDAYS[i]) + '</div>';
-  }
-  h += '<section class="card-soft" style="display:flex;flex-direction:column;gap:16px"><div class="row"><h2>نجمتك</h2><span class="muted" style="font-size:13px"><b style="font-family:var(--display);font-size:18px;color:var(--ink)">' + ar(monthStars(r)) + '</b> نجوم في ' + r.coptic.monthName + '</span></div>' +
-    '<div class="week">' + dots + '</div>' +
-    '<button class="btn" data-act="nav" data-to="verses" style="background:var(--gold-soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--gold)">' + icon('quill', 20) + 'آياتي المحفوظة<span style="min-width:30px;height:30px;padding:0 8px;border-radius:999px;background:var(--lapis);color:var(--on-lapis);display:inline-flex;align-items:center;justify-content:center;font-size:16px">' + ar(memorized().length) + '</span></button></section>';
   // المكتبة
   var tiles = [['readings', 'القطمارس', icon('calendar', 28)], ['agpeya', 'الأجبية', icon('prayer-book', 28)], ['saint', 'السنكسار', icon('saint', 28)],
     ['bible', 'الكتاب المقدس', icon('chi-rho', 28)], ['verses', 'آياتي', icon('quill', 28)], ['sky', 'السما', star(28, 'var(--gold)', 'var(--ink)')]];
@@ -469,6 +462,7 @@ function screenMe() {
   function stat(n, label) { return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px"><b style="font-family:var(--display);font-size:26px;line-height:32px">' + ar(n) + '</b><span class="muted" style="font-size:13px">' + label + '</span></div>'; }
   var h = '<div class="screen">' + header('أنا', 'رحلتك وإعداداتك') + '<main>' +
     '<section class="card" style="display:flex;gap:8px;align-items:stretch">' + stat(total, 'نجمة') + '<span style="width:1px;background:var(--rule)"></span>' + stat(memorized().length, 'آية محفوظة') + '<span style="width:1px;background:var(--rule)"></span>' + stat(bigN, 'جزء من المزمور الكبير') + '</section>' +
+    '<button class="btn" data-act="nav" data-to="verses" style="background:var(--gold-soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--gold)">' + icon('quill', 20) + 'آياتي المحفوظة</button>' +
     '<section style="display:flex;flex-direction:column;gap:12px"><h2>الإشعارات</h2><div class="card-soft" style="display:flex;flex-direction:column;gap:8px">' +
     '<b style="font-family:var(--display)">تذكير بآية النهارده</b><span class="muted" style="font-size:14px;line-height:22px">قريب هتقدر تختار ميعاد يفكّرك فيه سيو تحفظ آية اليوم، ولو بدأت المزمور الكبير يفكّرك بيه كمان.</span></div></section>' +
     '<section style="display:flex;flex-direction:column;gap:12px"><h2>سجلّ «حاسس بإيه»</h2><div class="card-soft" style="display:flex;flex-direction:column;gap:12px">' +
