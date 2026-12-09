@@ -3,6 +3,7 @@
 // POST /subscribe    → يحفظ أو يحدّث اشتراك الموبايل وإعداداته
 // POST /unsubscribe  → يمسح الاشتراك
 // POST /done         → «حفظت آية النهارده» أو «حفظت جزء من المزمور الكبير»، فمانبعتش تذكير النهارده
+// done_* = حفظ النهارده (مانبعتش)، sent_* = التذكير اتبعت النهارده. لو الميعاد اتغيّر بنصفّر sent عشان الميعاد الجديد يشتغل من النهارده
 // POST /send         → الكرون بيندهه كل ساعة بسر من siou_config، ويبعت للي ميعادهم جه
 import webpush from 'npm:web-push@3.6.7';
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -56,12 +57,12 @@ async function send(req: Request) {
   for (const s of subs || []) {
     const L = local(s.tz);
     const due: ('verse' | 'big')[] = [];
-    if (s.verse_on && s.verse_hour === L.hour && s.done_verse !== L.date) due.push('verse');
-    if (s.big_on && s.big_hour === L.hour && s.done_big !== L.date) due.push('big');
+    if (s.verse_on && s.verse_hour === L.hour && s.done_verse !== L.date && s.sent_verse !== L.date) due.push('verse');
+    if (s.big_on && s.big_hour === L.hour && s.done_big !== L.date && s.sent_big !== L.date) due.push('big');
     for (const kind of due) {
       try {
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(MSG[kind]), { TTL: 3 * 3600, urgency: 'normal' });
-        await db.from('siou_push').update({ [kind === 'verse' ? 'done_verse' : 'done_big']: L.date, fails: 0 }).eq('endpoint', s.endpoint);
+        await db.from('siou_push').update({ [kind === 'verse' ? 'sent_verse' : 'sent_big']: L.date, fails: 0 }).eq('endpoint', s.endpoint);
         sent++;
       } catch (e) {
         const code = (e as { statusCode?: number }).statusCode;
@@ -89,7 +90,10 @@ Deno.serve(async (req) => {
     if (path === '/subscribe') {
       const k = b.sub?.keys || {};
       if (typeof k.p256dh !== 'string' || typeof k.auth !== 'string') return json(req, { error: 'bad keys' }, 400);
-      const row = { endpoint: ep, p256dh: k.p256dh, auth: k.auth, tz: okTz(b.tz) ? b.tz : 'Africa/Cairo', verse_on: !!b.verse_on, verse_hour: hour(b.verse_hour, 20), big_on: !!b.big_on, big_hour: hour(b.big_hour, 21), fails: 0, updated_at: new Date().toISOString() };
+      const row: Record<string, unknown> = { endpoint: ep, p256dh: k.p256dh, auth: k.auth, tz: okTz(b.tz) ? b.tz : 'Africa/Cairo', verse_on: !!b.verse_on, verse_hour: hour(b.verse_hour, 20), big_on: !!b.big_on, big_hour: hour(b.big_hour, 21), fails: 0, updated_at: new Date().toISOString() };
+      const { data: old } = await db.from('siou_push').select('verse_hour,big_hour').eq('endpoint', ep).maybeSingle();
+      if (!old || old.verse_hour !== row.verse_hour) row.sent_verse = null;
+      if (!old || old.big_hour !== row.big_hour) row.sent_big = null;
       const { error } = await db.from('siou_push').upsert(row, { onConflict: 'endpoint' });
       return error ? json(req, { error: 'save failed' }, 500) : json(req, { ok: true });
     }

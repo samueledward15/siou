@@ -249,7 +249,7 @@ function shareCard() {
     '<span class="ring" style="width:52px;height:52px;background:var(--gold-soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--gold),0 0 0 1.5px var(--ink)">' + SHARE_ICON + '</span>' +
     '<h2 style="margin:0">شارك سيو</h2>' +
     '<p style="margin:0;font-size:15px;line-height:26px">ابعته لصاحبك أو لجروب الخدمة، وتحفظوا آية اليوم مع بعض.</p>' +
-    '<button class="btn" data-act="share">' + SHARE_ICON + 'ابعت سيو لحد</button></section>';
+    '<button class="btn" data-act="shareApp">' + SHARE_ICON + 'ابعت سيو لحد</button></section>';
 }
 function doShare() {
   var url = location.origin + '/';
@@ -462,22 +462,48 @@ function screenHome() {
 // ---------- الإشعارات ----------
 // Web Push: الموبايل بيشترك، والاشتراك بيتحفظ في Supabase، ودالة هناك بتبعت كل ساعة للي ميعاده جه.
 // لو حفظ الآية أو جزء المزمور الكبير النهارده، بنبلّغ السيرفر فمايبعتش تذكير.
-var PUSH_API = 'https://jqhwzmeomdhrooqmbrbo.supabase.co/functions/v1/siou-push';
+var PUSH_API = 'https://eyjajczgtajvsjwjgnwx.supabase.co/functions/v1/siou-push';
 function pushPrefs() { return store.push || (store.push = { on: false, verse: true, vh: 20, big: false, bh: 21 }); }
 function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
 function pushApi(path, body) { return fetch(PUSH_API + path, { method: body ? 'POST' : 'GET', headers: body ? { 'content-type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined }).then(function (r) { if (!r.ok) throw new Error('push ' + r.status); return r.json(); }); }
 function b64key(s) { var p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
 function pushSub() { return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }); }
-function pushSync() {
-  var P = pushPrefs(); if (!P.on || !pushSupported()) return Promise.resolve();
-  return pushSub().then(function (sub) {
-    if (!sub) { P.on = false; save(); render(); return; }
+// لو مفتاح السيرفر اتغيّر (نقلنا السيرفر)، الاشتراك القديم مابقاش يشتغل: نشترك من جديد من غير ما نسأل تاني (الإذن موجود)
+function keyEq(buf, key) { if (!buf) return false; var a = new Uint8Array(buf); if (a.length !== key.length) return false; for (var i = 0; i < a.length; i++) if (a[i] !== key[i]) return false; return true; }
+function pushFresh() {
+  return Promise.all([navigator.serviceWorker.ready, pushApi('/key')]).then(function (x) {
+    var reg = x[0], key = b64key(x[1].key);
+    return reg.pushManager.getSubscription().then(function (sub) {
+      if (sub && keyEq(sub.options && sub.options.applicationServerKey, key)) return sub;
+      if (!sub && Notification.permission !== 'granted') return null;
+      return (sub ? sub.unsubscribe() : Promise.resolve()).then(function () { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }); });
+    });
+  });
+}
+// quiet: من غير توست لو فشل (بنستخدمها لما التطبيق يفتح)
+function pushSync(quiet) {
+  var P = pushPrefs(); if (!P.on || !pushSupported()) return Promise.resolve(false);
+  return pushFresh().then(function (sub) {
+    if (!sub) { P.on = false; save(); render(); return false; }
     var tz = 'Africa/Cairo'; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) {}
-    return pushApi('/subscribe', { sub: sub.toJSON(), tz: tz, verse_on: P.verse, verse_hour: P.vh, big_on: P.big && !!bigState().start, big_hour: P.bh });
-  }).catch(function () { toast('ماقدرناش نحفظ الإعدادات. جرّب تاني لما النت يرجع.'); });
+    return pushApi('/subscribe', { sub: sub.toJSON(), tz: tz, verse_on: P.verse, verse_hour: P.vh, big_on: P.big && !!bigState().start, big_hour: P.bh }).then(function () { return true; });
+  }).catch(function () { if (!quiet) toast('ماقدرناش نحفظ الإعدادات. جرّب تاني لما النت يرجع.'); return false; });
 }
 var pushTimer = null;
-function pushSyncSoon() { clearTimeout(pushTimer); pushTimer = setTimeout(pushSync, 600); }
+function pushSyncSoon() { clearTimeout(pushTimer); pushTimer = setTimeout(function () { pushSync(); }, 600); }
+// الميعاد اللي اتختار ولسه ما اتأكدش
+ui.pushDraft = {};
+function pushConfirm(k) {
+  var P = pushPrefs(), key = k === 'big' ? 'bh' : 'vh', d = ui.pushDraft[k], h = d === undefined ? P[key] : d;
+  ui.pushBusy = true; render();
+  var old = P[key]; P[key] = h; save();
+  pushSync(true).then(function (ok) {
+    ui.pushBusy = false;
+    if (ok) { delete ui.pushDraft[k]; toast('تمام. هنفكّرك كل يوم الساعة ' + hourLabel(h) + '.'); }
+    else { P[key] = old; save(); toast('ماقدرناش نغيّر الميعاد. اتأكد من النت وجرّب تاني.'); }
+    render();
+  });
+}
 function pushOn() {
   if (!pushSupported()) { toast(IOS ? 'ثبّت سيو على الشاشة الرئيسية الأول.' : 'المتصفح ده مش بيدعم الإشعارات.'); return; }
   ui.pushBusy = true; render();
@@ -485,7 +511,11 @@ function pushOn() {
     if (perm !== 'granted') throw new Error('denied');
     return Promise.all([navigator.serviceWorker.ready, pushApi('/key')]);
   }).then(function (x) {
-    return x[0].pushManager.getSubscription().then(function (old) { return old || x[0].pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64key(x[1].key) }); });
+    var key = b64key(x[1].key);
+    return x[0].pushManager.getSubscription().then(function (old) {
+      if (old && keyEq(old.options && old.options.applicationServerKey, key)) return old;
+      return (old ? old.unsubscribe() : Promise.resolve()).then(function () { return x[0].pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }); });
+    });
   }).then(function () {
     var P = pushPrefs(); P.on = true; if (bigState().start && !P.big) P.big = true; save();
     return pushSync();
@@ -513,10 +543,13 @@ function switchBtn(on, act, label, extra) {
   return '<button role="switch" aria-checked="' + !!on + '" data-act="' + act + '"' + (extra || '') + ' aria-label="' + label + '" style="flex-shrink:0;width:56px;height:32px;border:none;border-radius:999px;cursor:pointer;position:relative;background:' + (on ? 'var(--lapis)' : 'var(--rule)') + ';box-shadow:inset 0 0 0 1.5px var(--ink)"><span style="position:absolute;top:4px;' + (on ? 'right:28px' : 'right:4px') + ';width:24px;height:24px;border-radius:999px;background:var(--page-raised);box-shadow:0 0 0 1.5px var(--ink)"></span></button>';
 }
 function pushRow(k, title, sub, on, h) {
-  var opts = ''; for (var x = 5; x <= 23; x++) opts += '<option value="' + x + '"' + (x === h ? ' selected' : '') + '>' + hourLabel(x) + '</option>';
+  var d = ui.pushDraft[k], pick = d === undefined ? h : d, dirty = d !== undefined && d !== h;
+  var opts = ''; for (var x = 5; x <= 23; x++) opts += '<option value="' + x + '"' + (x === pick ? ' selected' : '') + '>' + hourLabel(x) + '</option>';
   return '<div style="display:flex;flex-direction:column;gap:8px;padding:12px 0;box-shadow:inset 0 -1px 0 var(--rule)">' +
     '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="display:flex;flex-direction:column"><b style="font-family:var(--display)">' + title + '</b><span class="muted" style="font-size:13px">' + sub + '</span></span>' + switchBtn(on, 'pushToggle', title, ' data-k="' + k + '"') + '</div>' +
-    (on ? '<label style="display:flex;align-items:center;gap:10px;font-size:14px">الميعاد<select data-in="push-' + k + '" style="flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--ink);background:var(--page-raised);color:var(--ink);font:inherit;padding:0 12px">' + opts + '</select></label>' : '') + '</div>';
+    (on ? '<label style="display:flex;align-items:center;gap:10px;font-size:14px">الميعاد<select data-in="push-' + k + '" style="flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--ink);background:var(--page-raised);color:var(--ink);font:inherit;padding:0 12px">' + opts + '</select></label>' +
+      (dirty ? '<button class="btn" data-act="pushConfirm" data-k="' + k + '"' + (ui.pushBusy ? ' disabled' : '') + '>' + (ui.pushBusy ? 'ثانية واحدة…' : 'أكّد الميعاد الجديد') + '</button>'
+        : '<span class="muted" style="font-size:13px">هيوصلك كل يوم الساعة ' + hourLabel(h) + '.</span>') : '') + '</div>';
 }
 function pushCard() {
   var P = pushPrefs(), h = '<section style="display:flex;flex-direction:column;gap:12px"><h2>الإشعارات</h2><div class="card-soft" style="display:flex;flex-direction:column;gap:10px">';
@@ -1125,7 +1158,7 @@ document.addEventListener('click', function (e) {
     case 'bigPlay': bigGame(+el.getAttribute('data-n'), +el.getAttribute('data-p')); break;
     case 'kiahkOpen': store.kiahk = store.kiahk || {}; if (!store.kiahk[el.getAttribute('data-n')]) { store.kiahk[el.getAttribute('data-n')] = true; save(); setTimeout(render, 300); } break;
     case 'install': doInstall(); break;
-    case 'share': doShare(); break;
+    case 'shareApp': doShare(); break;
     case 'closeInstall': ui.install = false; render(); break;
     case 'copyLink': (navigator.clipboard ? navigator.clipboard.writeText(location.origin + location.pathname) : Promise.reject()).then(function () { toast('اللينك اتنسخ. افتح المتصفح والزقه.'); }, function () { toast(location.origin + location.pathname); }); break;
     case 'hideInstall': store.installHidden = true; save(); render(); break;
@@ -1144,6 +1177,7 @@ document.addEventListener('click', function (e) {
       ui.sky = (sy === cc.year && sm === cc.month) ? null : [sy, sm]; ui.skySel = null; render(); break; }
     case 'pushOn': pushOn(); break;
     case 'pushOff': pushOff(); break;
+    case 'pushConfirm': pushConfirm(el.getAttribute('data-k')); break;
     case 'pushToggle': { var PP = pushPrefs(), pk = el.getAttribute('data-k'); PP[pk] = !PP[pk]; if (!PP.verse && !(PP.big && bigState().start)) { pushOff(); break; } save(); render(); pushSyncSoon(); break; }
     case 'feelToggle': store.feelOff = !store.feelOff; save(); render(); break;
     case 'feelClear': if (ui.clearAsk) { store.feelLog = {}; save(); ui.clearAsk = false; toast('السجل اتمسح.'); } else { ui.clearAsk = true; } render(); break;
@@ -1241,13 +1275,19 @@ document.addEventListener('input', function (e) {
   var k = e.target.getAttribute('data-in');
   if (k === 'mood') updateMood(+e.target.value);
   else if (k === 'word3') accept3(e.target.value);
-  else if (k === 'push-verse' || k === 'push-big') { pushPrefs()[k === 'push-verse' ? 'vh' : 'bh'] = +e.target.value; save(); pushSyncSoon(); }
   else if (k === 'typed') { G.typed = e.target.value; if (G.bad) { G.bad = false; var t = document.getElementById('g-tip'); if (t) { t.style.color = 'var(--ink-muted)'; } } refreshLetters(); }
 });
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Enter' && e.target.getAttribute && e.target.getAttribute('data-in') === 'word3') { e.preventDefault(); var b = document.querySelector('[data-act="gSubmit3"]'); if (b) b.click(); }
   if (e.key === 'Escape' && (ui.info || ui.picker || ui.install)) { ui.info = false; ui.picker = false; ui.install = false; render(); }
 });
+function pushPick(e) {
+  var k = e.target.getAttribute && e.target.getAttribute('data-in'); if (k !== 'push-verse' && k !== 'push-big') return;
+  var kk = k.slice(5), v = +e.target.value; if (ui.pushDraft[kk] === v) return;
+  ui.pushDraft[kk] = v; render();
+}
+document.addEventListener('input', pushPick);
+document.addEventListener('change', pushPick);
 // لما الكيبورد يفتح، الجزء الظاهر من الشاشة بيصغر. بنخلي شاشة اللعبة بطوله ونرجع لفوق.
 function fitViewport() {
   var vv = window.visualViewport; if (!vv) return;
@@ -1257,4 +1297,5 @@ function fitViewport() {
 if (window.visualViewport) window.visualViewport.addEventListener('resize', fitViewport);
 fitViewport();
 render();
+if (pushPrefs().on) setTimeout(function () { pushSync(true); }, 2500);
 })();
