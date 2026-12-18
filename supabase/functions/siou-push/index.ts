@@ -10,11 +10,11 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 // Supabase بيحط الـ URL ومفتاح الخدمة في البيئة لوحده
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
-const ORIGINS = [/^https:\/\/siou(-[a-z0-9-]+)?\.vercel\.app$/, /^http:\/\/localhost(:\d+)?$/];
+const ORIGINS = [/^https:\/\/siou\.samueledward\.com$/, /^https:\/\/siou(-[a-z0-9-]+)?\.vercel\.app$/, /^http:\/\/localhost(:\d+)?$/];
 
 function cors(req: Request) {
   const o = req.headers.get('origin') || '';
-  return { 'Access-Control-Allow-Origin': ORIGINS.some((r) => r.test(o)) ? o : 'https://siou.vercel.app', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'content-type', Vary: 'Origin' };
+  return { 'Access-Control-Allow-Origin': ORIGINS.some((r) => r.test(o)) ? o : 'https://siou.samueledward.com', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'content-type', Vary: 'Origin' };
 }
 const json = (req: Request, body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...cors(req) } });
 
