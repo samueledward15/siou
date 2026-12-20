@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script>try{if((JSON.parse(localStorage.getItem('siou.v1'))||{}).motion)document.documentElement.className+=' motion';}catch(e){}</script>
+<script>try{var S=JSON.parse(localStorage.getItem('siou.v1'))||{};if(S.motion)document.documentElement.className+=' motion';}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -184,6 +184,16 @@ button.pray-sh{cursor:pointer}
 .pray-sw{border:none;border-radius:14px;min-height:64px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:var(--body);font-size:13px;font-weight:700;box-shadow:inset 0 0 0 1px var(--rule)}
 .pray-sw i{font-family:var(--scripture);font-size:20px;font-style:normal}
 .pray-sw[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--gold),0 0 0 4px var(--ink)}
+/* ---------- ثيم الميلاد (html.xmas) ---------- */
+html.xmas .hdr{box-shadow:inset 0 -6px 0 var(--cinnabar);padding-bottom:30px}
+html.xmas .hdr::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,#fff 0 1.6px,transparent 2.2px),radial-gradient(circle,rgba(255,255,255,.75) 0 1.1px,transparent 1.6px),radial-gradient(circle,rgba(255,255,255,.55) 0 1.4px,transparent 2px);background-size:90px 90px,60px 60px,130px 130px;background-position:10px 0,40px 20px,70px 40px;animation:xsnow 9s linear infinite}
+html.xmas .hdr::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:18px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='18' viewBox='0 0 120 18'%3E%3Cpath d='M0 18V8c8 0 10-6 20-6s12 8 22 8 10-7 20-7 12 6 21 6 9-6 18-6 12 5 19 5v10z' fill='%23fffaf0'/%3E%3C/svg%3E") repeat-x left bottom/120px 18px}
+@keyframes xsnow{from{background-position:10px 0,40px 20px,70px 40px}to{background-position:30px 90px,30px 80px,90px 170px}}
+html.xmas .nav{background:var(--cinnabar);box-shadow:0 0 0 1.5px var(--ink),inset 0 0 0 1px rgba(212,149,42,.7),0 14px 30px -8px rgba(43,29,20,.45)}
+html.xmas .nav button[aria-current="page"] .ic{background:var(--gold-soft)}
+.xmas-card{background:var(--cinnabar);color:var(--on-lapis);border-radius:22px;padding:14px 14px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 0 0 2px var(--ink),0 0 0 5px var(--cinnabar),0 0 0 7px var(--gold);position:relative;overflow:hidden}
+.xmas-card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(circle,#fff 0 1.4px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.7) 0 1px,transparent 1.5px);background-size:70px 70px,46px 46px;background-position:0 0,23px 30px;animation:xsnow 12s linear infinite}
+.xmas-pic{position:relative;max-width:260px;width:100%;margin:6px auto 0}
 /* ---------- الانترو: يد من قوس السما بتحط أول نجمة ---------- */
 #intro{position:fixed;inset:0;z-index:100;background:#121726;overflow:hidden;transition:opacity .24s ease-out}
 #intro.out{opacity:0;pointer-events:none}

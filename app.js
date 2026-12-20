@@ -435,7 +435,7 @@ function screenHome() {
     '<span style="font-family:Marcellus,Georgia,serif;font-size:11.5px;line-height:14px;letter-spacing:.18em;opacity:.85">SIOU · <span style="font-family:var(--body);letter-spacing:0">نجمة</span></span></span></button>' +
     '<span style="display:inline-flex;align-items:center;gap:10px">' + installBtn() +
     '<button data-act="nav" data-to="sky" aria-label="' + ar(monthStars(r)) + ' نجوم في ' + r.coptic.monthName + '" style="position:relative;background:none;border:none;color:var(--on-lapis);min-height:44px;display:inline-flex;align-items:center;gap:6px;font-family:var(--display);font-size:18px;font-weight:700;cursor:pointer">' + star(18) + ar(monthStars(r)) + '</button></span></header>';
-  var h = '<div class="screen">' + hdr + '<main>' + inAppNote() + seasonCard(r) + demoBar(r, true) + kiahkCard(r);
+  var h = '<div class="screen">' + hdr + '<main>' + inAppNote() + xmasCard() + seasonCard(r) + demoBar(r, true) + kiahkCard(r);
   if (r.status === 'missing') {
     h += '<div class="card-soft" style="display:flex;flex-direction:column;gap:12px"><h2>قراءات النهارده لسه بتتجهز</h2>' +
       '<p style="margin:0;font-size:15px;line-height:26px">قراءات اليوم ده لسه ما اتضافتش. لحد ما تجهز، جرّب يوم كامل من هاتور.</p>' +
@@ -613,7 +613,51 @@ function motionCard() {
     '<label style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px"><span style="display:flex;flex-direction:column"><b style="font-family:var(--display)">شغّل الحركة دايمًا</b><span class="muted" style="font-size:13px">الانترو والنجوم بيتحركوا حتى لو الموبايل مقفّل الحركة من إعداداته</span></span>' +
     '<button role="switch" aria-checked="' + on + '" data-act="motionToggle" aria-label="شغّل الحركة دايمًا" style="flex-shrink:0;width:56px;height:32px;border:none;border-radius:999px;cursor:pointer;position:relative;background:' + (on ? 'var(--lapis)' : 'var(--rule)') + ';box-shadow:inset 0 0 0 1.5px var(--ink)"><span style="position:absolute;top:4px;' + (on ? 'right:28px' : 'right:4px') + ';width:24px;height:24px;border-radius:999px;background:var(--page-raised);box-shadow:0 0 0 1.5px var(--ink)"></span></button></label>' +
     (phoneStill() && !on ? '<p class="muted" style="margin:0;font-size:13px;line-height:20px">موبايلك دلوقتي مقفّل الحركة، فسيو بيظهر من غيرها.</p>' : '') +
+    xmasRow() +
     '</div></section>';
+}
+
+// ---------- ثيم الميلاد ----------
+// شغّال من ٢٨ كيهك (برامون العيد) لحد ١١ طوبة (الغطاس). تلج خفيف على الهيدر، شريط أحمر، وكارت المذود في الرئيسية.
+// للمعاينة قبل ميعاده: افتح سيو بـ ?xmas في اللينك. وفي «أنا» زرار يقفله.
+var XMAS_FROM = [2027, 1, 6], XMAS_TO = [2027, 1, 19], XMAS_DAY = [2027, 1, 7];
+function xmasPreview() { try { if (/[?&]xmas\b/.test(location.search)) sessionStorage.setItem('siou.xmas', '1'); return sessionStorage.getItem('siou.xmas') === '1'; } catch (e) { return false; } }
+function xmasSeason() { var n = dayNum(todayDate()); return n >= dayNum(XMAS_FROM) && n <= dayNum(XMAS_TO); }
+function xmasOn() { return !store.xmasOff && (xmasSeason() || xmasPreview()); }
+function xmasApply() { document.documentElement.classList.toggle('xmas', xmasOn()); }
+// المذود: رسمة جديدة بخط سراج (كونتور بني، ألوان مسطحة، هالة دهبي بصليب)
+var MANGER_SVG = '<svg viewBox="0 0 240 200" role="img" aria-label="الطفل يسوع في المذود وفوقه نجمة بيت لحم" style="display:block;width:100%;height:auto">' +
+  '<path d="M20 200V96a100 100 0 0 1 200 0v104z" fill="#1f3a75" stroke="#2b1d14" stroke-width="3"/>' +
+  '<g fill="#f4ead8" opacity=".8"><circle cx="52" cy="92" r="1.6"/><circle cx="190" cy="80" r="1.4"/><circle cx="70" cy="58" r="1.2"/><circle cx="176" cy="118" r="1.6"/><circle cx="44" cy="132" r="1.2"/><circle cx="198" cy="140" r="1.2"/><circle cx="150" cy="44" r="1.3"/></g>' +
+  '<path d="M120 30v96" stroke="#d4952a" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round" opacity=".8"/>' +
+  '<path transform="translate(120 46) scale(17)" d="' + 'M0.00 -1.00 L0.19 -0.46 L0.71 -0.71 L0.46 -0.19 L1.00 0.00 L0.46 0.19 L0.71 0.71 L0.19 0.46 L0.00 1.00 L-0.19 0.46 L-0.71 0.71 L-0.46 0.19 L-1.00 0.00 L-0.46 -0.19 L-0.71 -0.71 L-0.19 -0.46 Z' + '" fill="#d4952a" stroke="#2b1d14" stroke-width=".09" stroke-linejoin="round"/>' +
+  '<circle cx="120" cy="46" r="3.2" fill="#fffaf0"/>' +
+  '<path d="M44 200l18-46M196 200l-18-46M62 200l-14-38M178 200l14-38" stroke="#2b1d14" stroke-width="3" stroke-linecap="round"/>' +
+  '<path d="M52 140h136l-14 32H66z" fill="#a65a36" stroke="#2b1d14" stroke-width="3" stroke-linejoin="round"/>' +
+  '<path d="M66 152h108M70 162h100" stroke="#2b1d14" stroke-width="1.6" opacity=".45"/>' +
+  '<g stroke="#d4952a" stroke-width="2.4" stroke-linecap="round"><path d="M56 140l-8-10M66 139l-4-12M176 139l5-12M186 140l8-10M110 141l-3-6M134 141l4-6"/></g>' +
+  '<circle cx="96" cy="124" r="19" fill="#f6e2b5" stroke="#d4952a" stroke-width="3"/>' +
+  '<path d="M96 109v30M81 124h30" stroke="#d4952a" stroke-width="2.2" opacity=".9"/>' +
+  '<path d="M104 120c0-9 20-12 46-8 14 2 20 8 20 14s-6 12-20 14c-26 4-46 1-46-8z" fill="#fffaf0" stroke="#2b1d14" stroke-width="3" stroke-linejoin="round"/>' +
+  '<path d="M124 115l-4 24M140 114l-3 27M155 116l-2 22" stroke="#a5321c" stroke-width="3" stroke-linecap="round"/>' +
+  '<circle cx="96" cy="124" r="11" fill="#e0a77f" stroke="#2b1d14" stroke-width="2.6"/>' +
+  '<path d="M90.5 125.5q2 1.6 4 0M97.5 125.5q2 1.6 4 0" fill="none" stroke="#2b1d14" stroke-width="1.6" stroke-linecap="round"/>' +
+  '</svg>';
+function xmasCard() {
+  if (!xmasOn()) return '';
+  var left = dayNum(XMAS_DAY) - dayNum(todayDate()), title, sub;
+  if (left > 1) { title = 'فاضل ' + ar(left) + (left <= 10 ? ' أيام' : ' يوم') + ' على عيد الميلاد'; sub = 'جهّز قلبك زي المذود: بسيط ونضيف ومستني.'; }
+  else if (left === 1) { title = 'بكرة عيد الميلاد'; sub = 'الليلة برامون العيد. صلّي معانا قبل ما تنام.'; }
+  else { title = 'عيد ميلاد مجيد'; sub = 'المسيح اتولد. كل سنة وانت طيب.'; }
+  return '<section class="xmas-card" aria-label="عيد الميلاد"><div class="xmas-pic">' + MANGER_SVG + '</div>' +
+    '<div style="display:flex;flex-direction:column;gap:6px;text-align:center"><b style="font-family:var(--display);font-size:24px;line-height:34px">' + title + '</b>' +
+    '<span style="font-size:14px;line-height:22px;opacity:.92">' + sub + '</span></div></section>';
+}
+function xmasRow() {
+  if (!xmasSeason() && !xmasPreview()) return '';
+  var on = !store.xmasOff;
+  return '<label style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding-top:10px;border-top:1px solid var(--rule)"><span style="display:flex;flex-direction:column"><b style="font-family:var(--display)">ثيم الميلاد</b><span class="muted" style="font-size:13px">التلج والشريط الأحمر وكارت المذود</span></span>' +
+    switchBtn(on, 'xmasToggle', 'ثيم الميلاد') + '</label>';
 }
 
 // ---------- القراءات ----------
@@ -1394,6 +1438,7 @@ function healStars() {
   if (changed) save();
 }
 function render() {
+  xmasApply();
   healStars();
   var map = { home: screenHome, readings: screenReadings, saint: screenSaint, agpeya: screenAgpeya, sky: screenSky, feeling: screenFeeling, game: screenGame, verses: screenVerses, psalm: screenPsalm, big: screenBig, me: screenMe };
   var fn = map[route] || screenHome;
@@ -1448,6 +1493,7 @@ document.addEventListener('click', function (e) {
       if (!PH.verse && !(PH.big && bigState().start) && !PH.hon.length) { pushOff(); break; } save(); render(); pushSyncSoon(); break; }
     case 'feelToggle': store.feelOff = !store.feelOff; save(); render(); break;
     case 'praySec': { var ps = el.closest('.pray-sec'), pi = +el.getAttribute('data-i'), sh = prayShut(route.slice(5)); sh[pi] = !sh[pi]; ps.classList.toggle('shut', sh[pi]); el.setAttribute('aria-expanded', !sh[pi]); if (sh[pi] && el.getBoundingClientRect().top < 0) prayGoTo(pi); prayLayoutRail(); prayScroll(); break; }
+    case 'xmasToggle': store.xmasOff = !store.xmasOff; save(); render(); break;
     case 'trk': { var tk = el.getAttribute('data-k'); ui.trk[tk] = !ui.trk[tk]; render(); break; }
     case 'prayHours': ui.prayHours = true; render(); break;
     case 'prayHoursClose': ui.prayHours = false; render(); break;
