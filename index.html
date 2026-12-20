@@ -195,6 +195,17 @@ html.xmas .hdr::after{content:"";position:absolute;left:0;right:0;bottom:4px;hei
 @keyframes xsnow{from{background-position:10px 0,40px 20px,70px 40px}to{background-position:30px 90px,30px 80px,90px 170px}}
 html.xmas .nav button[aria-current="page"] .ic{background:var(--gold-soft)}
 html.xmas #intro .i-arc circle:first-child{fill:#a5321c}
+
+/* سما الميلاد: فاتحة ومنوّرة (النور جه على الأرض)، والتلج نازل */
+html.xmas .screen.dark{--vigil:#fdf3dd;--vigil-raised:#fffaf0;--vigil-ink:#2b1d14;--vigil-muted:#8a6a52;--vigil-rule:#e6cfa3;background:radial-gradient(120% 70% at 50% 0,#fffdf5 0,#fff1cf 38%,#f8dfae 75%,#f3d39a 100%)!important;color:var(--vigil-ink);position:relative}
+html.xmas .screen.dark::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(circle,#fff 0 2.4px,rgba(166,128,80,.35) 2.6px 3.2px,transparent 3.4px),radial-gradient(circle,#fff 0 1.6px,rgba(166,128,80,.3) 1.8px 2.3px,transparent 2.5px),radial-gradient(circle,#fff 0 2px,rgba(166,128,80,.3) 2.2px 2.8px,transparent 3px);background-size:110px 110px,70px 70px,150px 150px;background-position:20px 0,50px 30px,90px 60px;animation:xsnow2 14s linear infinite}
+html.xmas .screen.dark>*:not(.nav):not(.sheet-wrap):not(.toast){position:relative;z-index:1}
+html.xmas .screen.dark [fill="#3b2f16"]{fill:#fff3cf}
+html.xmas .nav.nav-dark{background:var(--lapis);box-shadow:0 0 0 1.5px var(--ink),inset 0 0 0 1px rgba(212,149,42,.7),0 14px 30px -8px rgba(43,29,20,.45)}
+html.xmas .nav.nav-dark button{color:rgba(255,250,240,.75)}
+html.xmas .nav.nav-dark button[aria-current="page"]{color:var(--on-lapis)}
+html.xmas .nav.nav-dark button[aria-current="page"] .ic{background:var(--gold-soft);color:var(--ink)}
+@keyframes xsnow2{from{background-position:20px 0,50px 30px,90px 60px}to{background-position:50px 110px,40px 100px,120px 210px}}
 /* ---------- الصورة كاملة ---------- */
 .viewer{position:fixed;inset:0;z-index:90;background:rgba(18,23,38,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(56px + env(safe-area-inset-top,0px)) 12px calc(20px + var(--safe-bottom))}
 .viewer img{max-width:100%;max-height:calc(100% - 70px);object-fit:contain;border-radius:8px;touch-action:pinch-zoom}

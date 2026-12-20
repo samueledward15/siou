@@ -1434,7 +1434,7 @@ function render() {
   if (route === 'game' && !verseNow()) fn = screenHome;
   app.innerHTML = fn() + imgViewer();
   app.style.minHeight = route === 'game' ? '0' : '';
-  document.documentElement.style.background = route === 'sky' || document.querySelector('.pray-dark') ? '#121726' : '';
+  document.documentElement.style.background = route === 'sky' ? (xmasOn() ? '#f8dfae' : '#121726') : document.querySelector('.pray-dark') ? '#121726' : '';
 }
 document.addEventListener('click', function (e) {
   var el = e.target.closest('[data-act]'); if (!el) return;
