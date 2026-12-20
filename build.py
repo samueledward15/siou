@@ -21,3 +21,7 @@ web = web[:a] + """      var file = new File([blob], 'siou-verse.png', { type: '
 """ + web[b:]
 open('web/app.js', 'w', encoding='utf8').write(web)
 print('ok', len(out), len(web))
+
+# الأجبية ملف لوحده بيتحمّل وقت الحاجة، والنسخة اللي على الموقع هي web/app.js
+shutil.copy('engine/data/agpeya.json', 'agpeya.json')
+shutil.copy('web/app.js', 'app.js')

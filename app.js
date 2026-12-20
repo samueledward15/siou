@@ -197,7 +197,7 @@ function kiahkCard(r) {
 // ---------- الراوتر ----------
 var route = (location.hash || '#home').slice(1);
 var ui = { info: false, story: null, storyBlob: null, picker: false, install: false };
-window.addEventListener('hashchange', function () { if (rec) stopMic(); route = (location.hash || '#home').slice(1); ui.info = false; ui.install = false; render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', function () { if (rec) stopMic(); route = (location.hash || '#home').slice(1); ui.info = false; ui.install = false; ui.prayIndex = false; ui.prayType = false; render(); window.scrollTo(0, 0); });
 function go(r) { if (('#' + r) === location.hash) render(); else location.hash = r; }
 var app = document.getElementById('app');
 function toast(msg) {
@@ -463,7 +463,9 @@ function screenHome() {
 // Web Push: الموبايل بيشترك، والاشتراك بيتحفظ في Supabase، ودالة هناك بتبعت كل ساعة للي ميعاده جه.
 // لو حفظ الآية أو جزء المزمور الكبير النهارده، بنبلّغ السيرفر فمايبعتش تذكير.
 var PUSH_API = 'https://eyjajczgtajvsjwjgnwx.supabase.co/functions/v1/siou-push';
-function pushPrefs() { return store.push || (store.push = { on: false, verse: true, vh: 20, big: false, bh: 21 }); }
+function pushPrefs() { var P = store.push || (store.push = { on: false, verse: true, vh: 20, big: false, bh: 21 }); P.hon = P.hon || []; P.hh = P.hh || {}; return P; }
+// مواعيد الصلوات اللي المستخدم عايز تذكير بيها: { prime: 7, ... } (الساعة عنده)
+function prayHours() { var P = pushPrefs(), o = {}; P.hon.forEach(function (k) { var H = hourBy(k); if (H) o[k] = P.hh[k] != null ? P.hh[k] : H.h; }); return o; }
 function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
 function pushApi(path, body) { return fetch(PUSH_API + path, { method: body ? 'POST' : 'GET', headers: body ? { 'content-type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined }).then(function (r) { if (!r.ok) throw new Error('push ' + r.status); return r.json(); }); }
 function b64key(s) { var p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
@@ -486,7 +488,7 @@ function pushSync(quiet) {
   return pushFresh().then(function (sub) {
     if (!sub) { P.on = false; save(); render(); return false; }
     var tz = 'Africa/Cairo'; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) {}
-    return pushApi('/subscribe', { sub: sub.toJSON(), tz: tz, verse_on: P.verse, verse_hour: P.vh, big_on: P.big && !!bigState().start, big_hour: P.bh }).then(function () { return true; });
+    return pushApi('/subscribe', { sub: sub.toJSON(), tz: tz, verse_on: P.verse, verse_hour: P.vh, big_on: P.big && !!bigState().start, big_hour: P.bh, hours: prayHours() }).then(function () { return true; });
   }).catch(function () { if (!quiet) toast('ماقدرناش نحفظ الإعدادات. جرّب تاني لما النت يرجع.'); return false; });
 }
 var pushTimer = null;
@@ -551,17 +553,28 @@ function pushRow(k, title, sub, on, h) {
       (dirty ? '<button class="btn" data-act="pushConfirm" data-k="' + k + '"' + (ui.pushBusy ? ' disabled' : '') + '>' + (ui.pushBusy ? 'ثانية واحدة…' : 'أكّد الميعاد الجديد') + '</button>'
         : '<span class="muted" style="font-size:13px">هيوصلك كل يوم الساعة ' + hourLabel(h) + '.</span>') : '') + '</div>';
 }
+function prayPushRows() {
+  var P = pushPrefs(), hrs = prayHours();
+  return '<div style="display:flex;flex-direction:column;padding-top:12px"><b style="font-family:var(--display)">مواعيد الصلوات</b><span class="muted" style="font-size:13px">اختار الصلوات اللي عايز سيو يفكّرك بيها. لو صلّيتها ودوست «صلّيت»، مش هيبعتلك.</span>' +
+    HOURS.map(function (H) {
+      var on = P.hon.indexOf(H.k) >= 0, opts = '';
+      if (on) for (var x = 0; x <= 23; x++) opts += '<option value="' + x + '"' + (x === hrs[H.k] ? ' selected' : '') + '>' + hourLabel(x) + '</option>';
+      return '<div style="display:flex;flex-direction:column;gap:8px;padding:10px 0;box-shadow:inset 0 -1px 0 var(--rule)"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="display:flex;flex-direction:column"><b>' + H.name + '</b><span class="muted" style="font-size:13px">' + (on ? 'كل يوم الساعة ' + hourLabel(hrs[H.k]) : H.when) + '</span></span>' + switchBtn(on, 'prayPush', 'تذكير صلاة ' + H.name, ' data-k="' + H.k + '"') + '</div>' +
+        (on ? '<label style="display:flex;align-items:center;gap:10px;font-size:14px">الميعاد<select data-in="prayh-' + H.k + '" style="flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--ink);background:var(--page-raised);color:var(--ink);font:inherit;padding:0 12px">' + opts + '</select></label>' : '') + '</div>';
+    }).join('') + '</div>';
+}
 function pushCard() {
   var P = pushPrefs(), h = '<section style="display:flex;flex-direction:column;gap:12px"><h2>الإشعارات</h2><div class="card-soft" style="display:flex;flex-direction:column;gap:10px">';
   if (!pushSupported()) {
     h += '<b style="font-family:var(--display)">تذكير بآية النهارده</b><span class="muted" style="font-size:14px;line-height:22px">' + (IOS && !standalone() ? 'على الآيفون، الإشعارات بتشتغل بس لما سيو يبقى متثبّت على الشاشة الرئيسية. ثبّته من تحت، وافتحه من الأيقونة، وارجع هنا.' : 'المتصفح ده مش بيدعم الإشعارات. جرّب Chrome أو ثبّت سيو على موبايلك.') + '</span>';
   } else if (!P.on) {
-    h += '<b style="font-family:var(--display)">تذكير بآية النهارده</b><span class="muted" style="font-size:14px;line-height:22px">سيو يفكّرك تحفظ آية اليوم في الميعاد اللي تختاره. ولو حفظتها بدري، مش هيبعتلك حاجة.' + (bigState().start ? ' وهيفكّرك بالمزمور الكبير كمان.' : '') + '</span>' +
+    h += '<b style="font-family:var(--display)">تذكير بآية النهارده</b><span class="muted" style="font-size:14px;line-height:22px">سيو يفكّرك تحفظ آية اليوم، وبمواعيد صلوات الأجبية اللي تختارها. ولو خلّصت بدري، مش هيبعتلك حاجة.' + (bigState().start ? ' وهيفكّرك بالمزمور الكبير كمان.' : '') + '</span>' +
       (typeof Notification !== 'undefined' && Notification.permission === 'denied' ? '<span class="note" style="font-size:13px">الإشعارات مقفولة لسيو من إعدادات المتصفح. افتحها من هناك الأول.</span>' : '') +
       '<button class="btn" data-act="pushOn"' + (ui.pushBusy ? ' disabled' : '') + '>' + (ui.pushBusy ? 'ثانية واحدة…' : 'شغّل التذكير') + '</button>';
   } else {
     h += pushRow('verse', 'آية النهارده', 'لو ما حفظتهاش لسه', P.verse, P.vh);
     if (bigState().start) h += pushRow('big', 'المزمور الكبير', 'جزء صغير كل يوم', P.big, P.bh);
+    h += prayPushRows();
     h += '<button class="pill" data-act="pushOff" style="align-self:flex-start">وقّف الإشعارات كلها</button>';
   }
   return h + '</div></section>';
@@ -648,21 +661,178 @@ function screenSaint() {
 }
 
 // ---------- الأجبية ----------
-var HOURS = [['باكر', 'قيامة المسيح', 'الصبح بدري'], ['الساعة التالتة', 'حلول الروح القدس، ومحاكمة المسيح', '٩ الصبح'], ['الساعة السادسة', 'صلب المسيح', '١٢ الضهر'], ['الساعة التاسعة', 'موت المسيح بالجسد على الصليب', '٣ العصر'], ['الغروب', 'إنزال جسد المسيح من على الصليب', 'المغرب'], ['النوم', 'وضع جسد المسيح في القبر', 'قبل النوم'], ['نصف الليل', 'المجيء التاني · ٣ خدمات', 'بالليل']];
-function currentHour() { var hh = new Date().getHours(); return hh < 5 ? 6 : hh < 9 ? 0 : hh < 12 ? 1 : hh < 15 ? 2 : hh < 17 ? 3 : hh < 20 ? 4 : 5; }
+// النص من موقع الأنبا تكلا حرف بحرف (engine/data/agpeya.json، بيتعمل بـ scripts/agp_parse.py).
+// الملف كبير (~٣٠٠ ك.ب)، فبيتحمّل أول ما حد يفتح صلاة، والـ service worker بيحفظه عشان يشتغل من غير نت.
+var HOURS = [
+  { k: 'prime', name: 'باكر', mean: 'قيامة المسيح', when: 'الصبح بدري', h: 7 },
+  { k: 'terce', name: 'الساعة التالتة', mean: 'حلول الروح القدس، ومحاكمة المسيح', when: '٩ الصبح', h: 9 },
+  { k: 'sext', name: 'الساعة السادسة', mean: 'صلب المسيح', when: '١٢ الضهر', h: 12 },
+  { k: 'none', name: 'الساعة التاسعة', mean: 'موت المسيح بالجسد على الصليب', when: '٣ العصر', h: 15 },
+  { k: 'vespers', name: 'الغروب', mean: 'إنزال جسد المسيح من على الصليب', when: 'المغرب', h: 17 },
+  { k: 'compline', name: 'النوم', mean: 'وضع جسد المسيح في القبر', when: 'قبل النوم', h: 21 },
+  { k: 'veil', name: 'الستار', mean: 'صلاة أول الليل، خاصة بالآباء الرهبان', when: 'أول الليل', h: 22, night: true },
+  { k: 'midnight', name: 'نصف الليل', mean: 'المجيء التاني، وفيها ٣ خدمات', when: 'بالليل', h: 0, night: true }];
+function hourBy(k) { for (var i = 0; i < HOURS.length; i++) if (HOURS[i].k === k) return HOURS[i]; return null; }
+function currentHour() { var hh = new Date().getHours(); return hh < 5 ? 7 : hh < 9 ? 0 : hh < 12 ? 1 : hh < 15 ? 2 : hh < 17 ? 3 : hh < 20 ? 4 : 5; }
+function nightHour(k) { return k === 'compline' || k === 'veil' || k === 'midnight'; }
+var AGP = null, agpLoading = false;
+function loadAgpeya() {
+  if (AGP || agpLoading) return; agpLoading = true;
+  fetch('agpeya.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { AGP = d; agpLoading = false; render(); restorePray(); })
+    .catch(function () { agpLoading = false; ui.agpFail = true; render(); });
+}
+// سجل الصلوات: store.pray[يوم قبطي] = مفاتيح السواعي اللي اتصلّت
+function prayLog() { return store.pray || (store.pray = {}); }
+function prayedToday() { return prayLog()[todayKey()] || []; }
+function markPrayed(k) {
+  var L = prayLog(), d = todayKey(), a = L[d] || (L[d] = []);
+  if (a.indexOf(k) < 0) a.push(k); save(); pushDone('h:' + k);
+}
+function unmarkPrayed(k) { var a = prayLog()[todayKey()]; if (!a) return; var i = a.indexOf(k); if (i >= 0) a.splice(i, 1); save(); }
+function agState() { var A = store.agp || (store.agp = {}); A.size = A.size || 22; A.pos = A.pos || {}; return A; }
+var CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function hourDots(done, onDark) {
+  return '<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;text-align:center">' + HOURS.map(function (H) {
+    var ok = done.indexOf(H.k) >= 0;
+    return '<span style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;line-height:13px;' + (onDark ? 'color:var(--on-lapis);opacity:' + (ok ? 1 : .75) : 'color:var(--ink-muted)') + '"><span style="width:28px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center;' +
+      (ok ? 'background:var(--gold);color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)' : 'box-shadow:inset 0 0 0 1.5px ' + (onDark ? 'rgba(255,250,240,.5)' : 'var(--rule)')) + '">' + (ok ? CHECK : '') + '</span>' + H.name.replace('الساعة ', '') + '</span>';
+  }).join('') + '</div>';
+}
 function screenAgpeya() {
-  var cur = currentHour(), H = HOURS[cur];
+  var cur = currentHour(), H = HOURS[cur], done = prayedToday(), curDone = done.indexOf(H.k) >= 0;
   var h = '<div class="screen">' + header('الأجبية', 'صلوات السواعي') + '<main>' +
-    '<section style="background:var(--lapis);color:var(--on-lapis);border-radius:18px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">' +
+    '<section style="background:var(--lapis);color:var(--on-lapis);border-radius:18px;padding:24px 20px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">' +
     '<span style="width:64px;height:64px;border-radius:999px;background:var(--gold-soft);color:var(--ink);box-shadow:inset 0 0 0 3px var(--gold);display:flex;align-items:center;justify-content:center">' + icon('prayer-book', 34) + '</span>' +
-    '<span style="font-size:13px;opacity:.85">الساعة دلوقتي</span><b style="font-family:var(--display);font-size:28px;line-height:40px">صلاة ' + H[0] + '</b><span style="font-size:14px">بنفتكر فيها ' + H[1] + '</span>' +
-    '<button class="btn" data-act="soon" style="margin-top:8px;background:var(--gold-soft);color:var(--ink);border-radius:999px">ابدأ الصلاة</button></section>' + bigPsalmCard() +
+    '<span style="font-size:13px;opacity:.85">الساعة دلوقتي</span><b style="font-family:var(--display);font-size:28px;line-height:40px">صلاة ' + H.name + '</b><span style="font-size:14px">بنفتكر فيها ' + H.mean + '</span>' +
+    '<button class="btn" data-act="nav" data-to="pray-' + H.k + '" style="margin-top:8px;background:var(--gold-soft);color:var(--ink);border-radius:999px;align-self:stretch">' + (curDone ? 'صلّيتها النهارده · افتحها تاني' : 'ابدأ الصلاة') + '</button>' +
+    '<div style="align-self:stretch;margin-top:10px;padding-top:14px;border-top:1px solid rgba(255,250,240,.25);display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;opacity:.9">صلواتك النهارده: ' + ar(done.length) + ' من ' + ar(HOURS.length) + '</span>' + hourDots(done, true) + '</div></section>' +
     '<section style="display:flex;flex-direction:column;gap:8px"><h2>السواعي</h2><div class="list">' + HOURS.map(function (x, i) {
-      return '<div style="' + (i === cur ? 'background:var(--gold-soft)' : '') + '"><span style="display:flex;flex-direction:column"><b>' + x[0] + '</b><span class="muted" style="font-size:13px">' + x[1] + '</span></span><span class="muted" style="font-size:13px;white-space:nowrap">' + (i === cur ? '<b style="color:var(--lapis)">دلوقتي</b>' : x[2]) + '</span></div>';
+      var ok = done.indexOf(x.k) >= 0;
+      return '<button class="list-row" data-act="nav" data-to="pray-' + x.k + '" style="' + (i === cur ? 'background:var(--gold-soft)' : '') + '"><span style="display:flex;align-items:center;gap:12px;min-width:0"><span style="flex-shrink:0;width:26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;' + (ok ? 'background:var(--gold);box-shadow:0 0 0 1.5px var(--ink)' : 'box-shadow:inset 0 0 0 1.5px var(--rule)') + '">' + (ok ? CHECK : '') + '</span><span style="display:flex;flex-direction:column;min-width:0"><b>' + x.name + '</b><span class="muted" style="font-size:13px">' + x.mean + '</span></span></span>' +
+        '<span class="muted" style="font-size:13px;white-space:nowrap">' + (i === cur ? '<b style="color:var(--lapis)">دلوقتي</b>' : x.when) + '</span></button>';
     }).join('') + '</div></section>' +
-    '</main>' + nav('agpeya') + '</div>';
+    '<button class="btn" data-act="nav" data-to="me" style="background:var(--page-raised);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--rule)">فكّرني بمواعيد الصلوات</button>' +
+    bigPsalmCard() + prayCalendar() +
+    '</main>' + nav('') + '</div>';
   return h;
 }
+// كالندر الشهر القبطي: كل يوم عليه عدد السواعي اللي اتصلّت، وكل ما يزيد يغمق
+var prayCal = { m: null, sel: null };
+function prayCalendar() {
+  var L = prayLog(), tk = todayKey(), tp = tk.split('-').map(Number);
+  var cm = prayCal.m || [tp[0], tp[1]], y = cm[0], mo = cm[1], days = mo === 13 ? (y % 4 === 3 ? 6 : 5) : 30;
+  var first = E.copticToJdn(y, mo, 1), lead = (first + 1) % 7, cells = '', nDays = 0, nAll = 0;
+  for (var b = 0; b < lead; b++) cells += '<span></span>';
+  for (var d = 1; d <= days; d++) {
+    var k = y + '-' + mo + '-' + d, c = (L[k] || []).length, isT = k === tk, sel = prayCal.sel === k;
+    if (c) { nDays++; nAll += c; }
+    var bg = c >= 7 ? 'var(--lapis)' : c >= 4 ? '#4a64a0' : c >= 2 ? '#93a6d1' : c ? 'var(--lapis-soft)' : '';
+    var st = c ? 'background:' + bg + ';color:' + (c >= 4 ? 'var(--on-lapis)' : 'var(--ink)') + ';box-shadow:0 0 0 1.5px var(--ink)' + (sel ? ',0 0 0 4px var(--gold)' : '') : isT ? 'border:2px dashed var(--lapis);color:var(--lapis)' : 'color:var(--ink-muted);box-shadow:inset 0 0 0 1px var(--rule)';
+    cells += '<button data-act="prayDay" data-k="' + k + '"' + (c ? '' : ' tabindex="-1"') + ' aria-label="' + ar(d) + ' ' + E.COPTIC_MONTHS[mo - 1] + (c ? '، ' + ar(c) + ' صلوات' : '') + '" style="aspect-ratio:1;border:none;border-radius:999px;font-family:var(--display);font-size:14px;font-weight:700;cursor:' + (c ? 'pointer' : 'default') + ';background:none;display:flex;align-items:center;justify-content:center;' + st + '">' + ar(d) + '</button>';
+  }
+  var heads = WEEKDAYS.map(function (w) { return '<span class="muted" style="font-size:11px;text-align:center">' + w.replace('ال', '') + '</span>'; }).join('');
+  var canNext = y < tp[0] || (y === tp[0] && mo < tp[1]);
+  var detail = '';
+  if (prayCal.sel && (L[prayCal.sel] || []).length) {
+    var sp = prayCal.sel.split('-').map(Number);
+    detail = '<div role="status" style="display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--rule)"><b style="font-family:var(--display)">' + ar(sp[2]) + ' ' + E.COPTIC_MONTHS[sp[1] - 1] + '</b>' + hourDots(L[prayCal.sel], false) + '</div>';
+  }
+  var legend = [['var(--lapis-soft)', '١'], ['#93a6d1', '٢–٣'], ['#4a64a0', '٤–٦'], ['var(--lapis)', '٧ وأكتر']].map(function (x) { return '<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px"><span style="width:12px;height:12px;border-radius:999px;background:' + x[0] + ';box-shadow:0 0 0 1px var(--ink)"></span>' + x[1] + '</span>'; }).join('');
+  return '<section class="card" style="display:flex;flex-direction:column;gap:12px;text-align:center">' +
+    '<div class="row"><button class="ring" data-act="prayMonth" data-n="-1" aria-label="الشهر اللي فات" style="width:40px;height:40px;box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--ink)">' + chev(-1) + '</button>' +
+    '<div style="display:flex;flex-direction:column"><h2 style="margin:0">سجلّ صلواتك</h2><span class="muted" style="font-size:13px">' + E.COPTIC_MONTHS[mo - 1] + ' ' + ar(y) + '</span>' + (nDays ? '<span class="muted" style="font-size:13px">' + ar(nAll) + ' صلاة في ' + ar(nDays) + (nDays >= 3 && nDays <= 10 ? ' أيام' : ' يوم') + '</span>' : '') + '</div>' +
+    '<button class="ring" data-act="prayMonth" data-n="1" aria-label="الشهر الجاي"' + (canNext ? '' : ' disabled') + ' style="width:40px;height:40px;box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--ink);opacity:' + (canNext ? 1 : .3) + '">' + chev(1) + '</button></div>' +
+    '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px">' + heads + cells + '</div>' +
+    (nDays ? '<div style="display:flex;gap:6px 12px;flex-wrap:wrap;justify-content:center">' + legend + '</div>' : '<p class="muted" style="margin:0;font-size:14px;line-height:22px">لما تخلّص صلاة وتدوس «صلّيت»، اليوم بيتلوّن هنا. وكل ما تصلّي أكتر، لونه يغمق.</p>') +
+    detail + '</section>';
+}
+
+// ---------- شاشة الصلاة ----------
+// الأقسام: [مستوى، عنوان، فقرات]. ١ = خدمة (نصف الليل)، ٢ = جزء من الصلاة، ٣ = مزمور.
+// فقرة بتبدأ بـ «¶» = قطعة (علامتها في المصدر نجمة).
+var AG_SIZES = [18, 20, 22, 24, 27, 30];
+function prayIdx(secs) { var out = []; secs.forEach(function (s, i) { if (s[0] < 3) out.push(i); }); return out; }
+function sectionTitle(s) { return s[1].replace(/^\((.*)\)$/, '$1').replace(/:-?$/, '').replace(/^\(\d+\)\s*/, ''); }
+function psNum(s) { var m = /^\((\d+)\)/.exec(s[1]); return m ? +m[1] : 0; }
+function screenPray(k) {
+  var H = hourBy(k); if (!H) return screenAgpeya();
+  var A = agState(), dark = A.theme ? A.theme === 'dark' : nightHour(k), done = prayedToday().indexOf(k) >= 0;
+  var top = '<div class="pray-bar"><button class="ring" data-act="nav" data-to="agpeya" aria-label="ارجع للأجبية" style="width:40px;height:40px;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.85">' + chev(1) + '</button>' +
+    '<div style="flex:1;min-width:0;display:flex;flex-direction:column"><b style="font-family:var(--display);font-size:18px;line-height:24px">صلاة ' + H.name + '</b><span id="pray-where" style="font-size:12px;line-height:16px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + H.mean + '</span></div>' +
+    '<button class="pill pray-btn" data-act="prayIndex" aria-haspopup="dialog">' + icon('prayer-book', 18) + 'الفهرس</button>' +
+    '<button class="pill pray-btn" data-act="prayType" aria-haspopup="dialog" aria-label="حجم الخط والخلفية" style="font-family:var(--scripture);font-size:17px;padding:0 12px">أ<small style="font-size:12px">أ</small></button>' +
+    '<span class="pray-prog"><i id="pray-prog"></i></span></div>';
+  var body;
+  if (!AGP) {
+    loadAgpeya();
+    body = '<div style="padding:40px 0;text-align:center" class="muted">' + (ui.agpFail ? 'ماقدرناش نحمّل الصلاة. اتأكد من النت وجرّب تاني.<br><button class="btn" data-act="agpRetry" style="margin-top:16px">جرّب تاني</button>' : 'بنجهّز الصلاة…') + '</div>';
+  } else {
+    var D = AGP[k], secs = D.s, pos = A.pos[k], resume = pos && pos.d === todayKey() && pos.i > 2 && secs[pos.i];
+    body = '<section class="pray-cover"><span class="pray-halo">' + icon('prayer-book', 32) + '</span><h1>صلاة ' + H.name + '</h1><p class="pray-mean">بنفتكر فيها ' + H.mean + '</p>' +
+      (D.about ? '<p class="pray-about">' + esc(D.about) + '</p>' : '') +
+      (resume ? '<button class="btn" data-act="prayGo" data-i="' + pos.i + '" style="background:var(--gold);color:var(--ink);align-self:stretch">كمّل من «' + ar(esc(sectionTitle(secs[pos.i]))) + '»</button>' : '') + '</section>';
+    secs.forEach(function (s, i) {
+      var lvl = s[0], title = ar(esc(s[1].replace(/:-?$/, '')));
+      if (lvl === 1) body += '<h2 class="pray-svc" id="ps-' + i + '" data-sec="' + i + '"><span>' + title + '</span></h2>';
+      else if (lvl === 2) body += '<h2 class="pray-h" id="ps-' + i + '" data-sec="' + i + '">' + title + '</h2>';
+      else body += '<h3 class="pray-ps" id="ps-' + i + '" data-sec="' + i + '">' + ar(esc(sectionTitle(s))) + '</h3>';
+      if (!s[2].length) return;
+      var gospel = /إنجيل/.test(s[1]);
+      body += '<div class="pray-text' + (lvl === 3 ? ' ps' : '') + (gospel ? ' gospel' : '') + '">' + s[2].map(function (p) {
+        return p.charAt(0) === '¶' ? '<p class="piece">' + ar(esc(p.slice(1))) + '</p>' : '<p>' + ar(esc(p)) + '</p>';
+      }).join('') + '</div>';
+    });
+    body += '<section class="pray-end">' + lamp(56) +
+      (done ? '<b style="font-family:var(--display);font-size:20px">صلّيت ' + H.name + ' النهارده</b><button class="pill" data-act="prayUndo" style="align-self:center">مش صلّيتها؟ شيلها من السجل</button>'
+        : '<b style="font-family:var(--display);font-size:20px">خلّصت صلاة ' + H.name + '؟</b><button class="btn" data-act="prayDone" data-k="' + k + '" style="align-self:stretch">صلّيت</button>') +
+      '<button class="btn" data-act="nav" data-to="agpeya" style="background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor;align-self:stretch">ارجع للأجبية</button></section>';
+  }
+  return '<div class="screen pray' + (dark ? ' pray-dark' : '') + '" style="--ag:' + A.size + 'px">' + top + '<main class="pray-main">' + body + '</main>' + prayIndexSheet(k) + prayTypeSheet(k, dark) + '</div>';
+}
+function prayIndexSheet(k) {
+  if (!ui.prayIndex || !AGP) return '';
+  var secs = AGP[k].s, h = '', ps = [];
+  function flush() { if (!ps.length) return; h += '<div style="display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 10px">' + ps.join('') + '</div>'; ps = []; }
+  secs.forEach(function (s, i) {
+    if (s[0] === 3) { var n = psNum(s), t = sectionTitle(s); ps.push('<button class="pill" data-act="prayGo" data-i="' + i + '" style="min-height:40px">' + t.replace('من المزمور', 'من مز').replace('المزمور ', 'مز ') + '</button>'); return; }
+    flush();
+    h += '<button data-act="prayGo" data-i="' + i + '" style="display:block;width:100%;text-align:right;border:none;background:none;cursor:pointer;min-height:44px;padding:8px 0;border-bottom:1px solid var(--rule);' + (s[0] === 1 ? 'font-family:var(--display);font-weight:700;color:var(--cinnabar);font-size:17px' : 'font-size:15px') + '">' + ar(esc(sectionTitle(s))) + '</button>';
+  });
+  flush();
+  return '<div class="sheet-wrap" data-act="prayIndexClose"><div class="sheet" data-stop role="dialog" aria-label="فهرس الصلاة"><span class="grab"></span><div class="row"><h2 style="margin:0">فهرس صلاة ' + hourBy(k).name + '</h2><button class="pill" data-act="prayIndexClose">قفل</button></div><div>' + h + '</div></div></div>';
+}
+function prayTypeSheet(k, dark) {
+  if (!ui.prayType) return '';
+  var A = agState(), i = AG_SIZES.indexOf(A.size);
+  return '<div class="sheet-wrap" data-act="prayTypeClose"><div class="sheet" data-stop role="dialog" aria-label="شكل القراءة"><span class="grab"></span><div class="row"><h2 style="margin:0">شكل القراءة</h2><button class="pill" data-act="prayTypeClose">قفل</button></div>' +
+    '<div class="row" style="gap:12px"><button class="btn" data-act="praySize" data-n="-1"' + (i <= 0 ? ' disabled' : '') + ' aria-label="صغّر الخط" style="flex:1;font-family:var(--scripture);font-size:18px">أ−</button><span style="font-family:var(--scripture);font-size:' + A.size + 'px;min-width:64px;text-align:center">أبانا</span><button class="btn" data-act="praySize" data-n="1"' + (i >= AG_SIZES.length - 1 ? ' disabled' : '') + ' aria-label="كبّر الخط" style="flex:1;font-family:var(--scripture);font-size:24px">أ+</button></div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">' + [['', 'حسب الساعة'], ['light', 'فاتح'], ['dark', 'غامق']].map(function (x) {
+      var on = (A.theme || '') === x[0];
+      return '<button class="pill" data-act="prayTheme" data-t="' + x[0] + '" aria-pressed="' + on + '" style="justify-content:center;min-height:44px;' + (on ? 'background:var(--lapis);color:var(--on-lapis);box-shadow:none' : '') + '">' + x[1] + '</button>';
+    }).join('') + '</div><p class="muted" style="margin:0;font-size:13px">«حسب الساعة»: النوم والستار ونصف الليل بخلفية غامقة، والباقي فاتح.</p></div></div>';
+}
+// المكان في الصلاة: بنتابع أول قسم باين، ونحفظه عشان يكمّل منه، ونحدّث خط التقدّم
+var prayScrollT = null;
+function prayScroll() {
+  if (!/^pray-/.test(route) || !AGP) return;
+  var bar = document.getElementById('pray-prog'), doc = document.documentElement, max = doc.scrollHeight - innerHeight;
+  if (bar) bar.style.width = (max > 0 ? Math.min(100, scrollY / max * 100) : 0) + '%';
+  clearTimeout(prayScrollT);
+  prayScrollT = setTimeout(function () {
+    var k = route.slice(5), hs = document.querySelectorAll('[data-sec]'), cur = -1;
+    for (var i = 0; i < hs.length; i++) { if (hs[i].getBoundingClientRect().top < 140) cur = +hs[i].getAttribute('data-sec'); else break; }
+    var w = document.getElementById('pray-where');
+    if (w && AGP[k]) w.textContent = cur >= 0 ? ar(sectionTitle(AGP[k].s[cur])) : hourBy(k).mean;
+    if (cur >= 0) { agState().pos[k] = { d: todayKey(), i: cur }; save(); }
+  }, 150);
+}
+window.addEventListener('scroll', prayScroll, { passive: true });
+function prayGoTo(i) {
+  var el = document.getElementById('ps-' + i); if (!el) return;
+  window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 76);
+}
+var prayRestoreTo = null;
+function restorePray() { if (prayRestoreTo != null) { var i = prayRestoreTo; prayRestoreTo = null; setTimeout(function () { prayGoTo(i); }, 30); } }
 
 // ---------- المزمور الكبير ----------
 // مز ١١٨ في الأجبية: ٢٢ قطعة، قطعة كل أسبوع. الأسبوع بيتحسب من اليوم اللي المستخدم بدأ فيه (مش موحّد).
@@ -1147,10 +1317,11 @@ function render() {
   healStars();
   var map = { home: screenHome, readings: screenReadings, saint: screenSaint, agpeya: screenAgpeya, sky: screenSky, feeling: screenFeeling, game: screenGame, verses: screenVerses, psalm: screenPsalm, big: screenBig, me: screenMe };
   var fn = map[route] || screenHome;
+  if (/^pray-/.test(route)) fn = function () { return screenPray(route.slice(5)); };
   if (route === 'game' && !verseNow()) fn = screenHome;
   app.innerHTML = fn();
   app.style.minHeight = route === 'game' ? '0' : '';
-  document.documentElement.style.background = route === 'sky' ? '#121726' : '';
+  document.documentElement.style.background = route === 'sky' || document.querySelector('.pray-dark') ? '#121726' : '';
 }
 document.addEventListener('click', function (e) {
   var el = e.target.closest('[data-act]'); if (!el) return;
@@ -1192,8 +1363,24 @@ document.addEventListener('click', function (e) {
     case 'pushOn': pushOn(); break;
     case 'pushOff': pushOff(); break;
     case 'pushConfirm': pushConfirm(el.getAttribute('data-k')); break;
-    case 'pushToggle': { var PP = pushPrefs(), pk = el.getAttribute('data-k'); PP[pk] = !PP[pk]; if (!PP.verse && !(PP.big && bigState().start)) { pushOff(); break; } save(); render(); pushSyncSoon(); break; }
+    case 'pushToggle': { var PP = pushPrefs(), pk = el.getAttribute('data-k'); PP[pk] = !PP[pk]; if (!PP.verse && !(PP.big && bigState().start) && !PP.hon.length) { pushOff(); break; } save(); render(); pushSyncSoon(); break; }
+    case 'prayPush': { var PH = pushPrefs(), hk = el.getAttribute('data-k'), hi = PH.hon.indexOf(hk); if (hi >= 0) PH.hon.splice(hi, 1); else PH.hon.push(hk);
+      if (!PH.verse && !(PH.big && bigState().start) && !PH.hon.length) { pushOff(); break; } save(); render(); pushSyncSoon(); break; }
     case 'feelToggle': store.feelOff = !store.feelOff; save(); render(); break;
+    case 'prayIndex': ui.prayIndex = true; render(); break;
+    case 'prayIndexClose': ui.prayIndex = false; render(); break;
+    case 'prayType': ui.prayType = true; render(); break;
+    case 'prayTypeClose': ui.prayType = false; render(); break;
+    case 'prayGo': ui.prayIndex = false; render(); prayGoTo(+el.getAttribute('data-i')); break;
+    case 'praySize': { var PA = agState(), pi = AG_SIZES.indexOf(PA.size), np = AG_SIZES[Math.max(0, Math.min(AG_SIZES.length - 1, (pi < 0 ? 2 : pi) + +el.getAttribute('data-n')))];
+      var keep = (PA.pos[route.slice(5)] || {}).i; PA.size = np; save(); render(); if (keep != null) prayGoTo(keep); break; }
+    case 'prayTheme': { var PT = agState(), tv = el.getAttribute('data-t'); if (tv) PT.theme = tv; else delete PT.theme; save(); render(); break; }
+    case 'prayDone': markPrayed(el.getAttribute('data-k')); render(); toast('اتسجّلت في سجلّ صلواتك.'); break;
+    case 'prayUndo': unmarkPrayed(route.slice(5)); render(); break;
+    case 'agpRetry': ui.agpFail = false; render(); break;
+    case 'prayDay': { var pk = el.getAttribute('data-k'); if (!(prayLog()[pk] || []).length) break; prayCal.sel = prayCal.sel === pk ? null : pk; render(); break; }
+    case 'prayMonth': { var pq = todayKey().split('-').map(Number), pc = prayCal.m || [pq[0], pq[1]], pm = pc[1] + +el.getAttribute('data-n'), py = pc[0];
+      if (pm < 1) { pm = 13; py--; } if (pm > 13) { pm = 1; py++; } if (py > pq[0] || (py === pq[0] && pm > pq[1])) break; prayCal.m = [py, pm]; prayCal.sel = null; render(); break; }
     case 'motionToggle': store.motion = !store.motion; save(); document.documentElement.classList.toggle('motion', store.motion); render(); break;
     case 'feelClear': if (ui.clearAsk) { store.feelLog = {}; save(); ui.clearAsk = false; toast('السجل اتمسح.'); } else { ui.clearAsk = true; } render(); break;
     case 'review': { var kp = el.getAttribute('data-k').split('-').map(Number), gd = E.jdnToGregorian(E.copticToJdn(kp[0], kp[1], kp[2])); setPicked([gd.year, gd.month, gd.day]); startGame(); break; }
@@ -1294,10 +1481,12 @@ document.addEventListener('input', function (e) {
 });
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Enter' && e.target.getAttribute && e.target.getAttribute('data-in') === 'word3') { e.preventDefault(); var b = document.querySelector('[data-act="gSubmit3"]'); if (b) b.click(); }
-  if (e.key === 'Escape' && (ui.info || ui.picker || ui.install)) { ui.info = false; ui.picker = false; ui.install = false; render(); }
+  if (e.key === 'Escape' && (ui.info || ui.picker || ui.install || ui.prayIndex || ui.prayType)) { ui.info = false; ui.picker = false; ui.install = false; ui.prayIndex = false; ui.prayType = false; render(); }
 });
 function pushPick(e) {
-  var k = e.target.getAttribute && e.target.getAttribute('data-in'); if (k !== 'push-verse' && k !== 'push-big') return;
+  var k = e.target.getAttribute && e.target.getAttribute('data-in');
+  if (k && k.indexOf('prayh-') === 0) { var PH = pushPrefs(), hk = k.slice(6), hv = +e.target.value; if (PH.hh[hk] === hv) return; PH.hh[hk] = hv; save(); pushSync().then(function (ok) { if (ok) toast('تمام. تذكير ' + hourBy(hk).name + ' هيوصلك الساعة ' + hourLabel(hv) + '.'); }); return; }
+  if (k !== 'push-verse' && k !== 'push-big') return;
   var kk = k.slice(5), v = +e.target.value; if (ui.pushDraft[kk] === v) return;
   ui.pushDraft[kk] = v; render();
 }
