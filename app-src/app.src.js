@@ -705,19 +705,31 @@ function screenAgpeya() {
     '<span style="width:64px;height:64px;border-radius:999px;background:var(--gold-soft);color:var(--ink);box-shadow:inset 0 0 0 3px var(--gold);display:flex;align-items:center;justify-content:center">' + icon('prayer-book', 34) + '</span>' +
     '<span style="font-size:13px;opacity:.85">الساعة دلوقتي</span><b style="font-family:var(--display);font-size:28px;line-height:40px">صلاة ' + H.name + '</b><span style="font-size:14px">بنفتكر فيها ' + H.mean + '</span>' +
     '<button class="btn" data-act="nav" data-to="pray-' + H.k + '" style="margin-top:8px;background:var(--gold-soft);color:var(--ink);border-radius:999px;align-self:stretch">' + (curDone ? 'صلّيتها النهارده · افتحها تاني' : 'ابدأ الصلاة') + '</button>' +
-    '<div style="align-self:stretch;margin-top:10px;padding-top:14px;border-top:1px solid rgba(255,250,240,.25);display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;opacity:.9">صلواتك النهارده: ' + ar(done.length) + ' من ' + ar(HOURS.length) + '</span>' + hourDots(done, true) + '</div></section>' +
+    '<button data-act="trk" data-k="today" aria-expanded="' + !!ui.trk.today + '" style="align-self:stretch;margin-top:10px;padding:12px 0 0;border:none;border-top:1px solid rgba(255,250,240,.25);background:none;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:10px;font:inherit"><span style="font-size:13px;opacity:.9">صلواتك النهارده: ' + ar(done.length) + ' من ' + ar(HOURS.length) + '</span>' + (ui.trk.today ? hourDots(done, true) : '') + '</button></section>' +
     '<section style="display:flex;flex-direction:column;gap:8px"><h2>السواعي</h2><div class="list">' + HOURS.map(function (x, i) {
       var ok = done.indexOf(x.k) >= 0;
       return '<button class="list-row" data-act="nav" data-to="pray-' + x.k + '" style="' + (i === cur ? 'background:var(--gold-soft)' : '') + '"><span style="display:flex;align-items:center;gap:12px;min-width:0"><span style="flex-shrink:0;width:26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;' + (ok ? 'background:var(--gold);box-shadow:0 0 0 1.5px var(--ink)' : 'box-shadow:inset 0 0 0 1.5px var(--rule)') + '">' + (ok ? CHECK : '') + '</span><span style="display:flex;flex-direction:column;min-width:0"><b>' + x.name + '</b><span class="muted" style="font-size:13px">' + x.mean + '</span></span></span>' +
         '<span class="muted" style="font-size:13px;white-space:nowrap">' + (i === cur ? '<b style="color:var(--lapis)">دلوقتي</b>' : x.when) + '</span></button>';
     }).join('') + '</div></section>' +
     '<button class="btn" data-act="nav" data-to="me" style="background:var(--page-raised);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--rule)">فكّرني بمواعيد الصلوات</button>' +
-    bigPsalmCard() + prayCalendar() +
+    bigPsalmCard() + folded('pray', 'سجلّ صلواتك', prayMonthSummary(), prayCalendar()) +
     '</main>' + nav('') + '</div>';
   return h;
 }
+// السجلات (الإحساس، الصلوات) بتبقى مقفولة: سطر صغير فيه الخلاصة، ولو دوست عليه يفتح الكالندر
+ui.trk = {};
+var CAL_ICON_S = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>';
+function folded(key, title, summary, inner) {
+  var open = !!ui.trk[key];
+  return '<section style="display:flex;flex-direction:column;gap:10px"><button data-act="trk" data-k="' + key + '" aria-expanded="' + open + '" style="display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;border:none;border-radius:16px;background:var(--page-raised);box-shadow:0 0 0 1px var(--rule);color:var(--ink);cursor:pointer;text-align:right;font:inherit">' +
+    '<span style="color:var(--lapis);display:flex">' + CAL_ICON_S + '</span><b style="font-family:var(--display);font-size:16px">' + title + '</b>' +
+    (summary ? '<span class="muted" style="font-size:13px">' + summary + '</span>' : '') +
+    '<span style="margin-inline-start:auto;display:flex;opacity:.6;transition:transform .2s;transform:rotate(' + (open ? 0 : 90) + 'deg)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>' +
+    (open ? inner : '') + '</section>';
+}
 // كالندر الشهر القبطي: كل يوم عليه عدد السواعي اللي اتصلّت، وكل ما يزيد يغمق
 var prayCal = { m: null, sel: null };
+function prayMonthSummary() { var L = prayLog(), tp = todayKey().split('-').map(Number), n = 0; for (var d = 1; d <= 30; d++) n += (L[tp[0] + '-' + tp[1] + '-' + d] || []).length; return n ? ar(n) + ' صلاة الشهر ده' : ''; }
 function prayCalendar() {
   var L = prayLog(), tk = todayKey(), tp = tk.split('-').map(Number);
   var cm = prayCal.m || [tp[0], tp[1]], y = cm[0], mo = cm[1], days = mo === 13 ? (y % 4 === 3 ? 6 : 5) : 30;
@@ -1096,7 +1108,7 @@ function screenFeeling() {
     '<div><input class="mood" type="range" min="0" max="6" step="1" value="' + feel.mood + '" data-in="mood" aria-label="مستوى إحساسك" aria-valuetext="' + m.label + '"><div class="row muted" style="font-size:12px"><span>متضايق</span><span>فرحان</span></div></div>' +
     '<button class="btn" data-act="chooseMood" style="align-self:center;border-radius:999px;padding:0 40px">يلا</button>' +
     '<div id="mood-result">' + moodResult() + '</div>' +
-    feelCalendar() +
+    folded('feel', 'سجلّ إحساسك', feelMonthSummary(), feelCalendar()) +
     '<p class="muted" style="margin:auto 0 0;font-size:13px">' + (store.feelOff ? 'الحفظ مقفول. تقدر تشغّله من «أنا».' : 'اختيارك بيتحفظ على موبايلك بس، ومحدش غيرك بيشوفه.') + '</p><p class="note" style="margin:0">لو محتاج تتكلم، كلّم أب اعترافك أو خادمك.</p></main>' + nav('feeling') + '</div>';
 }
 function moodResult() {
@@ -1109,6 +1121,7 @@ function moodResult() {
     '<button class="pill" data-act="chooseMood" style="align-self:center">مزمور تاني</button></section>';
 }
 // كالندر الشهر القبطي: كل يوم بلون الإحساس اللي اخترته، ودوس عليه تشوف قريت إيه
+function feelMonthSummary() { var L = feelLog(), tp = todayKey().split('-').map(Number), n = 0; for (var d = 1; d <= 30; d++) { var e = L[tp[0] + '-' + tp[1] + '-' + d]; if (e && e.m != null) n++; } return n ? ar(n) + (n >= 3 && n <= 10 ? ' أيام' : ' يوم') + ' الشهر ده' : ''; }
 function feelCalendar() {
   var L = feelLog(), tk = todayKey(), tp = tk.split('-').map(Number);
   var cm = feel.cal || [tp[0], tp[1]], y = cm[0], mo = cm[1], days = mo === 13 ? (y % 4 === 3 ? 6 : 5) : 30;
@@ -1409,6 +1422,7 @@ document.addEventListener('click', function (e) {
       if (!PH.verse && !(PH.big && bigState().start) && !PH.hon.length) { pushOff(); break; } save(); render(); pushSyncSoon(); break; }
     case 'feelToggle': store.feelOff = !store.feelOff; save(); render(); break;
     case 'praySec': { var ps = el.closest('.pray-sec'), pi = +el.getAttribute('data-i'), sh = prayShut(route.slice(5)); sh[pi] = !sh[pi]; ps.classList.toggle('shut', sh[pi]); el.setAttribute('aria-expanded', !sh[pi]); if (sh[pi] && el.getBoundingClientRect().top < 0) prayGoTo(pi); prayScroll(); break; }
+    case 'trk': { var tk = el.getAttribute('data-k'); ui.trk[tk] = !ui.trk[tk]; render(); break; }
     case 'prayHours': ui.prayHours = true; render(); break;
     case 'prayHoursClose': ui.prayHours = false; render(); break;
     case 'prayType': ui.prayType = true; render(); break;
