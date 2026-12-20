@@ -173,7 +173,7 @@ button.pray-sh{cursor:pointer}
 .pray-bubble{position:fixed;left:max(44px,calc(50% - 192px));z-index:13;max-width:70vw;margin-top:-22px;padding:10px 16px;border-radius:14px;background:var(--lapis);color:var(--on-lapis);font-family:var(--display);font-size:16px;font-weight:700;box-shadow:0 0 0 1.5px var(--ink),0 10px 24px -8px rgba(0,0,0,.4);pointer-events:none;opacity:0;transition:opacity .15s}
 .pray-bubble.on{opacity:1}
 .pray-bbar{position:fixed;left:50%;bottom:calc(14px + var(--safe-bottom));transform:translateX(-50%);z-index:20;width:calc(100% - 24px);max-width:456px;display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;background:var(--lapis);color:var(--on-lapis);box-shadow:0 0 0 1.5px var(--ink),inset 0 0 0 1px rgba(212,149,42,.55),0 12px 26px -8px rgba(0,0,0,.45);transition:transform .25s}
-.pray-bbar.hide{transform:translate(-50%,140%)}
+.pray-bbar.hide{transform:translate(-50%,calc(100% + 30px + var(--safe-bottom)));box-shadow:none}
 .pray-bbar button{border:none;background:rgba(255,250,240,.14);color:inherit;cursor:pointer;width:48px;height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .pray-bbar button:disabled{opacity:.3;cursor:default}
 .pray-bbar .mid{flex:1;width:auto;min-width:0;background:none;flex-direction:column;gap:0}

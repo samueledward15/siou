@@ -678,7 +678,7 @@ function nightHour(k) { return k === 'compline' || k === 'veil' || k === 'midnig
 var AGP = null, agpLoading = false;
 function loadAgpeya() {
   if (AGP || agpLoading) return; agpLoading = true;
-  fetch('agpeya.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { AGP = d; agpLoading = false; render(); restorePray(); })
+  fetch('agpeya.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { AGP = d; agpLoading = false; render(); restorePray(); prayLayoutSoon(); })
     .catch(function () { agpLoading = false; ui.agpFail = true; render(); });
 }
 // سجل الصلوات: store.pray[يوم قبطي] = مفاتيح السواعي اللي اتصلّت
@@ -816,8 +816,7 @@ function screenPray(k) {
       (done ? '<b style="font-family:var(--display);font-size:20px">صلّيت ' + H.name + ' النهارده</b><button class="pill" data-act="prayUndo" style="align-self:center">مش صلّيتها؟ شيلها من السجل</button>'
         : '<b style="font-family:var(--display);font-size:20px">خلّصت صلاة ' + H.name + '؟</b><button class="btn" data-act="prayDone" data-k="' + k + '" style="align-self:stretch">صلّيت</button>') +
       (hi < HOURS.length - 1 ? '<button class="btn" data-act="nav" data-to="pray-' + HOURS[hi + 1].k + '" style="background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor;align-self:stretch">الصلاة اللي بعدها: ' + HOURS[hi + 1].name + '</button>' : '') + '</section>';
-    rail = '<div class="pray-rail" id="pray-rail" aria-hidden="true"><div class="pray-track" id="pray-track">' + secs.map(function (s, i) {
-      return '<span class="' + (s[0] < 3 ? 'big' : '') + '" style="top:' + (i / (n - 1) * 100) + '%"></span>'; }).join('') + '<b id="pray-thumb"></b></div></div><div class="pray-bubble" id="pray-bubble"></div>';
+    rail = '<div class="pray-rail" id="pray-rail" aria-hidden="true"><div class="pray-track" id="pray-track"><b id="pray-thumb"></b></div></div><div class="pray-bubble" id="pray-bubble"></div>';
   }
   var bbar = '<div class="pray-bbar" id="pray-bbar"><button data-act="nav" data-to="pray-' + (hi > 0 ? HOURS[hi - 1].k : k) + '"' + (hi > 0 ? '' : ' disabled') + ' aria-label="الصلاة اللي قبلها">' + chev(-1) + '</button>' +
     '<button class="mid" data-act="prayHours" aria-haspopup="dialog" aria-label="كل الصلوات"><b>صلاة ' + H.name + '</b></button>' +
@@ -865,20 +864,47 @@ function prayGoTo(i) {
   var el = document.getElementById('ps-' + i); if (!el) return;
   window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 76);
 }
-// المسطرة: بتسحب عليها وبيطلع اسم الجزء اللي عنده صباعك، والكلام بينزل معاك
-function prayScrubAt(y) {
-  var k = route.slice(5), D = AGP && AGP[k], tr = document.getElementById('pray-track'); if (!D || !tr) return;
-  var r = tr.getBoundingClientRect(), f = Math.max(0, Math.min(1, (y - r.top) / r.height)), i = Math.round(f * (D.s.length - 1));
-  var bub = document.getElementById('pray-bubble'); bub.textContent = ar(sectionTitle(D.s[i])); bub.style.top = y + 'px'; bub.classList.add('on');
-  document.getElementById('pray-thumb').style.top = f * 100 + '%';
-  prayGoTo(i);
+// المسطرة: زي شريط التمرير بالظبط. مكان صباعك = مكانك في الصلاة كلها، والشَرطات في أماكن الأجزاء الحقيقية.
+// بنتحرك مع كل إطار (requestAnimationFrame) عشان مايبقاش فيه تقطيع، وبنقرا اللمس مباشرة عشان الآيفون.
+var prayHeads = [];   // [{i, y}] مكان كل جزء في الصفحة
+function prayLayoutRail() {
+  var tr = document.getElementById('pray-track'); if (!tr || !AGP) return;
+  var k = route.slice(5), D = AGP[k], max = document.documentElement.scrollHeight - innerHeight;
+  prayHeads = [].map.call(document.querySelectorAll('[data-sec]'), function (el) { return { i: +el.getAttribute('data-sec'), y: el.getBoundingClientRect().top + scrollY - 80 }; });
+  var html = prayHeads.map(function (h) { var f = max > 0 ? Math.max(0, Math.min(1, h.y / max)) : 0; return '<span class="' + (D.s[h.i][0] < 3 ? 'big' : '') + '" style="top:' + (f * 100) + '%"></span>'; }).join('');
+  [].forEach.call(tr.querySelectorAll('span'), function (s) { s.remove(); });
+  tr.insertAdjacentHTML('afterbegin', html);
+  var th = document.getElementById('pray-thumb'); if (th && !prayScrub) th.style.top = (max > 0 ? Math.min(1, scrollY / max) : 0) * 100 + '%';
 }
-document.addEventListener('pointerdown', function (e) { var r = e.target.closest && e.target.closest('#pray-rail'); if (!r) return; e.preventDefault(); prayScrub = true; try { r.setPointerCapture(e.pointerId); } catch (x) {} prayScrubAt(e.clientY); });
-document.addEventListener('pointermove', function (e) { if (prayScrub) prayScrubAt(e.clientY); });
-function prayScrubEnd() { if (!prayScrub) return; prayScrub = false; var b = document.getElementById('pray-bubble'); if (b) b.classList.remove('on'); prayScroll(); }
-document.addEventListener('pointerup', prayScrubEnd); document.addEventListener('pointercancel', prayScrubEnd);
+function praySecAt(y) { var c = -1; for (var j = 0; j < prayHeads.length; j++) { if (prayHeads[j].y <= y + 4) c = prayHeads[j].i; else break; } return c; }
+var scrubY = null, scrubRaf = 0;
+function prayScrubFrame() {
+  scrubRaf = 0; if (scrubY == null) return;
+  var k = route.slice(5), D = AGP && AGP[k], tr = document.getElementById('pray-track'); if (!D || !tr) return;
+  var r = tr.getBoundingClientRect(), f = Math.max(0, Math.min(1, (scrubY - r.top) / r.height)), max = document.documentElement.scrollHeight - innerHeight;
+  window.scrollTo(0, f * max);
+  document.getElementById('pray-thumb').style.top = f * 100 + '%';
+  var i = praySecAt(f * max + innerHeight * .3), bub = document.getElementById('pray-bubble');
+  bub.textContent = i >= 0 ? ar(sectionTitle(D.s[i])) : 'صلاة ' + hourBy(k).name;
+  bub.style.top = Math.max(r.top + 22, Math.min(r.bottom - 22, scrubY)) + 'px'; bub.classList.add('on');
+}
+function prayScrubMove(y) { scrubY = y; if (!scrubRaf) scrubRaf = requestAnimationFrame(prayScrubFrame); }
+function prayScrubStart(y) { prayScrub = true; prayLayoutRail(); var bb = document.getElementById('pray-bbar'); if (bb) bb.classList.add('hide'); prayScrubMove(y); }
+function prayScrubEnd() { if (!prayScrub) return; prayScrub = false; scrubY = null; var b = document.getElementById('pray-bubble'); if (b) b.classList.remove('on'); prayScroll(); }
+document.addEventListener('touchstart', function (e) { if (e.target.closest && e.target.closest('#pray-rail') && e.touches.length === 1) { e.preventDefault(); prayScrubStart(e.touches[0].clientY); } }, { passive: false });
+document.addEventListener('touchmove', function (e) { if (prayScrub && e.touches.length === 1) { e.preventDefault(); prayScrubMove(e.touches[0].clientY); } }, { passive: false });
+document.addEventListener('touchend', prayScrubEnd); document.addEventListener('touchcancel', prayScrubEnd);
+// الماوس (الكمبيوتر)
+document.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; var r = e.target.closest && e.target.closest('#pray-rail'); if (!r) return; e.preventDefault(); prayScrubStart(e.clientY); });
+document.addEventListener('pointermove', function (e) { if (prayScrub && e.pointerType === 'mouse') prayScrubMove(e.clientY); });
+document.addEventListener('pointerup', function (e) { if (e.pointerType === 'mouse') prayScrubEnd(); });
+// الشَرطات بتتحسب من جديد لما الشكل يتغيّر (الخط، قفل جزء، الشاشة، الفونت)
+var prayLayoutT = null;
+function prayLayoutSoon() { clearTimeout(prayLayoutT); prayLayoutT = setTimeout(prayLayoutRail, 120); }
+window.addEventListener('resize', prayLayoutSoon);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(prayLayoutSoon);
 // حجم الخط: المسطرة في «أأ» أو بصباعين على الكلام
-function praySetSize(v) { v = Math.max(AG_MIN, Math.min(AG_MAX, Math.round(v))); agState().size = v; var p = document.getElementById('pray'); if (p) p.style.setProperty('--ag', v + 'px'); }
+function praySetSize(v) { v = Math.max(AG_MIN, Math.min(AG_MAX, Math.round(v))); agState().size = v; var p = document.getElementById('pray'); if (p) p.style.setProperty('--ag', v + 'px'); prayLayoutSoon(); }
 var pinch = null;
 document.addEventListener('touchstart', function (e) { if (e.touches.length === 2 && /^pray-/.test(route)) pinch = { d: Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY), s: agState().size }; }, { passive: true });
 document.addEventListener('touchmove', function (e) { if (pinch && e.touches.length === 2) praySetSize(pinch.s * Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY) / pinch.d); }, { passive: true });
@@ -1371,7 +1397,7 @@ function render() {
   healStars();
   var map = { home: screenHome, readings: screenReadings, saint: screenSaint, agpeya: screenAgpeya, sky: screenSky, feeling: screenFeeling, game: screenGame, verses: screenVerses, psalm: screenPsalm, big: screenBig, me: screenMe };
   var fn = map[route] || screenHome;
-  if (/^pray-/.test(route)) fn = function () { return screenPray(route.slice(5)); };
+  if (/^pray-/.test(route)) { fn = function () { return screenPray(route.slice(5)); }; setTimeout(prayLayoutRail, 0); prayLayoutSoon(); }
   if (route === 'game' && !verseNow()) fn = screenHome;
   app.innerHTML = fn();
   app.style.minHeight = route === 'game' ? '0' : '';
@@ -1421,7 +1447,7 @@ document.addEventListener('click', function (e) {
     case 'prayPush': { var PH = pushPrefs(), hk = el.getAttribute('data-k'), hi = PH.hon.indexOf(hk); if (hi >= 0) PH.hon.splice(hi, 1); else PH.hon.push(hk);
       if (!PH.verse && !(PH.big && bigState().start) && !PH.hon.length) { pushOff(); break; } save(); render(); pushSyncSoon(); break; }
     case 'feelToggle': store.feelOff = !store.feelOff; save(); render(); break;
-    case 'praySec': { var ps = el.closest('.pray-sec'), pi = +el.getAttribute('data-i'), sh = prayShut(route.slice(5)); sh[pi] = !sh[pi]; ps.classList.toggle('shut', sh[pi]); el.setAttribute('aria-expanded', !sh[pi]); if (sh[pi] && el.getBoundingClientRect().top < 0) prayGoTo(pi); prayScroll(); break; }
+    case 'praySec': { var ps = el.closest('.pray-sec'), pi = +el.getAttribute('data-i'), sh = prayShut(route.slice(5)); sh[pi] = !sh[pi]; ps.classList.toggle('shut', sh[pi]); el.setAttribute('aria-expanded', !sh[pi]); if (sh[pi] && el.getBoundingClientRect().top < 0) prayGoTo(pi); prayLayoutRail(); prayScroll(); break; }
     case 'trk': { var tk = el.getAttribute('data-k'); ui.trk[tk] = !ui.trk[tk]; render(); break; }
     case 'prayHours': ui.prayHours = true; render(); break;
     case 'prayHoursClose': ui.prayHours = false; render(); break;
