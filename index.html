@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>try{if((JSON.parse(localStorage.getItem('siou.v1'))||{}).motion)document.documentElement.className+=' motion';}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -85,7 +86,7 @@ h2{margin:0;font-family:var(--display);font-size:20px;line-height:30px;font-weig
 .nav button[aria-current="page"]{color:var(--on-lapis);font-weight:700}
 .nav button[aria-current="page"] .ic{background:var(--gold);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .nav button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
-@media (prefers-reduced-motion:reduce){.nav button .ic{transition:none}}
+@media (prefers-reduced-motion:reduce){html:not(.motion) .nav button .ic{transition:none}}
 .season{background:var(--cinnabar);color:var(--on-lapis);border-radius:18px;padding:12px 12px 20px;display:flex;flex-direction:column;gap:16px}
 .season .pic{position:relative}
 .season img,.season .pic-fallback{display:block;width:100%;height:210px;object-fit:cover;border-radius:120px 120px 10px 10px;box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--cinnabar),0 0 0 6px var(--gold)}
@@ -114,7 +115,7 @@ input.mood::-moz-range-thumb{width:44px;height:44px;border:none;border-radius:99
 .slot{border-radius:8px;padding:0 8px;min-height:34px;display:inline-flex;align-items:center}
 @keyframes rise{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 .rise{animation:rise 240ms ease-out both}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){html:not(.motion) *{animation:none!important;transition:none!important}}
 /* ---------- الانترو: يد من قوس السما بتحط أول نجمة ---------- */
 #intro{position:fixed;inset:0;z-index:100;background:#121726;overflow:hidden;transition:opacity .24s ease-out}
 #intro.out{opacity:0;pointer-events:none}
@@ -136,7 +137,7 @@ input.mood::-moz-range-thumb{width:44px;height:44px;border:none;border-radius:99
 @keyframes i-rise{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 @keyframes i-drop{from{transform:translateY(-60%)}to{transform:none}}
 @keyframes i-arm{0%{transform:translateY(-60%);animation-timing-function:cubic-bezier(.2,.7,.2,1)}48%{transform:none}62%{transform:none;animation-timing-function:cubic-bezier(.5,0,.8,.4)}100%{transform:translateY(-60%)}}
-@media (prefers-reduced-motion:reduce){.i-arm{display:none}}
+@media (prefers-reduced-motion:reduce){html:not(.motion) .i-arm{display:none}}
 .dark{background:var(--vigil);color:var(--vigil-ink)}
 .nav.nav-dark{background:var(--vigil-raised);box-shadow:0 0 0 1px var(--vigil-rule),inset 0 0 0 1px rgba(212,149,42,.4),0 14px 30px -8px rgba(0,0,0,.6)}
 .nav.nav-dark button{color:var(--vigil-muted)}
@@ -155,12 +156,12 @@ input.mood::-moz-range-thumb{width:44px;height:44px;border:none;border-radius:99
 <svg class="i-lamp" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#1f3a75" stroke="#2b1d14" stroke-width="3"/><circle cx="60" cy="38" r="25" fill="#d4952a" stroke="#2b1d14" stroke-width="2.4"/><g stroke="#fffaf0" stroke-width="1.7" stroke-linecap="round"><path d="M75.50 38.00 L82.50 38.00"/><path d="M44.50 38.00 L37.50 38.00"/><path d="M45.68 32.07 L39.21 29.39"/><path d="M49.04 27.04 L44.09 22.09"/><path d="M54.07 23.68 L51.39 17.21"/><path d="M60.00 22.50 L60.00 15.50"/><path d="M65.93 23.68 L68.61 17.21"/><path d="M70.96 27.04 L75.91 22.09"/><path d="M74.32 32.07 L80.79 29.39"/></g><path d="M47 82 L54 63 Q60 58 66 63 L73 82Z" fill="#a65a36" stroke="#2b1d14" stroke-width="2.4" stroke-linejoin="round"/><circle cx="60" cy="90" r="19" fill="#a65a36" stroke="#2b1d14" stroke-width="2.6"/><circle cx="60" cy="90" r="11.5" fill="#e0a77f" stroke="#2b1d14" stroke-width="2"/><path d="M58.0 83.4 L62.0 83.4 L62.0 88.0 L66.6 88.0 L66.6 92.0 L62.0 92.0 L62.0 96.6 L58.0 96.6 L58.0 92.0 L53.4 92.0 L53.4 88.0 L58.0 88.0Z" fill="#a65a36"/><circle cx="60.0" cy="82.5" r="1.09" fill="#a65a36"/><circle cx="62.3" cy="83.4" r="0.99" fill="#a65a36"/><circle cx="57.7" cy="83.4" r="0.99" fill="#a65a36"/><circle cx="60.0" cy="97.5" r="1.09" fill="#a65a36"/><circle cx="57.7" cy="96.6" r="0.99" fill="#a65a36"/><circle cx="62.3" cy="96.6" r="0.99" fill="#a65a36"/><circle cx="52.5" cy="90.0" r="1.09" fill="#a65a36"/><circle cx="53.4" cy="87.7" r="0.99" fill="#a65a36"/><circle cx="53.4" cy="92.3" r="0.99" fill="#a65a36"/><circle cx="67.5" cy="90.0" r="1.09" fill="#a65a36"/><circle cx="66.6" cy="92.3" r="0.99" fill="#a65a36"/><circle cx="66.6" cy="87.7" r="0.99" fill="#a65a36"/><circle cx="60" cy="66" r="2" fill="#2b1d14"/><path d="M60 62 C49 54 49 40 60 22 C71 40 71 54 60 62Z" fill="#b23a22" stroke="#2b1d14" stroke-width="2.4" stroke-linejoin="round"/><path d="M58.7 34 h2.6 v8 h6 v2.6 h-6 v12 h-2.6 v-12 h-6 v-2.6 h6Z" fill="#fffaf0"/></svg>
 </div>
 <script>
-// الانترو كامل أول فتحة في اليوم، وبعدها نسخة قصيرة. بيختفي أول ما التطبيق يترسم.
-(function(){var el=document.getElementById('intro'),t0=Date.now(),d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),full=true;
-try{full=localStorage.getItem('siou.intro')!==k;localStorage.setItem('siou.intro',k);}catch(e){}
-var still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-if(!full||still)el.className='q';
-var min=still?400:full?1500:550;
+// الانترو كامل في كل فتحة. بيختفي أول ما التطبيق يترسم.
+// لو الموبايل مقفّل الحركة والمستخدم ماشغّلهاش من «أنا»، بيظهر من غير حركة.
+(function(){var el=document.getElementById('intro'),t0=Date.now();
+var still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches&&!/\bmotion\b/.test(document.documentElement.className);
+if(still)el.className='q';
+var min=still?400:1500;
 window.siouIntroDone=function(){setTimeout(function(){el.className+=' out';setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},260);},Math.max(0,min-(Date.now()-t0)));};
 })();
 </script>

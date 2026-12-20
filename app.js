@@ -582,11 +582,25 @@ function screenMe() {
     '<button role="switch" aria-checked="' + !store.feelOff + '" data-act="feelToggle" aria-label="احفظ إحساسي كل يوم" style="flex-shrink:0;width:56px;height:32px;border:none;border-radius:999px;cursor:pointer;position:relative;background:' + (store.feelOff ? 'var(--rule)' : 'var(--lapis)') + ';box-shadow:inset 0 0 0 1.5px var(--ink)"><span style="position:absolute;top:4px;' + (store.feelOff ? 'right:4px' : 'right:28px') + ';width:24px;height:24px;border-radius:999px;background:var(--page-raised);box-shadow:0 0 0 1.5px var(--ink)"></span></button></label>' +
     (Object.keys(feelLog()).length ? '<button class="pill" data-act="feelClear" style="align-self:flex-start' + (ui.clearAsk ? ';background:var(--cinnabar);color:var(--on-lapis)' : '') + '">' + (ui.clearAsk ? 'دوس تاني عشان تمسح السجل كله' : 'امسح السجل') + '</button>' : '') +
     '</div></section>' +
+    motionCard() +
     shareCard();
   if (!standalone()) h += '<section class="card-soft" style="display:flex;flex-direction:column;gap:10px"><h2 style="margin:0">ثبّت سيو على موبايلك</h2><p style="margin:0;font-size:15px;line-height:26px">هيبقى ليه أيقونة زي أي تطبيق، ويفتح حتى من غير نت.' + (IOS ? ' وعلى الآيفون الإشعارات مش هتشتغل غير لو متثبّت.' : '') + '</p><button class="btn" data-act="install">' + DL_ICON + 'ثبّت سيو</button></section>';
   h += '<p class="note" style="margin:0">نجومك وآياتك محفوظة على الموبايل ده بس. لو مسحت بيانات المتصفح هتتمسح معاها.</p>' +
     '</main>' + nav('me') + installSheet() + '</div>';
   return h;
+}
+
+// ---------- الحركة ----------
+// لو الموبايل مقفّل الحركة (Reduce motion) التطبيق بيحترمه، إلا لو المستخدم شغّلها من هنا.
+// الاختيار بيتحفظ في store.motion، وindex.html بيقراه قبل ما الصفحة تترسم عشان الانترو كمان يتحرك.
+function phoneStill() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function motionCard() {
+  var on = !!store.motion;
+  return '<section style="display:flex;flex-direction:column;gap:12px"><h2>الحركة</h2><div class="card-soft" style="display:flex;flex-direction:column;gap:8px">' +
+    '<label style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px"><span style="display:flex;flex-direction:column"><b style="font-family:var(--display)">شغّل الحركة دايمًا</b><span class="muted" style="font-size:13px">الانترو والنجوم بيتحركوا حتى لو الموبايل مقفّل الحركة من إعداداته</span></span>' +
+    '<button role="switch" aria-checked="' + on + '" data-act="motionToggle" aria-label="شغّل الحركة دايمًا" style="flex-shrink:0;width:56px;height:32px;border:none;border-radius:999px;cursor:pointer;position:relative;background:' + (on ? 'var(--lapis)' : 'var(--rule)') + ';box-shadow:inset 0 0 0 1.5px var(--ink)"><span style="position:absolute;top:4px;' + (on ? 'right:28px' : 'right:4px') + ';width:24px;height:24px;border-radius:999px;background:var(--page-raised);box-shadow:0 0 0 1.5px var(--ink)"></span></button></label>' +
+    (phoneStill() && !on ? '<p class="muted" style="margin:0;font-size:13px;line-height:20px">موبايلك دلوقتي مقفّل الحركة، فسيو بيظهر من غيرها.</p>' : '') +
+    '</div></section>';
 }
 
 // ---------- القراءات ----------
@@ -1180,6 +1194,7 @@ document.addEventListener('click', function (e) {
     case 'pushConfirm': pushConfirm(el.getAttribute('data-k')); break;
     case 'pushToggle': { var PP = pushPrefs(), pk = el.getAttribute('data-k'); PP[pk] = !PP[pk]; if (!PP.verse && !(PP.big && bigState().start)) { pushOff(); break; } save(); render(); pushSyncSoon(); break; }
     case 'feelToggle': store.feelOff = !store.feelOff; save(); render(); break;
+    case 'motionToggle': store.motion = !store.motion; save(); document.documentElement.classList.toggle('motion', store.motion); render(); break;
     case 'feelClear': if (ui.clearAsk) { store.feelLog = {}; save(); ui.clearAsk = false; toast('السجل اتمسح.'); } else { ui.clearAsk = true; } render(); break;
     case 'review': { var kp = el.getAttribute('data-k').split('-').map(Number), gd = E.jdnToGregorian(E.copticToJdn(kp[0], kp[1], kp[2])); setPicked([gd.year, gd.month, gd.day]); startGame(); break; }
     case 'chooseMood': feel.chosen = true; feel.pick = pickPsalm(feel.mood); logMood(feel.mood); render(); var mr = document.getElementById('mood-result'); if (mr) mr.scrollIntoView({ block: 'nearest' }); break;
