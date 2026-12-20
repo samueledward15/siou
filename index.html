@@ -195,10 +195,6 @@ html.xmas .hdr::after{content:"";position:absolute;left:0;right:0;bottom:4px;hei
 @keyframes xsnow{from{background-position:10px 0,40px 20px,70px 40px}to{background-position:30px 90px,30px 80px,90px 170px}}
 html.xmas .nav button[aria-current="page"] .ic{background:var(--gold-soft)}
 html.xmas #intro .i-arc circle:first-child{fill:#a5321c}
-.xmas-card{background:var(--cinnabar);color:var(--on-lapis);border-radius:22px;padding:12px 12px 20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 0 2px var(--ink),0 0 0 5px var(--cinnabar),0 0 0 7px var(--gold);position:relative;overflow:hidden}
-.xmas-card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(circle,#fff 0 1.4px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.7) 0 1px,transparent 1.5px);background-size:70px 70px,46px 46px;background-position:0 0,23px 30px;animation:xsnow 12s linear infinite}
-.xmas-pic{position:relative}
-.xmas-pic img{display:block;width:100%;height:230px;object-fit:cover;border-radius:120px 120px 10px 10px;box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--cinnabar),0 0 0 6px var(--gold)}
 /* ---------- الصورة كاملة ---------- */
 .viewer{position:fixed;inset:0;z-index:90;background:rgba(18,23,38,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(56px + env(safe-area-inset-top,0px)) 12px calc(20px + var(--safe-bottom))}
 .viewer img{max-width:100%;max-height:calc(100% - 70px);object-fit:contain;border-radius:8px;touch-action:pinch-zoom}

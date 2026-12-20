@@ -123,6 +123,12 @@ var IMAGES = {
 };
 // أول مناسبة تنطبق بتكسب (نفس جدول img/occasions.json)
 function occasion(r) {
+  var o = occasionBase(r);
+  if (!store.xmasOff && o.img !== 'magi-ivory' && (dayNum(r.g) >= dayNum(XMAS_FROM) && dayNum(r.g) <= dayNum(XMAS_TO) || (xmasPreview() && !picked)) && (o.img === 'mena' || o.img === 'lamp' || o.img === 'codex-cross' || o.img === 'virgin-tapestry'))
+    return { img: 'nativity-ivory', line: o.line, why: 'إحنا في أيام عيد الميلاد، فالصورة لوح عاج قديم عليه الميلاد.' };
+  return o;
+}
+function occasionBase(r) {
   var c = r.coptic, sun = r.weekday === 0;
   var sundayN = Math.floor((c.day - 1) / 7) + 1;
   var ORD = ['الأول', 'التاني', 'التالت', 'الرابع', 'الخامس'];
@@ -330,7 +336,7 @@ function pickerSheet() {
     (picked ? '<button class="btn" data-act="real" style="background:none;color:var(--lapis)">ارجع للنهارده</button>' : '') + '</section></div>';
 }
 function infoSheet(r) {
-  var o = occasion(r); if (ui.info === 'xmas') o = { img: xmasImg() }; if (!ui.info || !o.img) return '';
+  var o = occasion(r); if (!ui.info || !o.img) return '';
   var I = IMAGES[o.img];
   return '<div class="sheet-wrap" data-act="closeInfo"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="info-t" data-stop="1">' +
     '<span class="grab" aria-hidden="true"></span>' +
@@ -445,7 +451,7 @@ function screenHome() {
     '<span style="font-family:Marcellus,Georgia,serif;font-size:11.5px;line-height:14px;letter-spacing:.18em;opacity:.85">SIOU · <span style="font-family:var(--body);letter-spacing:0">نجمة</span></span></span></button>' +
     '<span style="display:inline-flex;align-items:center;gap:10px">' + installBtn() +
     '<button data-act="nav" data-to="sky" aria-label="' + ar(monthStars(r)) + ' نجوم في ' + r.coptic.monthName + '" style="position:relative;background:none;border:none;color:var(--on-lapis);min-height:44px;display:inline-flex;align-items:center;gap:6px;font-family:var(--display);font-size:18px;font-weight:700;cursor:pointer">' + star(18) + ar(monthStars(r)) + '</button></span></header>';
-  var h = '<div class="screen">' + hdr + '<main>' + inAppNote() + xmasCard() + seasonCard(r) + demoBar(r, true) + kiahkCard(r);
+  var h = '<div class="screen">' + hdr + '<main>' + inAppNote() + seasonCard(r) + demoBar(r, true) + kiahkCard(r);
   if (r.status === 'missing') {
     h += '<div class="card-soft" style="display:flex;flex-direction:column;gap:12px"><h2>قراءات النهارده لسه بتتجهز</h2>' +
       '<p style="margin:0;font-size:15px;line-height:26px">قراءات اليوم ده لسه ما اتضافتش. لحد ما تجهز، جرّب يوم كامل من هاتور.</p>' +
@@ -635,24 +641,10 @@ function xmasPreview() { try { if (/[?&]xmas\b/.test(location.search)) sessionSt
 function xmasSeason() { var n = dayNum(todayDate()); return n >= dayNum(XMAS_FROM) && n <= dayNum(XMAS_TO); }
 function xmasOn() { return !store.xmasOff && (xmasSeason() || xmasPreview()); }
 function xmasApply() { document.documentElement.classList.toggle('xmas', xmasOn()); }
-// صورة من التراث: لوح العاج اللي عليه الميلاد، ولو صورة اليوم نفسها هي هي نستخدم لوح سجود المجوس عشان ماتتكررش
-function xmasImg() { return occasion(day()).img === 'nativity-ivory' ? 'magi-ivory' : 'nativity-ivory'; }
-function xmasCard() {
-  if (!xmasOn()) return '';
-  var left = dayNum(XMAS_DAY) - dayNum(todayDate()), title, sub;
-  if (left > 1) { title = 'فاضل ' + ar(left) + (left <= 10 ? ' أيام' : ' يوم') + ' على عيد الميلاد'; sub = 'جهّز قلبك زي المذود: بسيط ونضيف ومستني.'; }
-  else if (left === 1) { title = 'بكرة عيد الميلاد'; sub = 'الليلة برامون العيد. صلّي معانا قبل ما تنام.'; }
-  else { title = 'عيد ميلاد مجيد'; sub = 'المسيح اتولد. كل سنة وانت طيب.'; }
-  var XI = xmasImg(), I = IMAGES[XI];
-  return '<section class="xmas-card" aria-label="عيد الميلاد"><div class="xmas-pic"><img src="img/' + XI + '.jpg" alt="' + esc(I.title) + '" style="object-position:' + I.focus + '">' +
-    '<button class="info-chip" data-act="xmasInfo" aria-haspopup="dialog">' + star(16, 'var(--gold)', 'var(--ink)') + 'عن الصورة</button></div>' +
-    '<div style="display:flex;flex-direction:column;gap:6px;text-align:center;padding:0 6px"><span style="display:flex;justify-content:center">' + star(30, 'var(--gold)', 'var(--ink)') + '</span><b style="font-family:var(--display);font-size:24px;line-height:34px">' + title + '</b>' +
-    '<span style="font-size:14px;line-height:22px;opacity:.92">' + sub + '</span></div></section>';
-}
 function xmasRow() {
   if (!xmasSeason() && !xmasPreview()) return '';
   var on = !store.xmasOff;
-  return '<label style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding-top:10px;border-top:1px solid var(--rule)"><span style="display:flex;flex-direction:column"><b style="font-family:var(--display)">ثيم الميلاد</b><span class="muted" style="font-size:13px">التلج والشريط الأحمر وكارت المذود</span></span>' +
+  return '<label style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding-top:10px;border-top:1px solid var(--rule)"><span style="display:flex;flex-direction:column"><b style="font-family:var(--display)">ثيم الميلاد</b><span class="muted" style="font-size:13px">الأحمر والتلج ونجمة الميلاد</span></span>' +
     switchBtn(on, 'xmasToggle', 'ثيم الميلاد') + '</label>';
 }
 
@@ -1471,7 +1463,6 @@ document.addEventListener('click', function (e) {
     case 'info': ui.info = true; render(); break;
     case 'imgView': ui.view = el.getAttribute('data-img'); render(); break;
     case 'imgClose': if (e.target.closest('[data-stop]') && !e.target.closest('.viewer-x')) break; ui.view = null; render(); break;
-    case 'xmasInfo': ui.info = 'xmas'; render(); break;
     case 'closeInfo': ui.info = false; render(); break;
     case 'game': startGame(); break;
     case 'openPsalm': feel.ps = el.getAttribute('data-p'); feel.view = null; logPsalm(feel.ps); go('psalm'); break;
