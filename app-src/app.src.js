@@ -32,11 +32,12 @@ function lev1(a, b) {
 }
 function same(a, b) { return a === b || (Math.max(a.length, b.length) >= 5 && lev1(a, b)); }
 var STAR_D = 'M0 -1 L0.29 -0.4 L0.95 -0.31 L0.47 0.15 L0.59 0.81 L0 0.5 L-0.59 0.81 L-0.47 0.15 L-0.95 -0.31 L-0.29 -0.4 Z';
-function star(size, fill, stroke) { return '<svg width="' + size + '" height="' + size + '" viewBox="-1.2 -1.2 2.4 2.4" aria-hidden="true"><path d="' + STAR_D + '" fill="' + (fill || 'var(--gold)') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="0.08" stroke-linejoin="round"' : '') + '></path></svg>'; }
+function star(size, fill, stroke) { return '<svg width="' + size + '" height="' + size + '" viewBox="-1.2 -1.2 2.4 2.4" aria-hidden="true"><path d="' + starD() + '" fill="' + (fill || 'var(--gold)') + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="0.08" stroke-linejoin="round"' : '') + '></path></svg>'; }
 // نجمة المزمور الكبير: شكلها مختلف عن نجمة الآية (٨ أطراف، قرمزي وحرف دهبي)
 // كل شهر ليه شكل نجمة. كيهك: نجمة الميلاد بتمن أشعة، والشعاع اللي تحت أطول بيشاور على المذود
 var KSTAR_D = 'M0.00 -1.12 L0.11 -0.40 L0.51 -0.63 L0.28 -0.23 L1.00 -0.12 L0.28 -0.01 L0.51 0.39 L0.11 0.16 L0.00 1.43 L-0.11 0.16 L-0.51 0.39 L-0.28 -0.01 L-1.00 -0.12 L-0.28 -0.23 L-0.51 -0.63 L-0.11 -0.40 Z';
-function monthStarD(m) { return m === 4 ? KSTAR_D : STAR_D; }
+function monthStarD(m) { return m === 4 || (m === 5 && xmasOn()) ? KSTAR_D : STAR_D; }
+function starD() { return xmasOn() ? KSTAR_D : STAR_D; }
 var BSTAR_D = 'M0.00 -1.00 L0.19 -0.46 L0.71 -0.71 L0.46 -0.19 L1.00 0.00 L0.46 0.19 L0.71 0.71 L0.19 0.46 L0.00 1.00 L-0.19 0.46 L-0.71 0.71 L-0.46 0.19 L-1.00 0.00 L-0.46 -0.19 L-0.71 -0.71 L-0.19 -0.46 Z';
 function bstar(size) { return '<svg width="' + size + '" height="' + size + '" viewBox="-1.2 -1.2 2.4 2.4" aria-hidden="true"><path d="' + BSTAR_D + '" fill="var(--cinnabar)" stroke="var(--gold)" stroke-width="0.1" stroke-linejoin="round"></path><circle r="0.22" fill="var(--gold)"></circle></svg>'; }
 function lamp(size) { return '<svg viewBox="0 0 120 120" width="' + size + '" height="' + size + '" aria-hidden="true">' + PARTS.lamp + '</svg>'; }
@@ -329,7 +330,7 @@ function pickerSheet() {
     (picked ? '<button class="btn" data-act="real" style="background:none;color:var(--lapis)">ارجع للنهارده</button>' : '') + '</section></div>';
 }
 function infoSheet(r) {
-  var o = occasion(r); if (!ui.info || !o.img) return '';
+  var o = occasion(r); if (ui.info === 'xmas') o = { img: xmasImg() }; if (!ui.info || !o.img) return '';
   var I = IMAGES[o.img];
   return '<div class="sheet-wrap" data-act="closeInfo"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="info-t" data-stop="1">' +
     '<span class="grab" aria-hidden="true"></span>' +
@@ -625,32 +626,18 @@ function xmasPreview() { try { if (/[?&]xmas\b/.test(location.search)) sessionSt
 function xmasSeason() { var n = dayNum(todayDate()); return n >= dayNum(XMAS_FROM) && n <= dayNum(XMAS_TO); }
 function xmasOn() { return !store.xmasOff && (xmasSeason() || xmasPreview()); }
 function xmasApply() { document.documentElement.classList.toggle('xmas', xmasOn()); }
-// المذود: رسمة جديدة بخط سراج (كونتور بني، ألوان مسطحة، هالة دهبي بصليب)
-var MANGER_SVG = '<svg viewBox="0 0 240 200" role="img" aria-label="الطفل يسوع في المذود وفوقه نجمة بيت لحم" style="display:block;width:100%;height:auto">' +
-  '<path d="M20 200V96a100 100 0 0 1 200 0v104z" fill="#1f3a75" stroke="#2b1d14" stroke-width="3"/>' +
-  '<g fill="#f4ead8" opacity=".8"><circle cx="52" cy="92" r="1.6"/><circle cx="190" cy="80" r="1.4"/><circle cx="70" cy="58" r="1.2"/><circle cx="176" cy="118" r="1.6"/><circle cx="44" cy="132" r="1.2"/><circle cx="198" cy="140" r="1.2"/><circle cx="150" cy="44" r="1.3"/></g>' +
-  '<path d="M120 30v96" stroke="#d4952a" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round" opacity=".8"/>' +
-  '<path transform="translate(120 46) scale(17)" d="' + 'M0.00 -1.00 L0.19 -0.46 L0.71 -0.71 L0.46 -0.19 L1.00 0.00 L0.46 0.19 L0.71 0.71 L0.19 0.46 L0.00 1.00 L-0.19 0.46 L-0.71 0.71 L-0.46 0.19 L-1.00 0.00 L-0.46 -0.19 L-0.71 -0.71 L-0.19 -0.46 Z' + '" fill="#d4952a" stroke="#2b1d14" stroke-width=".09" stroke-linejoin="round"/>' +
-  '<circle cx="120" cy="46" r="3.2" fill="#fffaf0"/>' +
-  '<path d="M44 200l18-46M196 200l-18-46M62 200l-14-38M178 200l14-38" stroke="#2b1d14" stroke-width="3" stroke-linecap="round"/>' +
-  '<path d="M52 140h136l-14 32H66z" fill="#a65a36" stroke="#2b1d14" stroke-width="3" stroke-linejoin="round"/>' +
-  '<path d="M66 152h108M70 162h100" stroke="#2b1d14" stroke-width="1.6" opacity=".45"/>' +
-  '<g stroke="#d4952a" stroke-width="2.4" stroke-linecap="round"><path d="M56 140l-8-10M66 139l-4-12M176 139l5-12M186 140l8-10M110 141l-3-6M134 141l4-6"/></g>' +
-  '<circle cx="96" cy="124" r="19" fill="#f6e2b5" stroke="#d4952a" stroke-width="3"/>' +
-  '<path d="M96 109v30M81 124h30" stroke="#d4952a" stroke-width="2.2" opacity=".9"/>' +
-  '<path d="M104 120c0-9 20-12 46-8 14 2 20 8 20 14s-6 12-20 14c-26 4-46 1-46-8z" fill="#fffaf0" stroke="#2b1d14" stroke-width="3" stroke-linejoin="round"/>' +
-  '<path d="M124 115l-4 24M140 114l-3 27M155 116l-2 22" stroke="#a5321c" stroke-width="3" stroke-linecap="round"/>' +
-  '<circle cx="96" cy="124" r="11" fill="#e0a77f" stroke="#2b1d14" stroke-width="2.6"/>' +
-  '<path d="M90.5 125.5q2 1.6 4 0M97.5 125.5q2 1.6 4 0" fill="none" stroke="#2b1d14" stroke-width="1.6" stroke-linecap="round"/>' +
-  '</svg>';
+// صورة من التراث: لوح العاج اللي عليه الميلاد، ولو صورة اليوم نفسها هي هي نستخدم لوح سجود المجوس عشان ماتتكررش
+function xmasImg() { return occasion(day()).img === 'nativity-ivory' ? 'magi-ivory' : 'nativity-ivory'; }
 function xmasCard() {
   if (!xmasOn()) return '';
   var left = dayNum(XMAS_DAY) - dayNum(todayDate()), title, sub;
   if (left > 1) { title = 'فاضل ' + ar(left) + (left <= 10 ? ' أيام' : ' يوم') + ' على عيد الميلاد'; sub = 'جهّز قلبك زي المذود: بسيط ونضيف ومستني.'; }
   else if (left === 1) { title = 'بكرة عيد الميلاد'; sub = 'الليلة برامون العيد. صلّي معانا قبل ما تنام.'; }
   else { title = 'عيد ميلاد مجيد'; sub = 'المسيح اتولد. كل سنة وانت طيب.'; }
-  return '<section class="xmas-card" aria-label="عيد الميلاد"><div class="xmas-pic">' + MANGER_SVG + '</div>' +
-    '<div style="display:flex;flex-direction:column;gap:6px;text-align:center"><b style="font-family:var(--display);font-size:24px;line-height:34px">' + title + '</b>' +
+  var XI = xmasImg(), I = IMAGES[XI];
+  return '<section class="xmas-card" aria-label="عيد الميلاد"><div class="xmas-pic"><img src="img/' + XI + '.jpg" alt="' + esc(I.title) + '" style="object-position:' + I.focus + '">' +
+    '<button class="info-chip" data-act="xmasInfo" aria-haspopup="dialog">' + star(16, 'var(--gold)', 'var(--ink)') + 'عن الصورة</button></div>' +
+    '<div style="display:flex;flex-direction:column;gap:6px;text-align:center;padding:0 6px"><span style="display:flex;justify-content:center">' + star(30, 'var(--gold)', 'var(--ink)') + '</span><b style="font-family:var(--display);font-size:24px;line-height:34px">' + title + '</b>' +
     '<span style="font-size:14px;line-height:22px;opacity:.92">' + sub + '</span></div></section>';
 }
 function xmasRow() {
@@ -1406,7 +1393,7 @@ function shareStory() {
     if (lampImg) { x.beginPath(); x.arc(540, 175, 104, 0, Math.PI * 2); x.lineWidth = 8; x.strokeStyle = '#d4952a'; x.stroke(); x.drawImage(lampImg, 444, 79, 192, 192); }
     function arch() { x.beginPath(); x.moveTo(110, 760); x.arc(540, 760, 430, Math.PI, 0); x.lineTo(970, 1480); x.lineTo(110, 1480); x.closePath(); }
     arch(); x.fillStyle = '#f5ecdc'; x.fill(); x.lineWidth = 26; x.strokeStyle = '#d4952a'; x.stroke(); arch(); x.lineWidth = 8; x.strokeStyle = '#2b1d14'; x.stroke();
-    x.save(); x.translate(540, 470); x.scale(70, 70); x.fillStyle = '#d4952a'; x.fill(new Path2D(STAR_D)); x.lineWidth = 0.06; x.strokeStyle = '#2b1d14'; x.stroke(new Path2D(STAR_D)); x.restore();
+    x.save(); x.translate(540, 470); x.scale(70, 70); x.fillStyle = '#d4952a'; x.fill(new Path2D(starD())); x.lineWidth = 0.06; x.strokeStyle = '#2b1d14'; x.stroke(new Path2D(STAR_D)); x.restore();
     x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.fillStyle = '#a5321c'; x.font = '700 64px "Reem Kufi", Tahoma, sans-serif'; x.fillText(V.ref, 540, 640);
     x.fillStyle = '#2b1d14'; x.font = '60px "Amiri", serif';
@@ -1473,6 +1460,7 @@ document.addEventListener('click', function (e) {
     case 'copyLink': (navigator.clipboard ? navigator.clipboard.writeText(location.origin + location.pathname) : Promise.reject()).then(function () { toast('اللينك اتنسخ. افتح المتصفح والزقه.'); }, function () { toast(location.origin + location.pathname); }); break;
     case 'hideInstall': store.installHidden = true; save(); render(); break;
     case 'info': ui.info = true; render(); break;
+    case 'xmasInfo': ui.info = 'xmas'; render(); break;
     case 'closeInfo': ui.info = false; render(); break;
     case 'game': startGame(); break;
     case 'openPsalm': feel.ps = el.getAttribute('data-p'); feel.view = null; logPsalm(feel.ps); go('psalm'); break;
