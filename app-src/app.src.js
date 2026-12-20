@@ -762,6 +762,16 @@ var TEXT_ICON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" str
 var FOLD_ICON = '<svg class="fold" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var prayShutMap = {};
 function prayShut(k) { return prayShutMap[k] || (prayShutMap[k] = {}); }
+// الردود والإرشادات بلون تاني (من غير ما نغيّر حرف من النص):
+// الردود القبطية بنطقها العربي اللي بين قوسين، و«هلليلويا»، وسطور الإرشاد زي «من مزامير معلمنا داود…» و«كيرياليسون ٤١ مرة».
+var RUBRIC = /^(من مزامير|من إنجيل|فصل من إنجيل|كيرياليسون|كيري ليسون|كيريى ليسون|اللهم اجعلنا مستحقين|واجعلنا مستحقين|تتلى|تصلى|تقال)/;
+function prayPara(p) {
+  var piece = p.charAt(0) === '¶'; if (piece) p = p.slice(1);
+  var h = ar(esc(p)).replace(/\([^()]*(?:ذكصا|ذوكصا|كي نين|ابنيفماتي)[^()]*\)/g, function (m) { return '<span class="resp">' + m + '</span>'; })
+    .replace(/(هلليلويا|هللويا|\(والمجد لله دائما[ًا]?\))/g, '<span class="resp">$1</span>');
+  var cls = piece ? 'piece' : RUBRIC.test(p) ? 'rubric' : '';
+  return '<p' + (cls ? ' class="' + cls + '"' : '') + '>' + h + '</p>';
+}
 function hourIdx(k) { for (var i = 0; i < HOURS.length; i++) if (HOURS[i].k === k) return i; return 0; }
 function screenPray(k) {
   var H = hourBy(k); if (!H) return screenAgpeya();
@@ -787,9 +797,7 @@ function screenPray(k) {
       body += '<section class="pray-sec' + (card ? ' pcard' : ' plain') + (gospel ? ' gospel' : '') + (closed ? ' shut' : '') + '">' +
         (has ? '<button class="pray-sh" id="ps-' + i + '" data-sec="' + i + '" data-act="praySec" data-i="' + i + '" aria-expanded="' + !closed + '"><span>' + title + '</span>' + FOLD_ICON + '</button>'
           : '<h2 class="pray-sh" id="ps-' + i + '" data-sec="' + i + '"><span>' + title + '</span></h2>');
-      if (has) body += '<div class="pray-text">' + s[2].map(function (p) {
-        return p.charAt(0) === '¶' ? '<p class="piece">' + ar(esc(p.slice(1))) + '</p>' : '<p>' + ar(esc(p)) + '</p>';
-      }).join('') + '</div>';
+      if (has) body += '<div class="pray-text' + (/القطع|قطع/.test(s[1]) ? ' qeta' : '') + '">' + s[2].map(prayPara).join('') + '</div>';
       body += '</section>';
     });
     body += '<section class="pray-end">' + lamp(56) +
@@ -800,7 +808,7 @@ function screenPray(k) {
       return '<span class="' + (s[0] < 3 ? 'big' : '') + '" style="top:' + (i / (n - 1) * 100) + '%"></span>'; }).join('') + '<b id="pray-thumb"></b></div></div><div class="pray-bubble" id="pray-bubble"></div>';
   }
   var bbar = '<div class="pray-bbar" id="pray-bbar"><button data-act="nav" data-to="pray-' + (hi > 0 ? HOURS[hi - 1].k : k) + '"' + (hi > 0 ? '' : ' disabled') + ' aria-label="الصلاة اللي قبلها">' + chev(-1) + '</button>' +
-    '<button class="mid" data-act="prayHours" aria-haspopup="dialog" aria-label="كل الصلوات"><b>صلاة ' + H.name + '</b><span>' + ar(hi + 1) + ' من ' + ar(HOURS.length) + '</span></button>' +
+    '<button class="mid" data-act="prayHours" aria-haspopup="dialog" aria-label="كل الصلوات"><b>صلاة ' + H.name + '</b></button>' +
     '<button data-act="nav" data-to="pray-' + (hi < HOURS.length - 1 ? HOURS[hi + 1].k : k) + '"' + (hi < HOURS.length - 1 ? '' : ' disabled') + ' aria-label="الصلاة اللي بعدها">' + chev(1) + '</button></div>';
   return '<div class="screen pray pray-' + th + '" id="pray" style="--ag:' + A.size + 'px">' + top + '<main class="pray-main">' + body + '</main>' + rail + bbar + prayHoursSheet(k) + prayTextPop(th) + '</div>';
 }
