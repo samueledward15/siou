@@ -198,7 +198,7 @@ function kiahkCard(r) {
 // ---------- الراوتر ----------
 var route = (location.hash || '#home').slice(1);
 var ui = { info: false, story: null, storyBlob: null, picker: false, install: false };
-window.addEventListener('hashchange', function () { if (rec) stopMic(); route = (location.hash || '#home').slice(1); ui.info = false; ui.install = false; ui.prayHours = false; ui.prayType = false; render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', function () { if (rec) stopMic(); route = (location.hash || '#home').slice(1); ui.view = null; ui.info = false; ui.install = false; ui.prayHours = false; ui.prayType = false; render(); window.scrollTo(0, 0); });
 function go(r) { if (('#' + r) === location.hash) render(); else location.hash = r; }
 var app = document.getElementById('app');
 function toast(msg) {
@@ -334,17 +334,26 @@ function infoSheet(r) {
   var I = IMAGES[o.img];
   return '<div class="sheet-wrap" data-act="closeInfo"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="info-t" data-stop="1">' +
     '<span class="grab" aria-hidden="true"></span>' +
-    '<div style="display:flex;gap:14px;align-items:center"><img src="img/' + o.img + '.jpg" alt="" style="width:72px;height:88px;object-fit:cover;object-position:' + I.focus + ';border-radius:999px 999px 8px 8px;box-shadow:0 0 0 1.5px var(--ink),0 0 0 4px var(--page-raised),0 0 0 5.5px var(--gold);flex-shrink:0">' +
+    '<div style="display:flex;gap:14px;align-items:center"><img src="img/' + o.img + '.jpg" alt="' + esc(I.title) + '" data-act="imgView" data-img="' + o.img + '" style="cursor:zoom-in;width:72px;height:88px;object-fit:cover;object-position:' + I.focus + ';border-radius:999px 999px 8px 8px;box-shadow:0 0 0 1.5px var(--ink),0 0 0 4px var(--page-raised),0 0 0 5.5px var(--gold);flex-shrink:0">' +
     '<div><h2 id="info-t" style="font-size:20px">' + I.title + '</h2><p class="muted" style="margin:0;font-size:13px;line-height:20px">' + I.meta + '</p></div></div>' +
     '<p style="margin:0;font-size:15px;line-height:26px">' + I.body + '</p>' +
     (o.why ? '<p class="note" style="margin:0"><b style="font-family:var(--display)">ليه النهارده؟ </b>' + o.why + '</p>' : '') +
     '<p class="muted" style="margin:0;font-size:12px;line-height:18px">' + I.source + '</p>' +
     '<button class="btn" data-act="closeInfo">تمام</button></section></div>';
 }
+// الصورة كاملة: لما تدوس على أي صورة بتفتح على الشاشة كلها من غير قص، وتقدر تكبّرها بصباعين
+function imgViewer() {
+  if (!ui.view || !IMAGES[ui.view]) return '';
+  var I = IMAGES[ui.view];
+  return '<div class="viewer" data-act="imgClose" role="dialog" aria-modal="true" aria-label="' + esc(I.title) + '">' +
+    '<button class="viewer-x" data-act="imgClose" aria-label="قفل"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>' +
+    '<img src="img/' + ui.view + '.jpg" alt="' + esc(I.title) + '" data-stop="1">' +
+    '<div class="viewer-cap" data-stop="1"><b>' + I.title + '</b><span>' + I.meta + '</span></div></div>';
+}
 function seasonCard(r) {
   var o = occasion(r);
   var pic = o.img
-    ? '<img src="img/' + o.img + '.jpg" alt="' + esc(IMAGES[o.img].title) + '" style="object-position:' + IMAGES[o.img].focus + '"><button class="info-chip" data-act="info" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path></svg>عن الصورة</button>'
+    ? '<img src="img/' + o.img + '.jpg" alt="' + esc(IMAGES[o.img].title) + '" data-act="imgView" data-img="' + o.img + '" style="cursor:zoom-in;object-position:' + IMAGES[o.img].focus + '"><button class="info-chip" data-act="info" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path></svg>عن الصورة</button>'
     : '<div class="pic-fallback">' + lamp(120) + '</div>';
   var season = r.season !== 'annual' ? 'زمن الكنيسة' : inNativityFast(r.coptic) ? 'صوم الميلاد' : 'زمن الكنيسة · القطمارس السنوي';
   return '<section class="season"><div class="pic">' + pic + '</div><div style="display:flex;flex-direction:column;gap:2px;padding:0 8px">' +
@@ -682,7 +691,7 @@ var SX_PATH = { 3: '03-Hatoor', 4: '04-Keyahk' };
 function synaxFor(c) { for (var i = 0; i < SYNAX.length; i++) if (SYNAX[i].month === c.month && SYNAX[i].days[c.day]) return SYNAX[i].days[c.day]; return null; }
 function screenSaint() {
   var r = day(), C = CONTENT[r.key], o = occasion(r);
-  var pic = o.img ? '<div style="position:relative;align-self:center"><img src="img/' + o.img + '.jpg" alt="' + esc(IMAGES[o.img].title) + '" style="display:block;width:240px;height:300px;object-fit:cover;object-position:' + IMAGES[o.img].focus + ';border-radius:999px 999px 12px 12px;box-shadow:0 0 0 2px var(--ink),0 0 0 6px var(--page),0 0 0 8px var(--gold)"><button class="info-chip" data-act="info" style="left:50%;bottom:-14px;transform:translateX(-50%)">عن الصورة</button></div>' : '';
+  var pic = o.img ? '<div style="position:relative;align-self:center"><img src="img/' + o.img + '.jpg" alt="' + esc(IMAGES[o.img].title) + '" data-act="imgView" data-img="' + o.img + '" style="cursor:zoom-in;display:block;width:240px;height:300px;object-fit:cover;object-position:' + IMAGES[o.img].focus + ';border-radius:999px 999px 12px 12px;box-shadow:0 0 0 2px var(--ink),0 0 0 6px var(--page),0 0 0 8px var(--gold)"><button class="info-chip" data-act="info" style="left:50%;bottom:-14px;transform:translateX(-50%)">عن الصورة</button></div>' : '';
   var h = '<div class="screen">' + header('السنكسار', cLabel(r)) + '<main>' + demoBar(r) + pic + '<h1 style="margin:8px 0 0;font-family:var(--display);font-size:24px;color:var(--lapis);text-align:center">تذكارات النهارده</h1>';
   var SX = (C && C.synaxarium) || synaxFor(r.coptic);
   if (SX) h += SX.map(function (s, i) { return '<article class="' + (i ? 'card-soft' : 'card') + '" style="display:flex;flex-direction:column;gap:6px"><span class="muted" style="font-size:13px">' + ar(i + 1) + '</span><b style="font-family:var(--display);font-size:18px;line-height:28px">' + s + '</b></article>'; }).join('') +
@@ -1431,7 +1440,7 @@ function render() {
   var fn = map[route] || screenHome;
   if (/^pray-/.test(route)) { fn = function () { return screenPray(route.slice(5)); }; setTimeout(prayLayoutRail, 0); prayLayoutSoon(); }
   if (route === 'game' && !verseNow()) fn = screenHome;
-  app.innerHTML = fn();
+  app.innerHTML = fn() + imgViewer();
   app.style.minHeight = route === 'game' ? '0' : '';
   document.documentElement.style.background = route === 'sky' || document.querySelector('.pray-dark') ? '#121726' : '';
 }
@@ -1460,6 +1469,8 @@ document.addEventListener('click', function (e) {
     case 'copyLink': (navigator.clipboard ? navigator.clipboard.writeText(location.origin + location.pathname) : Promise.reject()).then(function () { toast('اللينك اتنسخ. افتح المتصفح والزقه.'); }, function () { toast(location.origin + location.pathname); }); break;
     case 'hideInstall': store.installHidden = true; save(); render(); break;
     case 'info': ui.info = true; render(); break;
+    case 'imgView': ui.view = el.getAttribute('data-img'); render(); break;
+    case 'imgClose': if (e.target.closest('[data-stop]') && !e.target.closest('.viewer-x')) break; ui.view = null; render(); break;
     case 'xmasInfo': ui.info = 'xmas'; render(); break;
     case 'closeInfo': ui.info = false; render(); break;
     case 'game': startGame(); break;
@@ -1595,6 +1606,7 @@ document.addEventListener('input', function (e) {
 });
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Enter' && e.target.getAttribute && e.target.getAttribute('data-in') === 'word3') { e.preventDefault(); var b = document.querySelector('[data-act="gSubmit3"]'); if (b) b.click(); }
+  if (e.key === 'Escape' && ui.view) { ui.view = null; render(); return; }
   if (e.key === 'Escape' && (ui.info || ui.picker || ui.install || ui.prayHours || ui.prayType)) { ui.info = false; ui.picker = false; ui.install = false; ui.prayHours = false; ui.prayType = false; render(); }
 });
 function pushPick(e) {
