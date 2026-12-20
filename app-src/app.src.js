@@ -758,6 +758,10 @@ function sectionTitle(s) { return s[1].replace(/^\((.*)\)$/, '$1').replace(/:-?$
 function psNum(s) { var m = /^\((\d+)\)/.exec(s[1]); return m ? +m[1] : 0; }
 function prayTheme(k) { var A = agState(); return A.theme || (nightHour(k) ? 'dark' : 'paper'); }
 var TEXT_ICON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19L8 6l5 13M4.8 14.5h6.4"/><path d="M14 19l3.5-9 3.5 9M15.2 16h4.6"/></svg>';
+// الأجزاء اللي المستخدم قفلها (بيفضل باين عنوانها بس). بتتفتكر طول ما التطبيق مفتوح.
+var FOLD_ICON = '<svg class="fold" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var prayShutMap = {};
+function prayShut(k) { return prayShutMap[k] || (prayShutMap[k] = {}); }
 function hourIdx(k) { for (var i = 0; i < HOURS.length; i++) if (HOURS[i].k === k) return i; return 0; }
 function screenPray(k) {
   var H = hourBy(k); if (!H) return screenAgpeya();
@@ -775,16 +779,18 @@ function screenPray(k) {
     body = '<section class="pray-cover"><span class="pray-halo">' + icon('prayer-book', 32) + '</span><h1>صلاة ' + H.name + '</h1><p class="pray-mean">بنفتكر فيها ' + H.mean + '</p>' +
       (D.about ? '<p class="pray-about">' + esc(D.about) + '</p>' : '') +
       (resume ? '<button class="btn" data-act="prayGo" data-i="' + pos.i + '" style="background:var(--gold);color:var(--ink);align-self:stretch">كمّل من «' + ar(esc(sectionTitle(secs[pos.i]))) + '»</button>' : '') + '</section>';
+    var shut = prayShut(k);
     secs.forEach(function (s, i) {
-      var lvl = s[0], title = ar(esc(s[1].replace(/:-?$/, '')));
-      if (lvl === 1) body += '<h2 class="pray-svc" id="ps-' + i + '" data-sec="' + i + '"><span>' + title + '</span></h2>';
-      else if (lvl === 2) body += '<h2 class="pray-h" id="ps-' + i + '" data-sec="' + i + '">' + title + '</h2>';
-      else body += '<h3 class="pray-ps" id="ps-' + i + '" data-sec="' + i + '">' + ar(esc(sectionTitle(s))) + '</h3>';
-      if (!s[2].length) return;
-      var gospel = /إنجيل/.test(s[1]);
-      body += '<div class="pray-text' + (lvl === 3 ? ' ps' : '') + (gospel ? ' gospel' : '') + '">' + s[2].map(function (p) {
+      var lvl = s[0], title = ar(esc(lvl === 3 ? sectionTitle(s) : s[1].replace(/:-?$/, ''))), has = s[2].length > 0;
+      if (lvl === 1) { body += '<h2 class="pray-svc" id="ps-' + i + '" data-sec="' + i + '"><span>' + title + '</span></h2>'; return; }
+      var gospel = /إنجيل/.test(s[1]), card = lvl === 3 || gospel, closed = has && shut[i];
+      body += '<section class="pray-sec' + (card ? ' pcard' : ' plain') + (gospel ? ' gospel' : '') + (closed ? ' shut' : '') + '">' +
+        (has ? '<button class="pray-sh" id="ps-' + i + '" data-sec="' + i + '" data-act="praySec" data-i="' + i + '" aria-expanded="' + !closed + '"><span>' + title + '</span>' + FOLD_ICON + '</button>'
+          : '<h2 class="pray-sh" id="ps-' + i + '" data-sec="' + i + '"><span>' + title + '</span></h2>');
+      if (has) body += '<div class="pray-text">' + s[2].map(function (p) {
         return p.charAt(0) === '¶' ? '<p class="piece">' + ar(esc(p.slice(1))) + '</p>' : '<p>' + ar(esc(p)) + '</p>';
       }).join('') + '</div>';
+      body += '</section>';
     });
     body += '<section class="pray-end">' + lamp(56) +
       (done ? '<b style="font-family:var(--display);font-size:20px">صلّيت ' + H.name + ' النهارده</b><button class="pill" data-act="prayUndo" style="align-self:center">مش صلّيتها؟ شيلها من السجل</button>'
@@ -1394,6 +1400,7 @@ document.addEventListener('click', function (e) {
     case 'prayPush': { var PH = pushPrefs(), hk = el.getAttribute('data-k'), hi = PH.hon.indexOf(hk); if (hi >= 0) PH.hon.splice(hi, 1); else PH.hon.push(hk);
       if (!PH.verse && !(PH.big && bigState().start) && !PH.hon.length) { pushOff(); break; } save(); render(); pushSyncSoon(); break; }
     case 'feelToggle': store.feelOff = !store.feelOff; save(); render(); break;
+    case 'praySec': { var ps = el.closest('.pray-sec'), pi = +el.getAttribute('data-i'), sh = prayShut(route.slice(5)); sh[pi] = !sh[pi]; ps.classList.toggle('shut', sh[pi]); el.setAttribute('aria-expanded', !sh[pi]); if (sh[pi] && el.getBoundingClientRect().top < 0) prayGoTo(pi); prayScroll(); break; }
     case 'prayHours': ui.prayHours = true; render(); break;
     case 'prayHoursClose': ui.prayHours = false; render(); break;
     case 'prayType': ui.prayType = true; render(); break;

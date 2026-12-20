@@ -137,17 +137,29 @@ input.mood::-moz-range-thumb{width:44px;height:44px;border:none;border-radius:99
 .pray-about{margin:4px 0 0;font-size:14px;line-height:24px;opacity:.9}
 .pray-svc{margin:36px 0 8px;text-align:center;font-family:var(--display);font-size:24px;line-height:34px;color:var(--pc);display:flex;align-items:center;gap:12px}
 .pray-svc::before,.pray-svc::after{content:"";flex:1;height:2px;background:var(--gold)}
-.pray-h{margin:30px 0 10px;font-family:var(--display);font-size:20px;line-height:30px;color:var(--ph);display:flex;align-items:center;gap:10px}
-.pray-h::before{content:"";width:9px;height:9px;flex-shrink:0;background:var(--gold);transform:rotate(45deg);box-shadow:0 0 0 1.5px var(--pi)}
-.pray-ps{margin:22px 0 0;padding:6px 14px;align-self:flex-start;font-family:var(--display);font-size:15px;line-height:22px;font-weight:600;border-radius:999px 999px 4px 4px;background:var(--pr);color:var(--ph);box-shadow:inset 0 0 0 1.5px var(--pl)}
+.pray-sec{margin-top:24px}
+.pray-sh{display:flex;align-items:center;gap:10px;width:100%;margin:0;border:none;background:none;padding:0;text-align:right;color:var(--ph);font-family:var(--display);font-weight:700;font-size:max(20px,calc(var(--ag) * 1.08));line-height:1.35;scroll-margin-top:76px}
+button.pray-sh{cursor:pointer}
+.pray-sh .fold{margin-inline-start:auto;flex-shrink:0;opacity:.55;transition:transform .2s}
+.pray-sec.shut .fold{transform:rotate(90deg)}
+.pray-sec.shut .pray-text{display:none}
+.pray-sec.plain .pray-sh{margin-bottom:10px}
+.pray-sec.plain .pray-sh::before{content:"";width:9px;height:9px;flex-shrink:0;background:var(--gold);transform:rotate(45deg);box-shadow:0 0 0 1.5px var(--pi)}
+.pray-sec.plain.shut .pray-sh{margin-bottom:0}
+.pray-sec.pcard{background:var(--pr);border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--pl);overflow:hidden}
+.pray-sec.pcard .pray-sh{padding:14px 16px;background:rgba(31,58,117,.06);box-shadow:inset 0 -1.5px 0 var(--pl)}
+.pray-dark .pray-sec.pcard .pray-sh{background:rgba(212,149,42,.08)}
+.pray-sec.pcard.shut .pray-sh{box-shadow:none}
+.pray-sec.pcard .pray-text{padding:14px 16px 6px}
+.pray-sec.gospel{box-shadow:inset 0 0 0 2px var(--gold)}
+.pray-sec.gospel .pray-sh{background:rgba(212,149,42,.14)}
+.pray-sec.pcard+.pray-sec.pcard{margin-top:12px}
 .pray-text p{margin:0 0 .55em;font-family:var(--scripture);font-size:var(--ag);line-height:1.9;text-align:justify;text-justify:inter-word}
-.pray-text.ps{padding:12px 16px 4px;border-radius:4px 18px 18px 18px;background:var(--pr);box-shadow:inset 0 0 0 1.5px var(--pl);margin-top:-1.5px}
-.pray-text.gospel{padding:14px 16px 6px;border-radius:14px;background:var(--pr);box-shadow:inset 0 0 0 2px var(--gold)}
 .pray-text p.piece{position:relative;padding-inline-start:22px}
 .pray-text p.piece::before{content:"";position:absolute;inset-inline-start:2px;top:.82em;width:8px;height:8px;background:var(--pc);transform:rotate(45deg)}
 .pray-end{margin:40px 0 0;padding:24px 20px;border-radius:18px;background:var(--pr);box-shadow:inset 0 0 0 1.5px var(--pl);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .pray .sheet,.pray-pop{color:var(--ink)}
-.pray-rail{position:fixed;top:calc(84px + env(safe-area-inset-top,0px));bottom:calc(110px + var(--safe-bottom));left:max(4px,calc(50% - 236px));width:32px;z-index:12;touch-action:none;display:flex;justify-content:center;cursor:ns-resize}
+.pray-rail{position:fixed;top:calc(84px + env(safe-area-inset-top,0px));bottom:calc(110px + var(--safe-bottom));left:max(0px,calc(50% - 240px));width:44px;z-index:12;touch-action:none;-webkit-user-select:none;user-select:none;display:flex;justify-content:center;cursor:ns-resize}
 .pray-track{position:relative;width:4px;border-radius:4px;background:var(--pl)}
 .pray-track span{position:absolute;left:-3px;width:10px;height:2px;background:var(--pm);opacity:.6}
 .pray-track span.big{left:-5px;width:14px;height:3px;background:var(--gold);opacity:1}
