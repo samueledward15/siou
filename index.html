@@ -121,13 +121,14 @@ input.mood::-moz-range-thumb{width:44px;height:44px;border:none;border-radius:99
 .list>button.list-row:first-child{border-radius:18px 18px 0 0}.list>button.list-row:last-child{border-radius:0 0 18px 18px}
 /* ---------- الأجبية: شاشة الصلاة ---------- */
 .pray{--pg:var(--page);--pr:var(--page-raised);--pi:var(--ink);--pm:var(--ink-muted);--pl:var(--rule);--ph:var(--lapis);--pc:var(--cinnabar);background:var(--pg);color:var(--pi)}
+.pray-white{--pg:#ffffff;--pr:#f7f4ee;--pl:#e2dacb}
 .pray-dark{--pg:var(--vigil);--pr:var(--vigil-raised);--pi:var(--vigil-ink);--pm:var(--vigil-muted);--pl:var(--vigil-rule);--ph:var(--gold);--pc:#e48a6e}
 .pray-bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:8px;padding-block:calc(10px + env(safe-area-inset-top,0px)) 10px;padding-left:var(--gut-l);padding-right:var(--gut-r);background:var(--pg);color:var(--pi);box-shadow:0 1px 0 var(--pl)}
 .pray-bar .ring{color:var(--pi)}
-.pray-btn{background:var(--pr);color:var(--pi);box-shadow:inset 0 0 0 1.5px var(--pl);min-height:40px;flex-shrink:0}
+.pray-ib{width:44px;height:44px;flex-shrink:0;border:none;border-radius:999px;background:var(--pr);color:var(--pi);box-shadow:inset 0 0 0 1.5px var(--pl);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .pray-prog{position:absolute;left:0;right:0;bottom:-1px;height:3px}
-.pray-prog i{display:block;height:100%;width:0;background:var(--gold);margin-inline-start:0}
-.pray-main{gap:0;padding-top:8px}
+.pray-prog i{display:block;height:100%;width:0;background:var(--gold)}
+.pray-main{gap:0;padding-top:8px;padding-left:max(46px,var(--gut-l))}
 .pray-cover{margin:8px 0 12px;padding:28px 20px 22px;border-radius:140px 140px 18px 18px;background:var(--lapis);color:var(--on-lapis);text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 0 0 2px var(--ink),0 0 0 5px var(--lapis),0 0 0 7px var(--gold)}
 .pray-dark .pray-cover{background:var(--vigil-raised);box-shadow:0 0 0 1.5px var(--vigil-rule),0 0 0 5px var(--vigil),0 0 0 6.5px var(--gold)}
 .pray-halo{width:60px;height:60px;border-radius:999px;background:var(--gold-soft);color:var(--ink);box-shadow:inset 0 0 0 3px var(--gold),0 0 0 1.5px var(--ink);display:flex;align-items:center;justify-content:center}
@@ -136,7 +137,7 @@ input.mood::-moz-range-thumb{width:44px;height:44px;border:none;border-radius:99
 .pray-about{margin:4px 0 0;font-size:14px;line-height:24px;opacity:.9}
 .pray-svc{margin:36px 0 8px;text-align:center;font-family:var(--display);font-size:24px;line-height:34px;color:var(--pc);display:flex;align-items:center;gap:12px}
 .pray-svc::before,.pray-svc::after{content:"";flex:1;height:2px;background:var(--gold)}
-.pray-h{margin:30px 0 10px;font-family:var(--display);font-size:20px;line-height:30px;color:var(--ph);display:flex;align-items:center;gap:10px;scroll-margin-top:76px}
+.pray-h{margin:30px 0 10px;font-family:var(--display);font-size:20px;line-height:30px;color:var(--ph);display:flex;align-items:center;gap:10px}
 .pray-h::before{content:"";width:9px;height:9px;flex-shrink:0;background:var(--gold);transform:rotate(45deg);box-shadow:0 0 0 1.5px var(--pi)}
 .pray-ps{margin:22px 0 0;padding:6px 14px;align-self:flex-start;font-family:var(--display);font-size:15px;line-height:22px;font-weight:600;border-radius:999px 999px 4px 4px;background:var(--pr);color:var(--ph);box-shadow:inset 0 0 0 1.5px var(--pl)}
 .pray-text p{margin:0 0 .55em;font-family:var(--scripture);font-size:var(--ag);line-height:1.9;text-align:justify;text-justify:inter-word}
@@ -145,7 +146,26 @@ input.mood::-moz-range-thumb{width:44px;height:44px;border:none;border-radius:99
 .pray-text p.piece{position:relative;padding-inline-start:22px}
 .pray-text p.piece::before{content:"";position:absolute;inset-inline-start:2px;top:.82em;width:8px;height:8px;background:var(--pc);transform:rotate(45deg)}
 .pray-end{margin:40px 0 0;padding:24px 20px;border-radius:18px;background:var(--pr);box-shadow:inset 0 0 0 1.5px var(--pl);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
-.pray .sheet{color:var(--ink)}
+.pray .sheet,.pray-pop{color:var(--ink)}
+.pray-rail{position:fixed;top:calc(84px + env(safe-area-inset-top,0px));bottom:calc(110px + var(--safe-bottom));left:max(4px,calc(50% - 236px));width:32px;z-index:12;touch-action:none;display:flex;justify-content:center;cursor:ns-resize}
+.pray-track{position:relative;width:4px;border-radius:4px;background:var(--pl)}
+.pray-track span{position:absolute;left:-3px;width:10px;height:2px;background:var(--pm);opacity:.6}
+.pray-track span.big{left:-5px;width:14px;height:3px;background:var(--gold);opacity:1}
+.pray-track b{position:absolute;left:-9px;width:22px;height:22px;margin-top:-11px;border-radius:999px;background:var(--gold);box-shadow:0 0 0 2px var(--ink)}
+.pray-bubble{position:fixed;left:max(44px,calc(50% - 192px));z-index:13;max-width:70vw;margin-top:-22px;padding:10px 16px;border-radius:14px;background:var(--lapis);color:var(--on-lapis);font-family:var(--display);font-size:16px;font-weight:700;box-shadow:0 0 0 1.5px var(--ink),0 10px 24px -8px rgba(0,0,0,.4);pointer-events:none;opacity:0;transition:opacity .15s}
+.pray-bubble.on{opacity:1}
+.pray-bbar{position:fixed;left:50%;bottom:calc(14px + var(--safe-bottom));transform:translateX(-50%);z-index:20;width:calc(100% - 24px);max-width:456px;display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;background:var(--lapis);color:var(--on-lapis);box-shadow:0 0 0 1.5px var(--ink),inset 0 0 0 1px rgba(212,149,42,.55),0 12px 26px -8px rgba(0,0,0,.45);transition:transform .25s}
+.pray-bbar.hide{transform:translate(-50%,140%)}
+.pray-bbar button{border:none;background:rgba(255,250,240,.14);color:inherit;cursor:pointer;width:48px;height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pray-bbar button:disabled{opacity:.3;cursor:default}
+.pray-bbar .mid{flex:1;width:auto;min-width:0;background:none;flex-direction:column;gap:0}
+.pray-bbar .mid b{font-family:var(--display);font-size:15px;line-height:20px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pray-bbar .mid span{font-size:11px;opacity:.8}
+.pray-popwrap{justify-content:flex-start;background:rgba(43,29,20,.35)}
+.pray-pop{margin:calc(68px + env(safe-area-inset-top,0px)) 16px 0;background:var(--page-raised);border-radius:20px;padding:16px;box-shadow:0 0 0 1.5px var(--ink),0 18px 40px -12px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:14px}
+.pray-sw{border:none;border-radius:14px;min-height:64px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:var(--body);font-size:13px;font-weight:700;box-shadow:inset 0 0 0 1px var(--rule)}
+.pray-sw i{font-family:var(--scripture);font-size:20px;font-style:normal}
+.pray-sw[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--gold),0 0 0 4px var(--ink)}
 /* ---------- الانترو: يد من قوس السما بتحط أول نجمة ---------- */
 #intro{position:fixed;inset:0;z-index:100;background:#121726;overflow:hidden;transition:opacity .24s ease-out}
 #intro.out{opacity:0;pointer-events:none}
