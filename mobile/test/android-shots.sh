@@ -5,9 +5,12 @@ mkdir -p shots; P=com.sirajcoptic.siou
 shot() { sleep 3; adb exec-out screencap -p > "shots/$1.png"; }
 # يدوس على زرار بالكلام اللي عليه
 tap() {
-  for i in 1 2 3 4 5; do
+  for i in 1 2 3 4 5 6 7 8; do
     adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb pull /sdcard/u.xml u.xml >/dev/null 2>&1 || true
-    xy=$(python3 - "$1" <<'PY'
+    # نافذة «مش بيستجيب» بتاعة الـ launcher في الجهاز الوهمي: اقفلها وكمّل. لو كانت على سيو نفسه يبقى فشل
+    if grep -q "سيو isn't responding" u.xml; then echo "سيو علّق"; return 1; fi
+    want="$1"; if grep -q "isn&apos;t responding\|isn't responding" u.xml; then want="Wait"; fi
+    xy=$(python3 - "$want" <<'PY'
 import re,sys,html
 s=html.unescape(open('u.xml',encoding='utf8').read())
 for m in re.finditer(r'<node [^>]*?>',s):
@@ -17,7 +20,7 @@ for m in re.finditer(r'<node [^>]*?>',s):
         if x1>x0 and y1>y0: print((x0+x1)//2,(y0+y1)//2); break
 PY
 )
-    if [ -n "$xy" ]; then adb shell input tap $xy; echo "tap $1 $xy"; return 0; fi
+    if [ -n "$xy" ]; then adb shell input tap $xy; echo "tap $want $xy"; if [ "$want" = "$1" ]; then return 0; fi; fi
     sleep 2
   done
   echo "NOT FOUND: $1"; cp u.xml shots/missing.xml; return 1
