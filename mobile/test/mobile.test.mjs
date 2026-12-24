@@ -22,6 +22,10 @@ test('كل التذكيرات مع بعض تحت حد آيفون وأرقامه�
     assert.equal(new Set(p.map((n) => Math.floor(n.id / 100))).size, 10);
   }
 });
+test('الميعاد بالظبط بس لما الإذن موجود', () => {
+  const i = [{ kind: 'verse', hour: 20, done: false }];
+  assert.equal(plan(i, at(10))[0].isExactNotification, false); assert.equal(plan(i, at(10), true)[0].isExactNotification, true);
+});
 test('قيم غلط بتتشال', () => assert.equal(plan([{ kind: 'x', hour: 3 }, { kind: 'verse', hour: 40 }], at(1)).length, 0));
 const real = JSON.parse(readFileSync(new URL('../../content/v1.json', import.meta.url), 'utf8'));
 test('محتوى الموقع سليم', () => assert.ok(valid(real)));

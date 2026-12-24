@@ -22,7 +22,7 @@ let queue = Promise.resolve(), wanted = null;
 async function reschedule(items) {
   const { notifications: old } = await LocalNotifications.getPending();
   if (old.length) await LocalNotifications.cancel({ notifications: old.map((n) => ({ id: n.id })) });
-  const next = plan(items);
+  const next = plan(items, new Date(), await reminders.exact().catch(() => false));
   if (next.length) await LocalNotifications.schedule({ notifications: next });
 }
 const reminders = {
