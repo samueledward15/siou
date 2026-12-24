@@ -22,7 +22,7 @@ PY
   done
   echo "NOT FOUND: $1"; cp u.xml shots/missing.xml; return 1
 }
-adb root; adb wait-for-device; adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezone Africa/Cairo
+adb root; adb wait-for-device; adb shell settings put global auto_time 0; adb shell settings put global hide_error_dialogs 1; adb shell setprop persist.sys.timezone Africa/Cairo
 adb install -r mobile/android/app/build/outputs/apk/debug/app-debug.apk; adb logcat -c
 adb shell am start -W -n $P/.MainActivity; sleep 8; shot 1-home
 tap "حاسس بإيه"; shot 2-feeling
