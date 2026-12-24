@@ -1,0 +1,6 @@
+/app/
+/web/
+mobile/node_modules/
+mobile/www/
+mobile/keys/
+__pycache__/

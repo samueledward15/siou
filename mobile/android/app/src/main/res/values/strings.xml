@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">سيو</string>
+    <string name="title_activity_main">سيو</string>
+    <string name="package_name">com.sirajcoptic.siou</string>
+    <string name="custom_url_scheme">com.sirajcoptic.siou</string>
+</resources>

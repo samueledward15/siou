@@ -1,0 +1,52 @@
+# بيبني سيو للآيفون والأندرويد ويفتحه على جهاز وهمي وياخد صور للشاشة (من غير توقيع ومن غير رفع)
+name: Mobile check
+on:
+  workflow_dispatch:
+  push:
+    branches: [mobile-app]
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: python3 build.py && cd mobile && npm ci && npm test && npm run sync
+      - run: xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+        working-directory: mobile/ios/App
+      - name: Launch and take screenshots
+        working-directory: mobile/ios/App
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print(next(d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone')))")
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" build/Build/Products/Release-iphonesimulator/App.app
+          xcrun simctl launch "$ID" com.sirajcoptic.siou
+          mkdir -p shots; for i in 1 2 3; do sleep 8; xcrun simctl io "$ID" screenshot shots/ios-$i.png; done
+          xcrun simctl spawn "$ID" launchctl list | grep com.sirajcoptic.siou
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-shots, path: mobile/ios/App/shots }
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: python3 build.py && cd mobile && npm ci && npm test && npm run sync && cd android && ./gradlew assembleDebug
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: bash mobile/test/android-shots.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android-shots, path: shots }

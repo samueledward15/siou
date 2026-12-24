@@ -4,6 +4,8 @@
 (function () {
 'use strict';
 var E = window.SiouEngine;
+// نسخة أندرويد وآيفون (mobile/src/native.js). على الويب بتبقى null وكل حاجة زي ما هي
+var NATIVE = window.SiouNative || null;
 var PARTS = /*PARTS*/null;
 
 // ---------- أدوات صغيرة ----------
@@ -51,7 +53,7 @@ function wordmark(w, h, color) { return '<svg role="img" aria-label="ⲤⲒⲞ�
 var KEY = 'siou.v1';
 var store = { stars: {}, scores: {}, demo: null, installHidden: false };
 try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) store = Object.assign(store, saved); } catch (e) {}
-function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+function save() { var j = JSON.stringify(store); try { localStorage.setItem(KEY, j); } catch (e) {} if (NATIVE) NATIVE.backup(j); }
 
 // ---------- التاريخ ----------
 var DEMO_DATE = [2026, 11, 10];   // ١ هاتور ١٧٤٣: أول يوم في الشهر اللي اتراجع
@@ -79,6 +81,7 @@ function inNativityFast(c) { return (c.month === 3 && c.day >= 16) || (c.month =
 // ---------- محتوى الأيام ----------
 // آية لكل يوم في هاتور وكيهك (نص فاندايك بالتشكيل). التأمل والسؤال بيظهروا بس لما الخادم يراجعهم (reflectionReviewed).
 var VERSES = /*VERSES*/null;
+if (NATIVE && NATIVE.content) VERSES = NATIVE.content.verses;   // شهور اتحمّلت بعد نزول التطبيق
 var SLOT_NAME = { LG: 'إنجيل القداس', PA: 'البولس', CA: 'الكاثوليكون', AC: 'الإبركسيس', VG: 'إنجيل العشية', MG: 'إنجيل باكر' };
 // الفراغات في المرحلة الأولى: أطول ٤ كلمات مختلفة (٣ لو الآية قصيرة)، بترتيبها في الآية
 function bare(w) { return w.replace(/[\u064B-\u0652\u0670]/g, '').replace(/[^\u0621-\u064A]/g, ''); }
@@ -100,6 +103,7 @@ VERSES.forEach(function (VM) { Object.keys(VM.days).forEach(function (d) {
 // يوم ٦ هاتور: اليوم الكامل الأول (فاتحة الإنجيل، والخطوات، والسنكسار)
 // السنكسار: عناوين تذكارات كل يوم من فهرس موقع الأنبا تكلا (هاتور وكيهك)
 var SYNAX = /*SYNAX*/null;
+if (NATIVE && NATIVE.content) SYNAX = NATIVE.content.synax;
 SYNAX.forEach(function (SM) { Object.keys(SM.days).forEach(function (d) { var c = CONTENT['1743-' + SM.month + '-' + d]; if (c) c.synaxarium = SM.days[d]; }); });
 // مزامير «حاسس بإيه» (فاندايك بالتشكيل)
 var PSALMS = /*PSALMS*/null;
@@ -242,7 +246,7 @@ function andMe(q) {
 function chev(dir) { return '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="' + (dir > 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>'; }
 // على الرئيسية الشريط ظاهر دايمًا، وفي باقي الشاشات بيظهر بس لو فيه يوم متختار
 // متصفحات التطبيقات (إنستجرام وفيسبوك وتيك توك وسناب) بتمسح التخزين أو بتفصله عن Safari وChrome
-var IN_APP = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\//i.test(navigator.userAgent || '');
+var IN_APP = !NATIVE && /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\//i.test(navigator.userAgent || '');
 function inAppNote() {
   if (!IN_APP) return '';
   return '<div class="note" role="status" style="display:flex;flex-direction:column;gap:6px;background:var(--cinnabar-soft)"><b style="font-family:var(--display)">افتح سيو في Safari أو Chrome</b><span>انت فاتحه من جوه تطبيق تاني، ونجومك وآياتك المحفوظة ممكن ماتتحفظش هنا. دوس على «…» فوق واختار «افتح في المتصفح»، وبعدين ثبّته على الشاشة الرئيسية.</span></div>';
@@ -259,14 +263,15 @@ function shareCard() {
     '<button class="btn" data-act="shareApp">' + SHARE_ICON + 'ابعت سيو لحد</button></section>';
 }
 function doShare() {
-  var url = location.origin + '/';
+  var url = NATIVE ? NATIVE.site : location.origin + '/';
+  if (NATIVE) { NATIVE.share.link(SHARE_TEXT).catch(function () { toast(url); }); return; }
   if (navigator.share) { navigator.share({ title: 'سيو', text: SHARE_TEXT, url: url }).catch(function () {}); return; }
   (navigator.clipboard ? navigator.clipboard.writeText(SHARE_TEXT + ' ' + url) : Promise.reject()).then(function () { toast('اللينك اتنسخ. الزقه في أي شات.'); }, function () { toast(url); });
 }
 // ---------- تثبيت سيو ----------
 // أندرويد/كروم: بنمسك نافذة التثبيت الرسمية ونفتحها من الزرار. آيفون: مفيش تثبيت برمجي، فبنوري الخطوات.
 // جوه إنستجرام/تيك توك: التثبيت مستحيل، فبنطلب يفتحه في المتصفح الأول.
-var installEvt = null, installed = false;
+var installEvt = null, installed = !!NATIVE;
 var IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 var ANDROID = /Android/i.test(navigator.userAgent || '');
 function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true || installed; }
@@ -482,7 +487,16 @@ var PUSH_API = 'https://eyjajczgtajvsjwjgnwx.supabase.co/functions/v1/siou-push'
 function pushPrefs() { var P = store.push || (store.push = { on: false, verse: true, vh: 20, big: false, bh: 21 }); P.hon = P.hon || []; P.hh = P.hh || {}; return P; }
 // مواعيد الصلوات اللي المستخدم عايز تذكير بيها: { prime: 7, ... } (الساعة عنده)
 function prayHours() { var P = pushPrefs(), o = {}; P.hon.forEach(function (k) { var H = hourBy(k); if (H) o[k] = P.hh[k] != null ? P.hh[k] : H.h; }); return o; }
-function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+// على أندرويد وآيفون: التذكيرات بتتجدول على الموبايل نفسه، من غير سيرفر ومن غير نت
+function nativeItems() {
+  var P = pushPrefs(), B = bigState(), done = prayedToday(), hrs = prayHours(), out = [];
+  if (!P.on) return out;
+  if (P.verse) out.push({ kind: 'verse', hour: P.vh, done: !!store.stars[todayCKey()] });
+  if (P.big && B.start) out.push({ kind: 'big', hour: P.bh, done: !!B.stars[todayCKey()] });
+  Object.keys(hrs).forEach(function (k) { out.push({ kind: k, hour: hrs[k], done: done.indexOf(k) >= 0 }); });
+  return out;
+}
+function pushSupported() { return !!NATIVE || 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
 function pushApi(path, body) { return fetch(PUSH_API + path, { method: body ? 'POST' : 'GET', headers: body ? { 'content-type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined }).then(function (r) { if (!r.ok) throw new Error('push ' + r.status); return r.json(); }); }
 function b64key(s) { var p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
 function pushSub() { return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }); }
@@ -501,6 +515,10 @@ function pushFresh() {
 // quiet: من غير توست لو فشل (بنستخدمها لما التطبيق يفتح)
 function pushSync(quiet) {
   var P = pushPrefs(); if (!P.on || !pushSupported()) return Promise.resolve(false);
+  if (NATIVE) return NATIVE.reminders.allowed().then(function (ok) {
+    if (!ok) { P.on = false; save(); render(); return false; }
+    return NATIVE.reminders.set(nativeItems()).then(function () { return true; });
+  }).catch(function () { if (!quiet) toast('ماقدرناش نحفظ الإعدادات. جرّب تاني.'); return false; });
   return pushFresh().then(function (sub) {
     if (!sub) { P.on = false; save(); render(); return false; }
     var tz = 'Africa/Cairo'; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) {}
@@ -518,14 +536,23 @@ function pushConfirm(k) {
   pushSync(true).then(function (ok) {
     ui.pushBusy = false;
     if (ok) { delete ui.pushDraft[k]; toast('تمام. هنفكّرك كل يوم الساعة ' + hourLabel(h) + '.'); }
-    else { P[key] = old; save(); toast('ماقدرناش نغيّر الميعاد. اتأكد من النت وجرّب تاني.'); }
+    else { P[key] = old; save(); toast(NATIVE ? 'ماقدرناش نغيّر الميعاد. جرّب تاني.' : 'ماقدرناش نغيّر الميعاد. اتأكد من النت وجرّب تاني.'); }
     render();
   });
 }
 function pushOn() {
   if (!pushSupported()) { toast(IOS ? 'ثبّت سيو على الشاشة الرئيسية الأول.' : 'المتصفح ده مش بيدعم الإشعارات.'); return; }
   ui.pushBusy = true; render();
-  Notification.requestPermission().then(function (perm) {
+  (NATIVE ? NATIVE.reminders.ask().then(function (ok) { if (!ok) throw new Error('denied'); }) : webPushOn()).then(function () {
+    var P = pushPrefs(); P.on = true; if (bigState().start && !P.big) P.big = true; save();
+    return pushSync();
+  }).then(function () { ui.pushBusy = false; if (pushPrefs().on) toast('تمام. هنفكّرك في الميعاد اللي اخترته.'); render(); }, function (e) {
+    ui.pushBusy = false; render();
+    toast(e && e.message === 'denied' ? 'الإشعارات مقفولة من إعدادات الموبايل. افتحها لسيو وجرّب تاني.' : 'حصلت مشكلة. اتأكد من النت وجرّب تاني.');
+  });
+}
+function webPushOn() {
+  return Notification.requestPermission().then(function (perm) {
     if (perm !== 'granted') throw new Error('denied');
     return Promise.all([navigator.serviceWorker.ready, pushApi('/key')]);
   }).then(function (x) {
@@ -534,22 +561,18 @@ function pushOn() {
       if (old && keyEq(old.options && old.options.applicationServerKey, key)) return old;
       return (old ? old.unsubscribe() : Promise.resolve()).then(function () { return x[0].pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }); });
     });
-  }).then(function () {
-    var P = pushPrefs(); P.on = true; if (bigState().start && !P.big) P.big = true; save();
-    return pushSync();
-  }).then(function () { ui.pushBusy = false; if (pushPrefs().on) toast('تمام. هنفكّرك في الميعاد اللي اخترته.'); render(); }, function (e) {
-    ui.pushBusy = false; render();
-    toast(e && e.message === 'denied' ? 'الإشعارات مقفولة من إعدادات الموبايل. افتحها لسيو وجرّب تاني.' : 'حصلت مشكلة. اتأكد من النت وجرّب تاني.');
   });
 }
 function pushOff() {
   var P = pushPrefs(); P.on = false; save(); render();
   if (!pushSupported()) return;
+  if (NATIVE) { NATIVE.reminders.set([]).catch(function () {}); return; }
   pushSub().then(function (sub) { if (!sub) return; var ep = sub.endpoint; return sub.unsubscribe().then(function () { return pushApi('/unsubscribe', { endpoint: ep }); }); }).catch(function () {});
 }
 // «خلّصت النهارده»: مايجيلوش تذكير النهارده
 function pushDone(kind) {
   if (!pushPrefs().on || !pushSupported()) return;
+  if (NATIVE) { pushSync(true); return; }
   pushSub().then(function (sub) { if (sub) return pushApi('/done', { endpoint: sub.endpoint, kind: kind }); }).catch(function () {});
 }
 function hourLabel(h) {
@@ -614,7 +637,8 @@ function screenMe() {
     motionCard() +
     shareCard();
   if (!standalone()) h += '<section class="card-soft" style="display:flex;flex-direction:column;gap:10px"><h2 style="margin:0">ثبّت سيو على موبايلك</h2><p style="margin:0;font-size:15px;line-height:26px">هيبقى ليه أيقونة زي أي تطبيق، ويفتح حتى من غير نت.' + (IOS ? ' وعلى الآيفون الإشعارات مش هتشتغل غير لو متثبّت.' : '') + '</p><button class="btn" data-act="install">' + DL_ICON + 'ثبّت سيو</button></section>';
-  h += '<p class="note" style="margin:0">نجومك وآياتك محفوظة على الموبايل ده بس. لو مسحت بيانات المتصفح هتتمسح معاها.</p>' +
+  h += '<p class="note" style="margin:0">نجومك وآياتك محفوظة على الموبايل ده بس. لو مسحت ' + (NATIVE ? 'التطبيق' : 'بيانات المتصفح') + ' هتتمسح معاها.</p>' +
+    (NATIVE ? '<p class="muted" style="margin:0;text-align:center;font-size:13px;line-height:22px">سيو من سراج · نور لجيل جديد<br>تطوير <bdi>CARET</bdi></p>' : '') +
     '</main>' + nav('me') + installSheet() + '</div>';
   return h;
 }
@@ -720,7 +744,7 @@ function markPrayed(k) {
   var L = prayLog(), d = todayKey(), a = L[d] || (L[d] = []);
   if (a.indexOf(k) < 0) a.push(k); save(); pushDone('h:' + k);
 }
-function unmarkPrayed(k) { var a = prayLog()[todayKey()]; if (!a) return; var i = a.indexOf(k); if (i >= 0) a.splice(i, 1); save(); }
+function unmarkPrayed(k) { var a = prayLog()[todayKey()]; if (!a) return; var i = a.indexOf(k); if (i >= 0) a.splice(i, 1); save(); if (NATIVE) pushSync(true); }
 function agState() { var A = store.agp || (store.agp = {}); A.size = A.size || 22; A.pos = A.pos || {}; if (A.theme === 'light') A.theme = 'paper'; return A; }
 var CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function hourDots(done, onDark) {
@@ -1367,7 +1391,7 @@ function finishLevel(sc) {
     save(); G.screen = 'complete'; G.tip = ''; render(); return;
   }
   if (!isFuture()) store.scores[scoreKey(G.level)] = sc;   // تمرين على يوم لسه ماجاش مش بيتسجل
-  if (G.level >= 2 && !isFuture()) { store.stars[day().key] = true; if (day().key === todayCKey()) pushDone('verse'); }   // النجمة بتنوّر بعد المرحلة ٢، ومش بتنوّر في يوم لسه ماجاش
+  if (G.level >= 2 && !isFuture()) { if (NATIVE) NATIVE.buzz(); store.stars[day().key] = true; if (day().key === todayCKey()) pushDone('verse'); }   // النجمة بتنوّر بعد المرحلة ٢، ومش بتنوّر في يوم لسه ماجاش
   save(); G.screen = 'complete'; G.tip = ''; render();
 }
 function accept3(val, loose) {
@@ -1379,6 +1403,24 @@ function accept3(val, loose) {
   return true;
 }
 var rec = null;
+// التسميع بالصوت على أندرويد وآيفون: محرك الكلام بتاع الموبايل نفسه
+function nativeMic() {
+  var before = G.typed.trim() ? G.typed.trim() + ' ' : '', game = G;
+  var me = rec = { stop: function () { NATIVE.speech.stop(); } };
+  G.listening = true; G.micMsg = ''; render();
+  NATIVE.speech.start({
+    text: function (t) { if (rec !== me || G !== game) return; G.typed = before + t; var ta = document.getElementById('g-typed'); if (ta) ta.value = G.typed; refreshLetters(); },
+    end: function (code) {
+      if (rec !== me) return; rec = null; game.listening = false;
+      if (code) game.micMsg = /network/i.test(code) ? 'الكتابة بالصوت محتاجة نت. جرّب تاني، أو اكتبها بإيدك.' : 'مسمعتش حاجة. دوس «قولها بصوتك» وابدأ اتكلم على طول.';
+      if (route === 'game') render();
+    }
+  }).catch(function (e) {
+    if (rec !== me) return; rec = null; game.listening = false; game.micOff = true;
+    game.micMsg = e && e.message === 'denied' ? 'الميكروفون مقفول لسيو من إعدادات الموبايل. افتحه من هناك، أو اكتبها بإيدك.' : MIC_KEYBOARD;
+    if (route === 'game') render();
+  });
+}
 function stopMic() { if (rec) { try { rec.stop(); } catch (e) {} } if (typeof G !== 'undefined' && G) G.listening = false; }
 var MIC_KEYBOARD = 'الكتابة بالصوت مش شغالة هنا. دوس في المربع واستخدم زرار الميكروفون اللي في الكيبورد.';
 
@@ -1434,6 +1476,7 @@ function render() {
   if (route === 'game' && !verseNow()) fn = screenHome;
   app.innerHTML = fn() + imgViewer();
   app.style.minHeight = route === 'game' ? '0' : '';
+  if (NATIVE) NATIVE.bars((route === 'sky' && !xmasOn()) || !!document.querySelector('.pray-dark'));
   document.documentElement.style.background = route === 'sky' ? (xmasOn() ? '#f8dfae' : '#121726') : document.querySelector('.pray-dark') ? '#121726' : '';
 }
 document.addEventListener('click', function (e) {
@@ -1530,6 +1573,7 @@ document.addEventListener('click', function (e) {
     case 'gPeek': if (!G.peek) G.wrong++; G.peek = !G.peek; render(); break;
     case 'gMic': {
       if (G.listening) { stopMic(); render(); break; }
+      if (NATIVE) { nativeMic(); break; }
       var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       // جوه Claude الصفحة مش بتاخد إذن ميكروفون، فبنحوّل على ميكروفون الكيبورد على طول
       if (!SR || window.top !== window) { G.micOff = true; G.micMsg = MIC_KEYBOARD; render(); break; }
@@ -1577,6 +1621,7 @@ document.addEventListener('click', function (e) {
     case 'saveStory': {
       var blob = ui.storyBlob;
       if (!blob) { toast('ثانية واحدة، الصورة لسه بتتجهز.'); break; }
+      if (NATIVE) { NATIVE.share.image(ui.story).catch(function () { toast('ماقدرناش نفتح المشاركة. جرّب تاني.'); }); break; }
       var cl = window.claude && window.claude.use ? window.claude.use('downloads') : Promise.resolve(null);
       cl.then(function (dl) {
         if (!dl) { toast('الحفظ مش متاح هنا. خد سكرين شوت للصورة.'); return; }
@@ -1625,4 +1670,13 @@ if (window.visualViewport) window.visualViewport.addEventListener('resize', fitV
 fitViewport();
 render();
 if (pushPrefs().on) setTimeout(function () { pushSync(true); }, 2500);
+if (NATIVE) {
+  // التطبيق بيفضل مفتوح في الخلفية أيام: لما نرجعله في يوم جديد نرسم اليوم الجديد ونظبط التذكيرات
+  var shownDay = todayDate().join('-'); NATIVE.backup(JSON.stringify(store));
+  NATIVE.onResume = function () {
+    var d = todayDate().join('-');
+    if (d !== shownDay) { shownDay = d; if (route !== 'game' && !/^pray-/.test(route)) render(); }
+    if (pushPrefs().on) pushSync(true);
+  };
+}
 })();

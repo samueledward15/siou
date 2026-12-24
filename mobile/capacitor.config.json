@@ -1,0 +1,14 @@
+{
+  "appId": "com.sirajcoptic.siou",
+  "appName": "سيو",
+  "webDir": "www",
+  "backgroundColor": "#f5ecdc",
+  "zoomEnabled": false,
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never", "preferredContentMode": "mobile" },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "css", "style": "DARK" },
+    "SplashScreen": { "launchAutoHide": false, "launchShowDuration": 4000, "launchFadeOutDuration": 150, "backgroundColor": "#121726", "showSpinner": false },
+    "LocalNotifications": { "smallIcon": "ic_stat_siou", "iconColor": "#D4952A" }
+  }
+}
