@@ -616,10 +616,10 @@ function pushCard() {
       (typeof Notification !== 'undefined' && Notification.permission === 'denied' ? '<span class="note" style="font-size:13px">الإشعارات مقفولة لسيو من إعدادات المتصفح. افتحها من هناك الأول.</span>' : '') +
       '<button class="btn" data-act="pushOn"' + (ui.pushBusy ? ' disabled' : '') + '>' + (ui.pushBusy ? 'ثانية واحدة…' : 'شغّل التذكير') + '</button>';
   } else {
+    if (ui.exactOff) h += '<div class="note" style="display:flex;flex-direction:column;gap:8px"><b style="font-family:var(--display)">التذكير ممكن يتأخر</b><span>أندرويد بيأخّر التذكيرات أحيانًا. لو عايزها في ميعادها بالظبط، افتح إذن المنبّه لسيو.</span><button class="btn" data-act="pushExact">ظبّط الميعاد</button></div>';
     h += pushRow('verse', 'آية النهارده', 'لو ما حفظتهاش لسه', P.verse, P.vh);
     if (bigState().start) h += pushRow('big', 'المزمور الكبير', 'جزء صغير كل يوم', P.big, P.bh);
     h += prayPushRows();
-    if (ui.exactOff) h += '<div class="note" style="display:flex;flex-direction:column;gap:8px"><b style="font-family:var(--display)">التذكير ممكن يتأخر</b><span>أندرويد بيأخّر التذكيرات أحيانًا. لو عايزها في ميعادها بالظبط، افتح إذن المنبّه لسيو.</span><button class="btn" data-act="pushExact">ظبّط الميعاد</button></div>';
     h += '<button class="pill" data-act="pushOff" style="align-self:flex-start">وقّف الإشعارات كلها</button>';
   }
   return h + '</div></section>';
