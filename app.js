@@ -496,6 +496,11 @@ function nativeItems() {
   Object.keys(hrs).forEach(function (k) { out.push({ kind: k, hour: hrs[k], done: done.indexOf(k) >= 0 }); });
   return out;
 }
+// أندرويد ١٤+: لو إذن الميعاد بالظبط مقفول، بنوري زرار يفتحه
+function exactCheck() {
+  if (!NATIVE || !pushPrefs().on) return;
+  NATIVE.reminders.exact().then(function (ok) { if (!!ui.exactOff === !ok) return; ui.exactOff = !ok; pushSync(true); if (route === 'me') render(); }).catch(function () {});
+}
 function pushSupported() { return !!NATIVE || 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
 function pushApi(path, body) { return fetch(PUSH_API + path, { method: body ? 'POST' : 'GET', headers: body ? { 'content-type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined }).then(function (r) { if (!r.ok) throw new Error('push ' + r.status); return r.json(); }); }
 function b64key(s) { var p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
@@ -546,7 +551,7 @@ function pushOn() {
   (NATIVE ? NATIVE.reminders.ask().then(function (ok) { if (!ok) throw new Error('denied'); }) : webPushOn()).then(function () {
     var P = pushPrefs(); P.on = true; if (bigState().start && !P.big) P.big = true; save();
     return pushSync();
-  }).then(function () { ui.pushBusy = false; if (pushPrefs().on) toast('تمام. هنفكّرك في الميعاد اللي اخترته.'); render(); }, function (e) {
+  }).then(function () { ui.pushBusy = false; if (pushPrefs().on) toast('تمام. هنفكّرك في الميعاد اللي اخترته.'); render(); exactCheck(); }, function (e) {
     ui.pushBusy = false; render();
     toast(e && e.message === 'denied' ? 'الإشعارات مقفولة من إعدادات الموبايل. افتحها لسيو وجرّب تاني.' : 'حصلت مشكلة. اتأكد من النت وجرّب تاني.');
   });
@@ -614,6 +619,7 @@ function pushCard() {
     h += pushRow('verse', 'آية النهارده', 'لو ما حفظتهاش لسه', P.verse, P.vh);
     if (bigState().start) h += pushRow('big', 'المزمور الكبير', 'جزء صغير كل يوم', P.big, P.bh);
     h += prayPushRows();
+    if (ui.exactOff) h += '<div class="note" style="display:flex;flex-direction:column;gap:8px"><b style="font-family:var(--display)">التذكير ممكن يتأخر</b><span>أندرويد بيأخّر التذكيرات أحيانًا. لو عايزها في ميعادها بالظبط، افتح إذن المنبّه لسيو.</span><button class="btn" data-act="pushExact">ظبّط الميعاد</button></div>';
     h += '<button class="pill" data-act="pushOff" style="align-self:flex-start">وقّف الإشعارات كلها</button>';
   }
   return h + '</div></section>';
@@ -1520,6 +1526,7 @@ document.addEventListener('click', function (e) {
       ui.sky = (sy === cc.year && sm === cc.month) ? null : [sy, sm]; ui.skySel = null; render(); break; }
     case 'pushOn': pushOn(); break;
     case 'pushOff': pushOff(); break;
+    case 'pushExact': NATIVE.reminders.askExact().then(exactCheck, function () {}); break;
     case 'pushConfirm': pushConfirm(el.getAttribute('data-k')); break;
     case 'pushToggle': { var PP = pushPrefs(), pk = el.getAttribute('data-k'); PP[pk] = !PP[pk]; if (!PP.verse && !(PP.big && bigState().start) && !PP.hon.length) { pushOff(); break; } save(); render(); pushSyncSoon(); break; }
     case 'prayPush': { var PH = pushPrefs(), hk = el.getAttribute('data-k'), hi = PH.hon.indexOf(hk); if (hi >= 0) PH.hon.splice(hi, 1); else PH.hon.push(hk);
@@ -1670,7 +1677,8 @@ if (NATIVE) {
   NATIVE.onResume = function () {
     var d = todayDate().join('-');
     if (d !== shownDay) { shownDay = d; if (route !== 'game' && !/^pray-/.test(route)) render(); }
-    if (pushPrefs().on) pushSync(true);
+    if (pushPrefs().on) { pushSync(true); exactCheck(); }
   };
+  exactCheck();
 }
 })();

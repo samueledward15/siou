@@ -40,8 +40,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- التذكيرات بتوصل حوالين الميعاد، فمش محتاجين إذن المنبّه الدقيق -->
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
     <!-- الميكروفون اختياري (التسميع)، والموبايل اللي مافيهوش يقدر ينزّل سيو عادي -->
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <queries>

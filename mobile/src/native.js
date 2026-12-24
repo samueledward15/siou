@@ -37,6 +37,9 @@ const reminders = {
     return true;
   },
   async allowed() { return (await LocalNotifications.checkPermissions()).display === 'granted'; },
+  // أندرويد ١٤+: الميعاد بالظبط محتاج إذن لوحده من الإعدادات، ومن غيره النظام ممكن يأخّر التذكير لحد ساعة
+  async exact() { return Capacitor.getPlatform() !== 'android' || (await LocalNotifications.checkExactNotificationSetting()).exact_alarm === 'granted'; },
+  askExact: () => LocalNotifications.changeExactNotificationSetting(),
   // آخر طلب هو اللي بيتنفذ، وواحد ورا التاني عشان مايتلخبطوش
   set(items) {
     wanted = items;

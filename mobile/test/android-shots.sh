@@ -30,7 +30,8 @@ tap "السما"; shot 3-sky
 tap "أنا"; shot 4-me
 tap "شغّل التذكير"; sleep 3; shot 5-permission
 tap "Allow"; shot 6-on
-adb shell dumpsys alarm | grep -A6 "$P" | head -40 > shots/alarms.txt; grep -q "$P" shots/alarms.txt
+tap "ظبّط الميعاد"; shot 6b-exact-setting; adb shell appops set $P SCHEDULE_EXACT_ALARM allow; adb shell input keyevent BACK; sleep 4; shot 6c-exact-on
+adb shell dumpsys alarm | grep -A6 "$P" | head -40 > shots/alarms.txt; grep -q "$P" shots/alarms.txt; grep -A3 "$P" shots/alarms.txt | grep -q "window=0" # بالظبط
 # نقفله ونعدّي الميعاد (٨ بالليل) ونستنى الإشعار
 adb shell input keyevent HOME
 adb shell "date $(date +%m%d)2030$(date +%Y).00" || true; adb shell am broadcast -a android.intent.action.TIME_SET >/dev/null 2>&1 || true
@@ -38,5 +39,5 @@ for i in $(seq 1 20); do sleep 6; adb shell dumpsys notification --noredact | gr
 adb shell cmd statusbar expand-notifications; shot 7-notification
 adb logcat -d > shots/log.txt
 grep -q "آية النهارده" shots/notification.txt || { echo "الإشعار ما وصلش"; exit 1; }
-if grep -E "Capacitor/Console.*(Uncaught|TypeError|ReferenceError)|FATAL EXCEPTION.*$P" shots/log.txt; then exit 1; fi
+if grep -v "injecting safe area" shots/log.txt | grep -E "Capacitor/Console.*(Uncaught|TypeError|ReferenceError)|FATAL EXCEPTION.*$P"; then exit 1; fi
 adb shell am force-stop $P

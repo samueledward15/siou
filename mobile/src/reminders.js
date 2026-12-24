@@ -28,7 +28,7 @@ export function plan(items, now = new Date()) {
   const days = once.length ? Math.min(MAX_DAYS, Math.floor((LIMIT - daily.length) / once.length)) : 0;
   const make = (kind, id, schedule) => {
     const m = message(kind);
-    return { id, title: m.title, body: m.body, channelId: m.channel, extra: { route: m.route }, isExactNotification: false, schedule: { ...schedule, allowWhileIdle: true } };
+    return { id, title: m.title, body: m.body, channelId: m.channel, extra: { route: m.route }, isExactNotification: true, schedule: { ...schedule, allowWhileIdle: true } };
   };
   const out = daily.map((i) => make(i.kind, base(i.kind), { on: { hour: i.hour, minute: 0 } }));
   for (const i of once) for (let d = 1; d <= days; d++) {

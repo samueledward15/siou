@@ -23,7 +23,7 @@ for (const [pkg, name, weights, subsets] of [
   for (const w of weights) for (const sub of subsets) {
     const f = `${pkg}-${sub}-${w}-normal.woff2`;
     cpSync(join(here, `node_modules/@fontsource/${pkg}/files/${f}`), join(www, 'fonts', f));
-    css += `@font-face{font-family:'${name}';font-weight:${w};font-style:normal;font-display:block;src:url(fonts/${f}) format('woff2');unicode-range:${ranges[sub] || UNICODE[sub]}}\n`;
+    css += `@font-face{font-family:'${name}';font-weight:${w};font-style:normal;font-display:swap;src:url(fonts/${f}) format('woff2');unicode-range:${ranges[sub] || UNICODE[sub]}}\n`;
   }
 }
 
