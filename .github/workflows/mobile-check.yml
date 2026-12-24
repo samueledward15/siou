@@ -8,13 +8,17 @@ permissions:
   contents: read
 jobs:
   ios:
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix: { os: [macos-26, macos-15] }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: python3 build.py && cd mobile && npm ci && npm test && npm run sync
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
       - run: xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
         working-directory: mobile/ios/App
       - name: Launch and take screenshots
@@ -28,7 +32,7 @@ jobs:
           xcrun simctl spawn "$ID" launchctl list | grep com.sirajcoptic.siou
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: ios-shots, path: mobile/ios/App/shots }
+        with: { name: "ios-shots-${{ matrix.os }}", path: mobile/ios/App/shots }
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 45

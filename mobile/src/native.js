@@ -103,7 +103,9 @@ async function refreshContent() {
 
 // ---------- شريط الموبايل اللي فوق ----------
 let introOver = false, dark = true;
-const setBars = () => quiet(SystemBars.setStyle({ style: dark ? 'DARK' : 'LIGHT' }));
+// أندرويد بـ WebView أقدم من ١٤٠: الصفحة مابتوصلش ورا الساعة، والشريط بيبقى لازوردي ثابت من الثيم، فالأيقونات لازم تفضل فاتحة
+const boxed = () => Capacitor.getPlatform() === 'android' && !(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-top')) > 0);
+const setBars = () => quiet(SystemBars.setStyle({ style: dark || boxed() ? 'DARK' : 'LIGHT' }));
 // لو الشاشة ليها هيدر، لونه بيكمّل ورا الساعة والبطارية، ويفضل ثابت مع السكرول
 function bars(isDark) {
   const h = document.querySelector('#app .hdr'), root = document.documentElement;
